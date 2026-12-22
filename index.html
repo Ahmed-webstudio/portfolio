@@ -731,6 +731,59 @@ main section.band,.faq,.steps,.quote-card{
   .hero h1,.hero h1 .accent,.hero .lead,.eyebrow,.trust,.trust b,.trust .stat .lbl,.trust .stat .pay,
   .sec-head h2,.sec-head p,.site-footer,.site-footer em{transition:none!important}
 }
+
+/* ——— learned-pattern polish: luminous edges, dot texture, phased breathing ——— */
+/* 5) dot texture behind hero title, fading at edges (own layer, text unmasked) */
+.hero-dots{position:absolute;inset:-10px -20px 0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(29,86,150,.17) 1px,transparent 1.35px);
+  background-size:22px 22px;background-position:6px 10px;
+  -webkit-mask-image:radial-gradient(ellipse 92% 86% at 42% 38%,#000 30%,transparent 78%);
+  mask-image:radial-gradient(ellipse 92% 86% at 42% 38%,#000 30%,transparent 78%)}
+html[data-theme="dark"] .hero-dots{background-image:radial-gradient(circle,rgba(191,219,254,.22) 1px,transparent 1.35px)}
+/* 4) phased breathing: hero glows, quote, card edges — different periods/phases */
+.hero::before{animation:heroGlowA 11s ease-in-out -2s infinite alternate}
+.hero::after{animation:heroGlowB 14s ease-in-out -7s infinite alternate}
+@keyframes heroGlowA{from{transform:translate3d(0,0,0) scale(1);opacity:.75}to{transform:translate3d(-14px,10px,0) scale(1.08);opacity:1}}
+@keyframes heroGlowB{from{transform:translate3d(0,0,0) scale(1.06);opacity:1}to{transform:translate3d(12px,-8px,0) scale(.97);opacity:.7}}
+.quote-card{animation:quoteBreathe 9s ease-in-out -3.5s infinite alternate}
+@keyframes quoteBreathe{from{transform:rotate(-1.15deg) translateY(0) scale(1)}to{transform:rotate(-1.02deg) translateY(-3px) scale(1.004)}}
+/* 1) luminous top edge on section bands + project cards */
+main section.band::before{content:"";position:absolute;top:0;left:28px;right:28px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85) 22%,rgba(147,197,253,.95) 50%,rgba(255,255,255,.85) 78%,transparent)}
+html[data-theme="dark"] main section.band::before{background:linear-gradient(90deg,transparent,rgba(191,219,254,.28) 22%,rgba(147,197,253,.75) 50%,rgba(191,219,254,.28) 78%,transparent)}
+.card{position:relative}
+.card::before{content:"";position:absolute;top:0;left:20px;right:20px;height:1px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 30%,rgba(96,165,250,.9) 50%,rgba(255,255,255,.95) 70%,transparent);
+  animation:edgeBreathe 7s ease-in-out infinite alternate}
+html[data-theme="dark"] .card::before{background:linear-gradient(90deg,transparent,rgba(191,219,254,.35) 30%,rgba(147,197,253,.85) 50%,rgba(191,219,254,.35) 70%,transparent)}
+.card:nth-child(2)::before{animation-delay:-2.3s}.card:nth-child(3)::before{animation-delay:-4.6s}
+.card:nth-child(4)::before{animation-delay:-1.2s}.card:nth-child(5)::before{animation-delay:-5.8s}
+.card:nth-child(6)::before{animation-delay:-3.4s}.card:nth-child(7)::before{animation-delay:-6.5s}
+@keyframes edgeBreathe{from{opacity:.45}to{opacity:1}}
+/* 2) spring press everywhere + one-time shine on main Email CTA */
+.btn,.chip,.icon-btn{transition:background-color .26s ease-out,color .26s ease-out,border-color .26s ease-out,transform .34s cubic-bezier(.34,1.56,.64,1)}
+.btn:active,.chip:active{transform:scale(.955)}
+.icon-btn:active{transform:scale(.9)}
+.band-contact .btn-solid{overflow:hidden;isolation:isolate}
+.band-contact .btn-solid::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(147,197,253,.55) 45%,rgba(255,255,255,.85) 55%,transparent);
+  transform:translateX(-190%) skewX(-18deg);opacity:0}
+.band-contact .btn-solid.shine::before{animation:ctaShine .72s ease-out 1}
+@keyframes ctaShine{0%{transform:translateX(-190%) skewX(-18deg);opacity:0}18%{opacity:1}100%{transform:translateX(320%) skewX(-18deg);opacity:0}}
+/* 3) step numbers become checkmarks sequentially after reveal */
+.band-how .step .num{position:relative;transition:color .3s ease-out}
+.band-how .step .num::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:17px;font-weight:800;color:#174F8C;opacity:0;transform:scale(.35) rotate(-24deg);
+  transition:opacity .34s ease-out,transform .46s cubic-bezier(.34,1.56,.64,1)}
+.band-how .step.in .num{color:transparent}
+.band-how .step.in .num::after{opacity:1;transform:scale(1) rotate(0)}
+.band-how .step:nth-child(1).in .num,.band-how .step:nth-child(1).in .num::after{transition-delay:.55s}
+.band-how .step:nth-child(2).in .num,.band-how .step:nth-child(2).in .num::after{transition-delay:1s}
+.band-how .step:nth-child(3).in .num,.band-how .step:nth-child(3).in .num::after{transition-delay:1.45s}
+@media(prefers-reduced-motion:reduce){
+  .hero::before,.hero::after,.quote-card,.card::before,.band-contact .btn-solid::before{animation:none!important}
+  .band-how .step .num,.band-how .step .num::after{transition:none!important;transition-delay:0s!important}
+}
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
@@ -752,6 +805,7 @@ main section.band,.faq,.steps,.quote-card{
   </div>
 
 <header class="hero wrap">
+  <div class="hero-dots" aria-hidden="true"></div>
   <p class="eyebrow rise" data-i18n="eyebrow">One-page websites</p>
   <h1 class="rise d1" data-i18n-html="h1">Your bio link. Now <span class="accent">selling.</span></h1>
   <p class="lead rise d2" data-i18n="lead">Menu, services, prices. One page. See it finished. Then pay.</p>
@@ -1420,6 +1474,16 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !langMenu.hidden){langMenu.hidden=true;langBtn.setAttribute('aria-expanded','false');langBtn.focus();}
 });
 applyLang(lang);
+
+/* one-time shine sweep when the main Email CTA is pressed */
+(function(){
+  const cta=document.querySelector('.band-contact .btn-solid'); if(!cta) return;
+  cta.addEventListener('pointerdown',()=>{
+    if(reduced) return;
+    cta.classList.remove('shine'); void cta.offsetWidth; cta.classList.add('shine');
+  });
+  cta.addEventListener('animationend',e=>{if(e.animationName==='ctaShine')cta.classList.remove('shine');});
+})();
 </script>
 </body>
 </html>
