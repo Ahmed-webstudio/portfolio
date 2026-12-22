@@ -771,14 +771,19 @@ html[data-theme="dark"] .card::before{background:linear-gradient(90deg,transpare
   transform:translateX(-190%) skewX(-18deg);opacity:0}
 .band-contact .btn-solid.shine::before{animation:ctaShine .72s ease-out 1}
 @keyframes ctaShine{0%{transform:translateX(-190%) skewX(-18deg);opacity:0}18%{opacity:1}100%{transform:translateX(320%) skewX(-18deg);opacity:0}}
-/* 3) step numbers become Flaticon checkbox icon sequentially after reveal */
-.band-how .step .num{position:relative;width:38px;height:38px;border-radius:12px;transition:background-color .28s ease-out,box-shadow .28s ease-out}
+/* 3) step numbers become a bold check only — no icon background — sequentially after reveal */
+.band-how .step .num{position:relative;width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(145deg,#E3EEF9,#C9DDF2);color:#1D5696;
+  box-shadow:inset 0 0 0 1px rgba(29,86,150,.14),0 4px 12px rgba(29,86,150,.12);
+  transition:background-color .28s ease-out,box-shadow .28s ease-out}
+html[data-theme="dark"] .band-how .step .num{background:linear-gradient(145deg,#33577C,#26466A);color:#EAF3FF;
+  box-shadow:inset 0 0 0 1px rgba(191,219,254,.20),0 4px 12px rgba(0,0,0,.22)}
 .band-how .step .num-label{display:block;line-height:1;transition:opacity .24s ease-out,transform .34s ease-out}
-.band-how .step .step-check{position:absolute;left:50%;top:50%;width:38px;height:38px;display:block;border-radius:12px;
-  background:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAACPElEQVR42u2d21HEMAwAIw/90AbdUAvd0AYVhQ+Gn5u7xHYUSZZWBcDMriX5Eftkuyf2LWdI5D+YFfqt7ATovjIE8L4iGvB9e18Dvq8EAbxvSRJN+O+f3yWo/nx9qEmQK/CrAFcQIjMCdsCrihCVWRDwddm0kdEP/EsS9l4BwDeU0IDvK6GByjcao983C8iAQBlAOApgr8c+9tMMoP7fvzijBAUoQZQfxzJEBjALQgCBAAQQCEAA4RBvIPiLx/Ncq10AMmB7fpg++OkJAjTh0wOKwC8tIAL8sgJ64NOEC8AvJyBK2SkpoBe+9SlgA74f/BICIsNPLyA6/NQCVoCfVsAq8FMKWAl+OgGrwS+5Eo72tV+rNPojfmrZgI+AsvCXF7A6/G0zPJTXPvTOAN8sA7QPvbPAdy9BMxIi7ukv3QNGgK640FqiCfeAzQg/1CzoCHBW+GYCesFcadarXig0y4AZCdnhm5egEQkV4Lv0AE1gGe4xuzRhDXBZLpG7zYKuAMx0g991GjoDMtvzCe7rgBGgGd+uCLEQ6wGb9eGQMCvhI8CZX20JdSDzDHT2J3PC3ZKs9kYRtyQRgAACAQggEIAAwkmAgMEthAyIXIKyfQTlEWcM/wVQhhzKD02YWRDRHlOCPmBS/4UMCFqCyALD0f8qA5BgBP+oBCHBAP5UD0CCLht+ztYGvMwKOJVQUYjlDzoPSyDG+I7uASFCCfxsE2bTTplRu/sfAP9emJSkixw1R/MO9DjlZAd6X/wCE/7RZkketuQAAAAASUVORK5CYII=") center/contain no-repeat;
-  opacity:0;transform:translate(-50%,-50%) scale(.45);
+.band-how .step .step-check{position:absolute;left:50%;top:50%;width:22px;height:22px;display:block;
+  color:#1D5696;opacity:0;transform:translate(-50%,-50%) scale(.45);
   transition:opacity .28s ease-out,transform .42s cubic-bezier(.34,1.56,.64,1)}
-.band-how .step.in .num{background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"] .band-how .step .step-check{color:#D9ECFF}
+.band-how .step .step-check svg{display:block;width:100%;height:100%}
 .band-how .step.in .num-label{opacity:0;transform:scale(.65)}
 .band-how .step.in .step-check{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .band-how .step:nth-child(1).in .num,.band-how .step:nth-child(1).in .num-label,.band-how .step:nth-child(1).in .step-check{transition-delay:.55s}
@@ -840,9 +845,9 @@ html[data-theme="dark"] .card::before{background:linear-gradient(90deg,transpare
     <h2 data-i18n="howH2">Three steps.</h2>
     </div>
   <div class="steps">
-    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">1</span><span class="step-check" aria-hidden="true"></span></div><div class="step-tx"><h3 data-i18n="s1h">I study you.</h3><p data-i18n="s1p">What customers love. Designed around it.</p></div></div>
-    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">2</span><span class="step-check" aria-hidden="true"></span></div><div class="step-tx"><h3 data-i18n="s2h">You approve it.</h3><p data-i18n="s2p">Finished page. On your phone.</p></div></div>
-    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">3</span><span class="step-check" aria-hidden="true"></span></div><div class="step-tx"><h3 data-i18n="s3h">You pay once.</h3><p data-i18n="s3p">Bio link + QR. Yours.</p></div></div>
+    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">1</span><span class="step-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8 9.6 17.8 19.5 6.6"/></svg></span></div><div class="step-tx"><h3 data-i18n="s1h">I study you.</h3><p data-i18n="s1p">What customers love. Designed around it.</p></div></div>
+    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">2</span><span class="step-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8 9.6 17.8 19.5 6.6"/></svg></span></div><div class="step-tx"><h3 data-i18n="s2h">You approve it.</h3><p data-i18n="s2p">Finished page. On your phone.</p></div></div>
+    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">3</span><span class="step-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8 9.6 17.8 19.5 6.6"/></svg></span></div><div class="step-tx"><h3 data-i18n="s3h">You pay once.</h3><p data-i18n="s3p">Bio link + QR. Yours.</p></div></div>
   </div>
 </section>
 
@@ -901,7 +906,7 @@ html[data-theme="dark"] .card::before{background:linear-gradient(90deg,transpare
   </div>
 </section>
 
-  <footer class="site-footer"><span>Ahmed <em>Web Studio</em></span><div style="margin-top:6px;font-size:10px;font-weight:500;opacity:.72">Checkbox icon by <a href="https://www.flaticon.com/free-icon/checkbox_2740618" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Flaticon</a></div></footer>
+  <footer class="site-footer"><span>Ahmed <em>Web Studio</em></span></footer>
 
 </main>
 
