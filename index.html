@@ -770,19 +770,20 @@ html[data-theme="dark"] .card::before{background:linear-gradient(90deg,transpare
   transform:translateX(-190%) skewX(-18deg);opacity:0}
 .band-contact .btn-solid.shine::before{animation:ctaShine .72s ease-out 1}
 @keyframes ctaShine{0%{transform:translateX(-190%) skewX(-18deg);opacity:0}18%{opacity:1}100%{transform:translateX(320%) skewX(-18deg);opacity:0}}
-/* 3) step numbers become checkmarks sequentially after reveal */
-.band-how .step .num{position:relative;transition:color .3s ease-out}
-.band-how .step .num::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
-  font-size:17px;font-weight:800;color:#174F8C;opacity:0;transform:scale(.35) rotate(-24deg);
-  transition:opacity .34s ease-out,transform .46s cubic-bezier(.34,1.56,.64,1)}
-.band-how .step.in .num{color:transparent}
-.band-how .step.in .num::after{opacity:1;transform:scale(1) rotate(0)}
-.band-how .step:nth-child(1).in .num,.band-how .step:nth-child(1).in .num::after{transition-delay:.55s}
-.band-how .step:nth-child(2).in .num,.band-how .step:nth-child(2).in .num::after{transition-delay:1s}
-.band-how .step:nth-child(3).in .num,.band-how .step:nth-child(3).in .num::after{transition-delay:1.45s}
+/* 3) step numbers become bold simple SVG checkmarks sequentially after reveal */
+.band-how .step .num{position:relative}
+.band-how .step .num-label{display:block;line-height:1;transition:opacity .24s ease-out,transform .34s ease-out}
+.band-how .step .step-check{position:absolute;left:50%;top:50%;width:20px;height:20px;display:block;
+  color:#174F8C;opacity:0;transform:translate(-50%,-50%) scale(.45);
+  transition:opacity .28s ease-out,transform .42s cubic-bezier(.34,1.56,.64,1)}
+.band-how .step.in .num-label{opacity:0;transform:scale(.65)}
+.band-how .step.in .step-check{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.band-how .step:nth-child(1).in .num-label,.band-how .step:nth-child(1).in .step-check{transition-delay:.55s}
+.band-how .step:nth-child(2).in .num-label,.band-how .step:nth-child(2).in .step-check{transition-delay:1s}
+.band-how .step:nth-child(3).in .num-label,.band-how .step:nth-child(3).in .step-check{transition-delay:1.45s}
 @media(prefers-reduced-motion:reduce){
   .hero::before,.hero::after,.quote-card,.card::before,.band-contact .btn-solid::before{animation:none!important}
-  .band-how .step .num,.band-how .step .num::after{transition:none!important;transition-delay:0s!important}
+  .band-how .step .num-label,.band-how .step .step-check{transition:none!important;transition-delay:0s!important}
 }
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -836,9 +837,9 @@ html[data-theme="dark"] .card::before{background:linear-gradient(90deg,transpare
     <h2 data-i18n="howH2">Three steps.</h2>
     </div>
   <div class="steps">
-    <div class="step reveal"><div class="num">1</div><div class="step-tx"><h3 data-i18n="s1h">I study you.</h3><p data-i18n="s1p">What customers love. Designed around it.</p></div></div>
-    <div class="step reveal"><div class="num">2</div><div class="step-tx"><h3 data-i18n="s2h">You approve it.</h3><p data-i18n="s2p">Finished page. On your phone.</p></div></div>
-    <div class="step reveal"><div class="num">3</div><div class="step-tx"><h3 data-i18n="s3h">You pay once.</h3><p data-i18n="s3p">Bio link + QR. Yours.</p></div></div>
+    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">1</span><svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.6 9.4 17.4 19.5 6.8"/></svg></div><div class="step-tx"><h3 data-i18n="s1h">I study you.</h3><p data-i18n="s1p">What customers love. Designed around it.</p></div></div>
+    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">2</span><svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.6 9.4 17.4 19.5 6.8"/></svg></div><div class="step-tx"><h3 data-i18n="s2h">You approve it.</h3><p data-i18n="s2p">Finished page. On your phone.</p></div></div>
+    <div class="step reveal"><div class="num"><span class="num-label" aria-hidden="true">3</span><svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.6 9.4 17.4 19.5 6.8"/></svg></div><div class="step-tx"><h3 data-i18n="s3h">You pay once.</h3><p data-i18n="s3p">Bio link + QR. Yours.</p></div></div>
   </div>
 </section>
 
