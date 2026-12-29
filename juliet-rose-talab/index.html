@@ -141,13 +141,50 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);border-col
 .rrow .bar i{display:block;height:100%;background:var(--rose);border-radius:99px}
 .back{margin-top:26px;width:100%;padding:15px;border-radius:14px;border:1.5px solid #d8c6a8;font-weight:600;color:var(--ink);background:#fff}
 @media (prefers-reduced-motion:reduce){.bottle,.sheen{animation:none}html{scroll-behavior:auto}}
+/* cinematic light motion */
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 42% at 50% 30%,rgba(255,214,150,.16),transparent 70%);animation:glowpulse 7s ease-in-out infinite;pointer-events:none}
+@keyframes glowpulse{0%,100%{opacity:.55}50%{opacity:1}}
+.mote{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe9c4,transparent 70%);opacity:0;pointer-events:none;animation:mote 9s linear infinite}
+@keyframes mote{0%{transform:translateY(20px);opacity:0}15%{opacity:.7}85%{opacity:.5}100%{transform:translateY(-46svh);opacity:0}}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+.hero .brand,.hero h1,.hero p,.cta,.trust{animation:risein .9s cubic-bezier(.22,1,.36,1) both}
+.hero h1{animation-delay:.45s}.hero p{animation-delay:.58s}.cta{animation-delay:.7s}.trust{animation-delay:.82s}
+.bigword{animation:wordin 1.4s cubic-bezier(.22,1,.36,1) both}
+.stage{animation:bottlein 1.2s cubic-bezier(.22,1,.36,1) .2s both}
+@keyframes risein{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes wordin{from{opacity:0;transform:translateX(-50%) scale(1.06);letter-spacing:.1em}to{opacity:1;transform:translateX(-50%)}}
+@keyframes bottlein{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
+.cta,.orderbtn,.wa,.boxbar button{position:relative;overflow:hidden;transition:transform .15s ease-out}
+.cta::after,.orderbtn::after,.wa::after{content:"";position:absolute;top:-40%;bottom:-40%;width:38%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,248,234,.55),transparent);transform:skewX(-18deg);animation:btnsheen 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes btnsheen{0%,60%{left:-60%}92%,100%{left:130%}}
+button:active{transform:scale(.96)}
+.size{transition:border-color .2s,background .2s,transform .15s ease-out}
+.size.on .dot::after{animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.card{transition:transform .25s ease-out,box-shadow .25s ease-out}
+.card .mini{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.card:active .mini{transform:translateY(-5px) rotate(-3deg)}
+.card .mg{position:relative;overflow:hidden}
+.card .mg::after{content:"";position:absolute;top:-30%;bottom:-30%;width:45%;left:-80%;background:linear-gradient(105deg,transparent,rgba(255,244,220,.65),transparent);transform:skewX(-16deg);animation:btnsheen 6s ease-in-out infinite}
+.tab{transition:background .2s,color .2s,transform .15s ease-out}
+.boxbar{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.boxbar.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bump{30%{transform:scale(1.03)}}
+.flydot{position:fixed;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9c4,var(--rose));z-index:60;pointer-events:none;box-shadow:0 6px 16px rgba(142,36,56,.5)}
+.step .n{animation:glowpulse 5s ease-in-out infinite}
+.task,.orow,.money,.reasons{animation:risein .7s cubic-bezier(.22,1,.36,1) both}
+.rrow .bar i{transform-origin:right;animation:barin 1.1s cubic-bezier(.22,1,.36,1) both}
+@keyframes barin{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:opacity .2s!important}.rv{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
 <div class="wrap" id="shop">
   <header class="hero">
     <div class="brand">JULIET ROSE<small>PERFUME DECANTS · IRAQ</small></div>
-    <div class="bigword">جوليت روز</div>
+    <div class="bigword">جوليت روز</div><span class="mote" style="left:8%;top:62%;width:4px;height:4px;animation-delay:0.0s"></span><span class="mote" style="left:19%;top:71%;width:6px;height:6px;animation-delay:1.15s"></span><span class="mote" style="left:30%;top:80%;width:8px;height:8px;animation-delay:2.3s"></span><span class="mote" style="left:41%;top:62%;width:4px;height:4px;animation-delay:3.4499999999999997s"></span><span class="mote" style="left:52%;top:71%;width:6px;height:6px;animation-delay:4.6s"></span><span class="mote" style="left:63%;top:80%;width:8px;height:8px;animation-delay:5.75s"></span><span class="mote" style="left:74%;top:62%;width:4px;height:4px;animation-delay:6.8999999999999995s"></span><span class="mote" style="left:85%;top:71%;width:6px;height:6px;animation-delay:8.049999999999999s"></span>
     <div class="stage" id="stage" aria-hidden="true">
 <div class="bottle" id="bottle"><svg class="bottlesvg" viewBox="0 0 210 340" role="img" aria-label="قنينة عطر جوليت روز">
 <defs>
@@ -417,6 +454,36 @@ stage.addEventListener('pointermove',e=>{
   bottle.style.transform=`rotateY(${x*26}deg) rotateX(${-y*10}deg)`;
 });
 stage.addEventListener('pointerleave',()=>{bottle.style.animation='';bottle.style.transform=''});
+
+/* cinematic motion engine */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!RM){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.14});
+ document.querySelectorAll('section .kicker,section h2,section .sub,.prod,.step,.card,.boxbar').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=((i%4)*70)+'ms';io.observe(el)});
+ // fly to boxbar + bump
+ const _tb=toggleBox;
+ toggleBox=function(i,ev){const adding=!box.has(i)&&box.size<3;_tb(i);
+  if(adding){const bar=document.querySelector('.boxbar');bar.classList.remove('bump');void bar.offsetWidth;bar.classList.add('bump');
+   const src=event&&event.target;if(src){const a=src.getBoundingClientRect(),b=bar.getBoundingClientRect();const d=document.createElement('div');d.className='flydot';d.style.left=(a.left+a.width/2-9)+'px';d.style.top=(a.top-9)+'px';document.body.appendChild(d);
+   d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${(b.left+b.width/2)-(a.left+a.width/2)}px,${(b.top+20)-(a.top)}px) scale(.35)`,opacity:.7}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>d.remove();}}};
+ // smooth lerp tilt + specular
+ let tx=0,ty=0,cx=0,cy=0,tilting=false;
+ stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*20;ty=-((e.clientY-r.top)/r.height-.5)*9;if(!tilting){tilting=true;bottle.style.animation='none';requestAnimationFrame(loop)}});
+ stage.addEventListener('pointerleave',()=>{tx=0;ty=0});
+ function loop(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;bottle.style.transform=`rotateY(${cx}deg) rotateX(${cy}deg)`;
+  if(Math.abs(tx-cx)>.05||Math.abs(ty-cy)>.05||tx||ty)requestAnimationFrame(loop);else{tilting=false;bottle.style.animation='';bottle.style.transform=''}}
+ // pause ambient offscreen/hidden
+ const amb=document.querySelectorAll('.mote,.sheenrect');
+ new IntersectionObserver(es=>es.forEach(e=>amb.forEach(a=>a.style.animationPlayState=e.isIntersecting?'':'paused'))).observe(document.querySelector('.hero'));
+ document.addEventListener('visibilitychange',()=>amb.forEach(a=>a.style.animationPlayState=document.hidden?'paused':''));
+ // dashboard count-up
+ const _sd=showDash;let counted=false;
+ showDash=function(on){_sd(on);if(on&&!counted){counted=true;
+  document.querySelectorAll('.task b').forEach(el=>{const end=+el.textContent;let t0=null;
+   const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  const m=document.querySelector('.money b');let t0=null;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/1100);m.textContent=fmt(Math.round(486000*(1-Math.pow(1-k,3))))+' دينار';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);}};
+}
+
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
 </script>
 </body>
