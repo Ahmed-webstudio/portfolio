@@ -208,14 +208,14 @@ button:active{transform:scale(.96)}
 
 /* dynamic home scenes */
 .hero{padding-top:22px}
-.scenewrap{position:relative;width:min(350px,88vw);margin-top:3svh}
-.scene{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .9s ease,transform 1.2s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.scene.on{opacity:1;transform:scale(1);pointer-events:auto;position:relative}
-.scene img{width:100%;aspect-ratio:900/1064;object-fit:cover;display:block;border-radius:28px;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(201,163,92,.35)}
-.scene.on img{animation:kenburns 6s ease-in-out both}
-.scene:nth-child(even).on img{animation-name:kenburns2}
-@keyframes kenburns2{from{transform:scale(1.09) translateY(-8px)}to{transform:scale(1.02)}}
-.sceneshade{position:absolute;inset:0;border-radius:28px;background:linear-gradient(180deg,rgba(61,10,20,.15),transparent 35%,transparent 62%,rgba(20,2,8,.72));pointer-events:none}
+.scenewrap{position:relative;width:min(350px,88vw);aspect-ratio:900/1064;margin-top:3svh;border-radius:28px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(201,163,92,.35);touch-action:pan-y}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s;pointer-events:none;will-change:opacity}
+.scene.on{opacity:1;visibility:visible;z-index:2;transition:opacity .8s ease;pointer-events:auto}
+.scene.leaving{opacity:1;visibility:visible;z-index:1;transition:none}
+.scene img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 11s ease-in-out infinite alternate}
+.scene:nth-child(even) img{animation-name:kenburns2}
+@keyframes kenburns2{from{transform:scale(1.10) translateY(-6px)}to{transform:scale(1.03)}}
+.sceneshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(61,10,20,.15),transparent 35%,transparent 62%,rgba(20,2,8,.72));pointer-events:none}
 .scenecap{position:absolute;right:18px;left:18px;bottom:16px;text-align:right;z-index:3}
 .scenecap b{font-family:"El Messiri",serif;font-size:26px;display:block}
 .scenecap span{font-size:13.5px;color:#f0ddc8}
@@ -225,9 +225,9 @@ button:active{transform:scale(.96)}
 .moodchip.on{background:var(--gold);color:var(--wine);font-weight:700;border-color:var(--gold)}
 .dots{display:flex;gap:6px;margin-top:14px;z-index:3}
 .dotbar{width:26px;height:4px;border-radius:99px;background:rgba(247,239,228,.25);overflow:hidden;cursor:pointer}
-.dotbar i{display:block;height:100%;width:0;background:var(--gold)}
+.dotbar i{display:block;height:100%;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:right}
 .dotbar.on i{animation:fillbar 4.6s linear both}
-@keyframes fillbar{from{width:0}to{width:100%}}
+@keyframes fillbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero h1,.hero p{transition:opacity .35s ease,transform .35s ease}
 .hero.swap h1,.hero.swap p{opacity:0;transform:translateY(8px)}
 .swipehint{font-size:12px;color:rgba(247,239,228,.55);margin-top:10px;z-index:3}
@@ -241,9 +241,9 @@ button:active{transform:scale(.96)}
     <div class="bigword">جوليت روز</div><span class="mote" style="left:8%;top:62%;width:4px;height:4px;animation-delay:0.0s"></span><span class="mote" style="left:19%;top:71%;width:6px;height:6px;animation-delay:1.15s"></span><span class="mote" style="left:30%;top:80%;width:8px;height:8px;animation-delay:2.3s"></span><span class="mote" style="left:41%;top:62%;width:4px;height:4px;animation-delay:3.4499999999999997s"></span><span class="mote" style="left:52%;top:71%;width:6px;height:6px;animation-delay:4.6s"></span><span class="mote" style="left:63%;top:80%;width:8px;height:8px;animation-delay:5.75s"></span><span class="mote" style="left:74%;top:62%;width:4px;height:4px;animation-delay:6.8999999999999995s"></span><span class="mote" style="left:85%;top:71%;width:6px;height:6px;animation-delay:8.049999999999999s"></span>
     <div class="scenewrap" id="scenewrap" aria-label="مشاهد العطور">
       <div class="scene on"><img data-img="hero" alt="قنينة عطر فاخرة بإضاءة ذهبية وبتلات ورد" fetchpriority="high"><div class="sceneshade"></div><div class="sceneword">ورد</div><div class="scenecap"><b>جوليت روز</b><span>ورد ومسك، فخامة هادئة</span></div></div>
-      <div class="scene"><img data-img="oud" alt="عطر عود وعنبر على حجر صحراوي" loading="lazy"><div class="sceneshade"></div><div class="sceneword">عود</div><div class="scenecap"><b>عود وعنبر</b><span>دافئ، فخم، وحضوره قوي</span></div></div>
-      <div class="scene"><img data-img="citrus" alt="عطر حمضيات أخضر منعش" loading="lazy"><div class="sceneshade"></div><div class="sceneword">انتعاش</div><div class="scenecap"><b>حمضيات خضراء</b><span>منعش ونظيف لليوم كله</span></div></div>
-      <div class="scene"><img data-img="rose" alt="عطر ورد ومسك رومانسي" loading="lazy"><div class="sceneshade"></div><div class="sceneword">مسك</div><div class="scenecap"><b>ورد ومسك</b><span>رومانسي وقريب من القلب</span></div></div>
+      <div class="scene"><img data-img="oud" alt="عطر عود وعنبر على حجر صحراوي" decoding="async"><div class="sceneshade"></div><div class="sceneword">عود</div><div class="scenecap"><b>عود وعنبر</b><span>دافئ، فخم، وحضوره قوي</span></div></div>
+      <div class="scene"><img data-img="citrus" alt="عطر حمضيات أخضر منعش" decoding="async"><div class="sceneshade"></div><div class="sceneword">انتعاش</div><div class="scenecap"><b>حمضيات خضراء</b><span>منعش ونظيف لليوم كله</span></div></div>
+      <div class="scene"><img data-img="rose" alt="عطر ورد ومسك رومانسي" decoding="async"><div class="sceneshade"></div><div class="sceneword">مسك</div><div class="scenecap"><b>ورد ومسك</b><span>رومانسي وقريب من القلب</span></div></div>
     </div>
     <div class="moodchips" id="moodchips"></div>
     <div class="dots" id="dots"></div>
@@ -276,14 +276,6 @@ button:active{transform:scale(.96)}
   </section>
 
 
-  <section class="moods">
-    <div class="head"><div class="kicker" style="color:var(--gold)">مزاج العطر</div><h2>كل عطر له مشهده</h2><p class="sub">اسحب وشوف العوالم الثلاثة، واختار المزاج اللي يشبهك.</p></div>
-    <div class="moodrail">
-      <figure class="mood"><img data-img="oud" alt="عطر عود وعنبر على حجر صحراوي" loading="lazy"><figcaption><b>عود وعنبر</b><span>دافئ، فخم، وحضوره قوي</span></figcaption></figure>
-      <figure class="mood"><img data-img="citrus" alt="عطر حمضيات أخضر منعش" loading="lazy"><figcaption><b>حمضيات خضراء</b><span>منعش ونظيف لليوم كله</span></figcaption></figure>
-      <figure class="mood"><img data-img="rose" alt="عطر ورد ومسك رومانسي" loading="lazy"><figcaption><b>ورد ومسك</b><span>رومانسي وقريب من القلب</span></figcaption></figure>
-    </div>
-  </section>
   <section class="light" style="padding-top:6px">
     <div class="kicker">بوكس التجربة</div>
     <h2>اختار 3 عطور لذوقك</h2>
@@ -518,27 +510,31 @@ if(!RM){
   {chip:'العود',t:'حضور يسبقك<br>قبل ما تتكلم',s:'عود وعنبر بتقسيمات أصلية،<br>جرّب الحجم الصغير أولًا'},
   {chip:'الانتعاش',t:'نظافة تدوم<br>من الصبح لليل',s:'حمضيات خضراء منعشة،<br>تقسيمة أصلية بسعر واضح'},
   {chip:'المسك',t:'قريب من القلب<br>وما ينتسى',s:'ورد ومسك رومانسي،<br>اطلب وخلّي التأكيد علينا'}];
- let cur=0,timer=null;
+ let cur=0,timer=null,swapToken=0;
+ scenes.forEach(el=>{const im=el.querySelector('img');if(im&&im.decode)im.decode().catch(()=>{})});
  const chips=document.getElementById('moodchips'),dots=document.getElementById('dots'),hero=document.querySelector('.hero');
  chips.innerHTML=data.map((d,i)=>`<button class="moodchip ${i===0?'on':''}" data-i="${i}">${d.chip}</button>`).join('');
  dots.innerHTML=data.map((d,i)=>`<span class="dotbar ${i===0?'on':''}" data-i="${i}"><i></i></span>`).join('');
  function go(i,user){
-  cur=(i+scenes.length)%scenes.length;
+  const next=(i+scenes.length)%scenes.length;if(next===cur&&user){restart(9000);return}
+  const prev=scenes[cur];cur=next;
+  scenes.forEach(el=>el.classList.remove('leaving'));
+  if(prev!==scenes[cur]){prev.classList.add('leaving');setTimeout(()=>prev.classList.remove('leaving'),830)}
   scenes.forEach((el,j)=>el.classList.toggle('on',j===cur));
   chips.querySelectorAll('.moodchip').forEach((el,j)=>el.classList.toggle('on',j===cur));
   dots.querySelectorAll('.dotbar').forEach((el,j)=>{el.classList.toggle('on',j===cur);if(j===cur){const bar=el.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}});
-  hero.classList.add('swap');
-  setTimeout(()=>{document.getElementById('heroTitle').innerHTML=data[cur].t;document.getElementById('heroSub').innerHTML=data[cur].s;hero.classList.remove('swap')},220);
+  const tk=++swapToken;hero.classList.add('swap');
+  setTimeout(()=>{if(tk!==swapToken)return;document.getElementById('heroTitle').innerHTML=data[cur].t;document.getElementById('heroSub').innerHTML=data[cur].s;hero.classList.remove('swap')},420);
   restart(user?9000:4600);
  }
- function restart(ms){clearTimeout(timer);if(RM||document.hidden)return;timer=setTimeout(()=>go(cur+1),ms)}
+ function restart(ms){clearTimeout(timer);const bar=dots.querySelector('.dotbar.on i');if(bar)bar.style.animationDuration=ms+'ms';if(RM||document.hidden)return;timer=setTimeout(()=>go(cur+1),ms)}
  chips.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i,true)});
  dots.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i,true)});
- let sx=null;
+ let sx=null,suppressClick=false;
  const wrap=document.getElementById('scenewrap');
- wrap.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
- wrap.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>42)go(cur+(dx<0?1:-1),true)},{passive:true});
- wrap.addEventListener('click',e=>{const r=wrap.getBoundingClientRect();go(cur+(e.clientX<r.left+r.width/2?1:-1),true)});
+ wrap.addEventListener('pointerdown',e=>{sx=e.clientX});
+ wrap.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>42){suppressClick=true;setTimeout(()=>suppressClick=false,350);go(cur+(dx<0?1:-1),true)}});
+ wrap.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):restart(4600));
  new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?restart(4600):clearTimeout(timer))).observe(hero);
  restart(4600);
