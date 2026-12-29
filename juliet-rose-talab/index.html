@@ -311,6 +311,40 @@ section{padding:52px 22px}h2{font-size:29px;line-height:1.35}
 .cat-نيش .mg{background:linear-gradient(180deg,rgba(201,163,92,.35),rgba(92,61,18,.9))}
 .demo{line-height:1.8;border-radius:14px;padding:8px 14px}
 .orow p{line-height:1.8}
+
+/* UNSLOP PASS 2026-12-29 — quiet chrome, one bright moment (hero photo), signature: spray reveals notes */
+.hero::before,.hero::after{display:none}
+.scenewrap::before,.scenewrap::after{display:none}
+.mote{display:none}
+.cta::after,.orderbtn::after,.wa::after,.card .mg::after{display:none}
+.step .n{animation:none}
+.brand{letter-spacing:.28em;font-weight:600}
+.brand small{letter-spacing:.22em}
+.hero h1{font-weight:600}
+h2,.sheet h3,.step h4,.reasons h4{font-weight:600}
+.pricechip{border:0;background:none;backdrop-filter:none;padding:0;border-radius:0;font-size:14px}
+.pricechip b{color:var(--gold)}
+.spraybtn{border-radius:14px;background:transparent;border:1px solid rgba(247,239,228,.45);color:var(--ivory);font-weight:600}
+.cta{border-radius:14px;background:var(--gold);box-shadow:none;font-weight:600}
+.orderbtn,.wa,.boxbar button{border-radius:14px;font-weight:600}
+.boxbar button{background:var(--gold)}
+.tab{border-radius:10px}
+.dashlink{border-radius:12px}
+.card{box-shadow:none;border-radius:16px}
+.prod{border-radius:18px}
+.size{border-radius:12px}
+.sizebar i{background:var(--rose)}
+.mini .mc{background:#b18c46}
+.mini .mg{background:rgba(142,36,56,.78)}
+.cat-رجالي .mg{background:rgba(24,36,58,.85)}
+.cat-نيش .mg{background:rgba(122,84,28,.9)}
+.vial .fill i{background:var(--rose)}
+.how{background:var(--wine)}
+.money{background:var(--wine)}
+.demo{background:transparent;border:1px solid #d8c6a8;color:#7a5a17;border-radius:10px}
+.pill{border-radius:8px;font-weight:600}
+.task b{font-weight:600}
+.notesline{color:rgba(247,239,228,.72)}
 </style>
 </head>
 <body>
@@ -328,7 +362,7 @@ section{padding:52px 22px}h2{font-size:29px;line-height:1.35}
     <div class="spraybox" id="spraybox">
       <div class="mist" id="mist"></div>
       <button class="spraybtn" id="sprayBtn">اضغط مطولًا ورشّ العطر</button>
-      <div class="notesline" id="notesLine">رشّة وحدة تكشف لك حكاية العطر</div>
+      <div class="notesline" id="notesLine">اضغط لتشوف نوتات العطر</div>
       <div class="vials" id="vials"></div>
       <div class="dropwrap" id="dropwrap">
         <label style="color:var(--ivory);margin:0 0 6px">قطرة تنقسم — اسحب الحجم</label>
@@ -338,7 +372,7 @@ section{padding:52px 22px}h2{font-size:29px;line-height:1.35}
 <div class="moodchips" id="moodchips"></div>
     <div class="dots" id="dots"></div>
     <h1 id="heroTitle">جرّب العطر الأصلي<br>قبل العلبة الكاملة</h1>
-    <div class="pricechip">يبدأ من <b>8,000 دينار</b> · تأكيد قبل الشحن</div><p id="heroSub">تقسيمات نيش وديزاينر أصلية 100%،<br>توصيل لكل محافظات العراق</p>
+    <div class="pricechip">يبدأ من <b>8,000 دينار</b> · تأكيد قبل الشحن</div><p id="heroSub">تقسيمات نيش وديزاينر من عطور المتجر،<br>توصيل لكل محافظات العراق</p>
     <div class="swipehint">اسحب الصورة أو اختر مزاجك</div>
     <button class="cta" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">اطلب تقسيمتك</button>
     <div class="trust"><span>لا نتعامل بالتقليد</span><span>تقسيمات 2 – 30 مل</span><span>عبوات كاملة أيضًا</span></div>
@@ -347,7 +381,7 @@ section{padding:52px 22px}h2{font-size:29px;line-height:1.35}
   <section class="light" id="order">
     <div class="kicker">عطر الأسبوع</div>
     <h2>Narciso Rouge</h2>
-    <p class="sub">اختر الحجم، وشوف سعره واضح قبل ما تطلب. لا مفاجآت عند الباب.</p>
+    <p class="sub">اختر الحجم وشوف سعره. التوصيل ينضاف برسالة التأكيد قبل الشحن.</p>
     <div class="pyramid" aria-label="هرم العطر">
       <div><b>الافتتاحية</b><span>ورد وخوخ</span></div>
       <div><b>القلب</b><span>مسك وردي</span></div>
@@ -368,7 +402,7 @@ section{padding:52px 22px}h2{font-size:29px;line-height:1.35}
   <section class="light" style="padding-top:6px">
     <div class="kicker">بوكس التجربة</div>
     <h2>اختار 3 عطور لذوقك</h2>
-    <p class="sub">من عطور المتجر الحقيقية. اختر ثلاثة، ونرسل طلبك واتساب بسعر كل تقسيمة قبل التأكيد.</p>
+    <p class="sub">اختر ثلاثة من عطور المتجر، ويوصلك سعر كل تقسيمة قبل التأكيد.</p>
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"></div>
     <div class="boxbar">
@@ -595,10 +629,10 @@ if(!RM){
 (function(){
  const scenes=[...document.querySelectorAll('.scene')];
  const data=[
-  {chip:'الوردي',t:'جرّب العطر الأصلي<br>قبل العلبة الكاملة',s:'تقسيمات نيش وديزاينر أصلية 100%،<br>توصيل لكل محافظات العراق'},
-  {chip:'العود',t:'حضور يسبقك<br>قبل ما تتكلم',s:'عود وعنبر بتقسيمات أصلية،<br>جرّب الحجم الصغير أولًا'},
-  {chip:'الانتعاش',t:'نظافة تدوم<br>من الصبح لليل',s:'حمضيات خضراء منعشة،<br>تقسيمة أصلية بسعر واضح'},
-  {chip:'المسك',t:'قريب من القلب<br>وما ينتسى',s:'ورد ومسك رومانسي،<br>اطلب وخلّي التأكيد علينا'}];
+  {chip:'الوردي',t:'جرّب العطر الأصلي<br>قبل العلبة الكاملة',s:'تقسيمات نيش وديزاينر من عطور المتجر،<br>توصيل لكل محافظات العراق'},
+  {chip:'العود',t:'عود وعنبر<br>بتقسيمة صغيرة',s:'جرّب الحجم الصغير أولًا،<br>واطلب الكامل إذا عجبك'},
+  {chip:'الانتعاش',t:'حمضيات خضراء<br>لنهار العراق',s:'تقسيمة صغيرة بسعر واضح،<br>قبل ما تشتري العلبة الكاملة'},
+  {chip:'المسك',t:'ورد ومسك<br>هادئ وقريب',s:'اطلب تقسيمتك، ونأكّد وياك<br>المبلغ الكامل قبل الشحن'}];
  let cur=0,timer=null,swapToken=0;
  scenes.forEach(el=>{const im=el.querySelector('img');if(im&&im.decode)im.decode().catch(()=>{})});
  const chips=document.getElementById('moodchips'),dots=document.getElementById('dots'),hero=document.querySelector('.hero');
