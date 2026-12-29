@@ -232,6 +232,24 @@ button:active{transform:scale(.96)}
 .hero.swap h1,.hero.swap p{opacity:0;transform:translateY(8px)}
 .swipehint{font-size:12px;color:rgba(247,239,228,.55);margin-top:10px;z-index:3}
 @media (prefers-reduced-motion:reduce){.scene.on img,.dotbar.on i{animation:none}}
+
+/* spray story */
+.spraybox{position:relative;z-index:4;width:min(350px,88vw);margin-top:18px;background:rgba(20,2,8,.38);border:1px solid var(--line);border-radius:24px;padding:18px;backdrop-filter:blur(6px)}
+.spraybtn{width:100%;padding:16px;border-radius:999px;background:linear-gradient(100deg,#8a6a33,#e8cf94,#b18c46);color:var(--wine);font-weight:700;font-size:16px;touch-action:none;user-select:none}
+.spraybtn.holding{transform:scale(.97)}
+.mist{position:absolute;inset:-120px 0 auto;height:180px;pointer-events:none;overflow:visible}
+.particle{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe9c4,rgba(201,163,92,0) 70%);opacity:0}
+.notesline{min-height:28px;text-align:center;margin-top:12px;color:#f0ddc8;font-size:15px}
+.vials{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.vials.on{display:grid}
+.vial{border:1px solid var(--line);border-radius:16px;padding:12px 6px;color:var(--ivory);background:rgba(247,239,228,.06)}
+.vial.on{border-color:var(--gold);background:rgba(201,163,92,.18)}
+.vial .fill{height:44px;width:26px;margin:0 auto 8px;border:1px solid rgba(247,239,228,.5);border-radius:6px 6px 10px 10px;position:relative;overflow:hidden}
+.vial .fill i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#d96a7d,#7d162c);transition:height .8s ease}
+.vial b,.vial span{display:block;font-size:13px}
+.dropwrap{display:none;margin-top:14px}
+.dropwrap.on{display:block}
+.dropwrap input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transparent}
 </style>
 </head>
 <body>
@@ -245,7 +263,18 @@ button:active{transform:scale(.96)}
       <div class="scene"><img data-img="citrus" alt="عطر حمضيات أخضر منعش" decoding="async"><div class="sceneshade"></div><div class="sceneword">انتعاش</div><div class="scenecap"><b>حمضيات خضراء</b><span>منعش ونظيف لليوم كله</span></div></div>
       <div class="scene"><img data-img="rose" alt="عطر ورد ومسك رومانسي" decoding="async"><div class="sceneshade"></div><div class="sceneword">مسك</div><div class="scenecap"><b>ورد ومسك</b><span>رومانسي وقريب من القلب</span></div></div>
     </div>
-    <div class="moodchips" id="moodchips"></div>
+    
+    <div class="spraybox" id="spraybox">
+      <div class="mist" id="mist"></div>
+      <button class="spraybtn" id="sprayBtn">اضغط مطولًا ورشّ العطر</button>
+      <div class="notesline" id="notesLine">رشّة وحدة تكشف لك حكاية العطر</div>
+      <div class="vials" id="vials"></div>
+      <div class="dropwrap" id="dropwrap">
+        <label style="color:var(--ivory);margin:0 0 6px">قطرة تنقسم — اسحب الحجم</label>
+        <input type="range" id="dropRange" min="0" max="3" step="1" value="2" aria-label="حجم التقسيمة">
+      </div>
+    </div>
+<div class="moodchips" id="moodchips"></div>
     <div class="dots" id="dots"></div>
     <h1 id="heroTitle">جرّب العطر الأصلي<br>قبل العلبة الكاملة</h1>
     <p id="heroSub">تقسيمات نيش وديزاينر أصلية 100%،<br>توصيل لكل محافظات العراق</p>
@@ -538,6 +567,30 @@ if(!RM){
  document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):restart(4600));
  new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?restart(4600):clearTimeout(timer))).observe(hero);
  restart(4600);
+})();
+
+
+/* spray story + drop splits */
+(function(){
+ const btn=document.getElementById('sprayBtn'),mist=document.getElementById('mist'),line=document.getElementById('notesLine'),vials=document.getElementById('vials'),drop=document.getElementById('dropwrap'),range=document.getElementById('dropRange');
+ const notes=['الافتتاحية: ورد وخوخ','القلب: مسك وردي','القاعدة: عنبر وباتشولي'];
+ let hold=null,sprayed=false;
+ function renderVials(){
+  vials.innerHTML=SIZES.map((s,i)=>`<button class="vial ${i===sel?'on':''}" data-i="${i}"><span class="fill"><i style="height:${18+i*24}%"></i></span><b>${s.ml} مل</b><span>${fmt(s.p)} دينار</span></button>`).join('');
+ }
+ function burst(){
+  for(let i=0;i<42;i++){const p=document.createElement('span');p.className='particle';const sz=4+Math.random()*14;p.style.width=p.style.height=sz+'px';p.style.left=(42+Math.random()*16)+'%';p.style.top='70%';mist.appendChild(p);
+   p.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{opacity:.9,offset:.25},{transform:`translate(${(Math.random()-.5)*260}px,${-70-Math.random()*110}px) scale(1.6)`,opacity:0}],{duration:1100+Math.random()*700,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>p.remove();}
+ }
+ function spray(){
+  if(sprayed)return;sprayed=true;burst();if(navigator.vibrate)navigator.vibrate(18);
+  notes.forEach((n,i)=>setTimeout(()=>{line.textContent=n;burst()},i*650));
+  setTimeout(()=>{line.textContent='الرذاذ تجمّع… اختر حجم تقسيمتك';vials.classList.add('on');drop.classList.add('on');renderVials();btn.textContent='رشّيتها — هسه اختر الحجم'},2050);
+ }
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('holding');hold=setTimeout(spray,650)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>{btn.classList.remove('holding');clearTimeout(hold);if(!sprayed)line.textContent='اضغط مطولًا شوية بعد…'}));
+ vials.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;range.value=sel;renderSizes();renderVials();line.textContent=`اخترت ${SIZES[sel].ml} مل — ${fmt(SIZES[sel].p)} دينار`});
+ range.addEventListener('input',()=>{sel=+range.value;renderSizes();renderVials();line.textContent=`قطرة تنقسم: ${SIZES[sel].ml} مل — ${fmt(SIZES[sel].p)} دينار`});
 })();
 
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
