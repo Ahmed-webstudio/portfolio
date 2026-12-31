@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت وبياناتك على هاتفك.">
 <meta name="theme-color" content="#0e4f47">
-<meta name="daftar-version" content="2-simple">
+<meta name="daftar-version" content="3-tour-dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -52,7 +52,7 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .icon-btn svg{width:24px;height:24px}
 .demo-bar{margin:12px 16px 0;background:var(--gold-soft);border:1px solid #ecd9a8;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#6d5216}
 .demo-bar span{flex:1}
-.demo-bar button{border:0;background:var(--teal);color:#fff;font-weight:800;border-radius:12px;min-height:44px;padding:0 16px;font-size:14px}
+.demo-bar button{border:0;background:var(--teal);color:#fff;font-weight:800;border-radius:12px;min-height:48px;padding:0 16px;font-size:14px}
 /* sections */
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
 .sec-head h2{margin:0;font-size:18px;font-weight:900}
@@ -73,16 +73,16 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .list{display:flex;flex-direction:column;gap:10px}
 .row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);width:100%;text-align:right;color:var(--ink);display:flex;gap:12px;align-items:center;min-height:72px}
 .row .grow{flex:1;min-width:0}
-.row .name{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name{display:block;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .meta{font-size:13px;color:var(--muted);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .row .amount{text-align:left;flex:0 0 auto}
 .row .amount b{font-size:17px;font-variant-numeric:tabular-nums;display:block;line-height:1.3}
 .avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--teal-soft);color:var(--teal);font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 11px;line-height:1.7;white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.p-new{background:var(--blue-bg);color:var(--blue)}
+.p-new{background:var(--amber-bg);color:var(--amber)}
 .p-prep{background:var(--amber-bg);color:var(--amber)}
-.p-ready{background:var(--gold-soft);color:#8a6414}
+.p-ready{background:var(--green-bg);color:var(--green)}
 .p-done{background:var(--green-bg);color:var(--green)}
 .p-cancel{background:#eceae4;color:#7a7a72}
 .p-paid{background:var(--green-bg);color:var(--green)}
@@ -90,7 +90,7 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .p-credit{background:var(--red-bg);color:var(--red)}
 .p-low{background:var(--amber-bg);color:var(--amber)}
 .p-out{background:var(--red-bg);color:var(--red)}
-.p-ok{background:var(--teal-soft);color:var(--teal)}
+.p-ok{background:var(--green-bg);color:var(--green)}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 /* search + chips */
 .search{position:relative;margin-bottom:12px}
@@ -174,8 +174,8 @@ nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
 .qty-ctl button{width:48px;height:48px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:24px;font-weight:900;color:var(--teal)}
 .qty-ctl .q{min-width:44px;text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .stock-bar{height:7px;border-radius:99px;background:#eee5d0;margin-top:9px;overflow:hidden}
-.stock-bar i{display:block;height:100%;border-radius:99px;background:var(--teal-2)}
-.stock-bar.low i{background:var(--gold)} .stock-bar.out i{background:var(--red)}
+.stock-bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.stock-bar.low i{background:var(--amber)} .stock-bar.out i{background:var(--red)}
 .alert-card{background:var(--amber-bg);border:1px solid #ecd9a8;border-radius:var(--r);padding:15px 17px;display:flex;gap:12px;align-items:center;width:100%;text-align:right;color:#6d5216;box-shadow:var(--shadow)}
 .alert-card svg{width:27px;height:27px;flex:0 0 27px}
 .alert-card b{display:block;font-size:16px}
@@ -215,6 +215,60 @@ details.more[open]>summary{margin-bottom:14px}
 .sticky-confirm{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 26%);padding:10px 0 4px;margin-top:6px}
 .sticky-confirm .btn{min-height:60px;font-size:17px}
 .amt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+/* وضع ليلي هادئ — نفس الهوية */
+html[data-theme="dark"]{
+  --teal:#2a9d84; --teal-2:#35b598; --teal-soft:#173d35;
+  --gold:#e0b65c; --gold-soft:#3a2f18;
+  --bg:#0d1a17; --card:#16251f; --ink:#eef5f0; --muted:#a7bcb2;
+  --line:#2a4038; --amber:#f0b84e; --amber-bg:#3a2c12;
+  --red:#ff8a7a; --red-bg:#40201b; --green:#5fd39a; --green-bg:#173a28;
+  --shadow:0 6px 22px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] nav{background:rgba(18,32,27,.97)}
+html[data-theme="dark"] .seg{background:#0a1512}
+html[data-theme="dark"] .seg button.on{background:var(--card);color:#7fe0c3}
+html[data-theme="dark"] .add-btn,html[data-theme="dark"] details.more>summary{background:#12211c;border-color:#3a4a3a;color:#7fe0c3}
+html[data-theme="dark"] .empty{border-color:#33463d}
+html[data-theme="dark"] .demo-bar{border-color:#5a4a22;color:#f0d488}
+html[data-theme="dark"] .alert-card{border-color:#5a4a22;color:#f0d488}
+html[data-theme="dark"] .tile.dark{background:linear-gradient(150deg,#14524d,#0e3d36);border-color:#1d5a4f}
+html[data-theme="dark"] .total-box{background:#0e3d36}
+html[data-theme="dark"] .btn-primary{background:#177a66}
+html[data-theme="dark"] .chip.on,html[data-theme="dark"] .pick-chip.on{background:#177a66;border-color:#177a66}
+html[data-theme="dark"] .status-grid button.on{background:#177a66;border-color:#177a66}
+html[data-theme="dark"] .search input::placeholder{color:#7d948a}
+html[data-theme="dark"] .grab{background:#33463d}
+html[data-theme="dark"] .stock-bar{background:#24382f}
+html[data-theme="dark"] .p-cancel{background:#26332d;color:#a7bcb2}
+html[data-theme="dark"] .icon-btn{color:#7fe0c3}
+html[data-theme="dark"] .sec-head button{color:#7fe0c3}
+html[data-theme="dark"] .qty-ctl button,html[data-theme="dark"] .stepper button{color:#7fe0c3}
+html[data-theme="dark"] .stepper button{background:#0a1512}
+/* تأكيد هادئ عند الحفظ + إبراز المجموع */
+#toast .ok{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#2a9d84;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+#toast.show .ok{animation:pop .35s cubic-bezier(.32,1.4,.5,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.pulse{animation:pulseNum .45s cubic-bezier(.32,1.4,.5,1)}
+@keyframes pulseNum{35%{transform:scale(1.045)}}
+.prod-chip .cnt{animation:pop .3s cubic-bezier(.32,1.4,.5,1)}
+/* جولة أول فتح: تعليم باللمس */
+#tourBar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-140%);width:min(94%,500px);z-index:95;background:var(--card);border:2px solid var(--gold);border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.3);padding:14px 16px;transition:transform .35s cubic-bezier(.32,.9,.35,1)}
+#tourBar.show{transform:translate(-50%,0)}
+#tourBar .t-step{font-size:13px;font-weight:900;color:var(--gold);letter-spacing:.02em}
+#tourBar .t-text{font-size:18px;font-weight:900;line-height:1.45;margin:2px 0 10px}
+#tourBar .t-row{display:flex;align-items:center;gap:10px}
+#tourBar .dots{display:flex;gap:6px;flex:1}
+#tourBar .dots i{width:26px;height:7px;border-radius:99px;background:var(--line)}
+#tourBar .dots i.on{background:var(--gold)}
+#tourBar .t-skip{border:0;background:none;color:var(--muted);font-weight:800;font-size:15px;min-height:48px;padding:0 10px}
+#tourBar .t-next{min-height:52px;padding:0 26px}
+#tourBar .t-next[disabled]{opacity:.35}
+.tour-target{outline:3px solid var(--gold)!important;outline-offset:3px;animation:tourPulse 1.1s ease-in-out infinite;position:relative;z-index:5}
+@keyframes tourPulse{50%{outline-offset:7px}}
+.type-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+body.tour-on #app{padding-top:158px}
+body.tour-on .sheet{padding-top:168px}
+.welcome-ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(145deg,var(--teal-2),var(--teal));color:#f2c96d;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -237,6 +291,7 @@ details.more[open]>summary{margin-bottom:14px}
   <div class="grab" aria-hidden="true"></div>
   <div id="sheetBody"></div>
 </section>
+<div id="tourBar" role="dialog" aria-label="جولة تعريفية"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <script>
@@ -281,7 +336,10 @@ function cleanDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v||"") ? v : todayISO()
 function sanitize(raw){
   const seen = new Set();
   const id = v => { let s = cleanStr(v,40); if(!s || seen.has(s)) s = uid(); seen.add(s); return s; };
-  const st = { v:2, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
+  const st = { v:3, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
+               onboarded: raw?.onboarded===false ? false : true,
+               theme: raw?.theme==="dark" ? "dark" : "light",
+               businessType: cleanStr(raw?.businessType,30),
                prefs:{ kind:raw?.prefs?.kind==="استلام"?"استلام":"توصيل",
                        pay:["full","part","credit"].includes(raw?.prefs?.pay)?raw.prefs.pay:"full" },
                customers:[], orders:[], products:[] };
@@ -325,7 +383,7 @@ function sanitize(raw){
 function seedDemo(){
   const t = todayISO(), y = todayISO(new Date(Date.now()-864e5)), y2 = todayISO(new Date(Date.now()-2*864e5));
   const c1=uid(),c2=uid(),c3=uid(),o1=uid(),o2=uid(),o3=uid();
-  return sanitize({ shopName:"محل النور (مثال)", demo:true,
+  return sanitize({ shopName:"محل النور (مثال)", demo:true, onboarded:false,
     customers:[
       {id:c1,name:"أبو علي",note:"زبون دائم",entries:[
         {id:uid(),type:"debt",amount:45000,date:y2,note:"طلب سابق"},
@@ -360,7 +418,8 @@ try{
   const raw = localStorage.getItem(LS_KEY);
   state = raw ? sanitize(JSON.parse(raw)) : seedDemo();
 }catch(e){ state = seedDemo(); }
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("تعذر الحفظ على الهاتف — صدّر نسخة احتياطية"); } }
+let tourSandbox=false;
+function save(){ if(tourSandbox) return; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("تعذر الحفظ على الهاتف — صدّر نسخة احتياطية"); } }
 
 /* ---------- حسابات ---------- */
 const balance = c => c.entries.reduce((s,e)=> s + (e.type==="debt"? e.amount : -e.amount), 0);
@@ -369,7 +428,7 @@ const payState = o => o.paid>=o.total ? ["مدفوع","p-paid"] : o.paid>0 ? ["�
 const openOrders = () => state.orders.filter(o=>!["تم التسليم","ملغي"].includes(o.status));
 const todaySales = () => state.orders.filter(o=>o.date===todayISO() && o.status!=="ملغي").reduce((s,o)=>s+o.total,0);
 const totalDebt = () => state.customers.reduce((s,c)=>s+Math.max(balance(c),0),0);
-const lowStock = () => state.products.filter(p=>p.qty<=p.min);
+const lowStock = () => state.products.filter(p=>p.min>0 && p.qty<=p.min);
 const findCustomer = id => state.customers.find(c=>c.id===id);
 const initials = name => (cleanStr(name).split(/\s+/).slice(0,2).map(w=>w[0]).join("") || "ز");
 
@@ -428,17 +487,17 @@ function viewHome(){
     <button class="tile dark" data-go="orders" data-chip="اليوم">
       <span class="t-label">${icon("cash")} مبيعات اليوم</span>
       <span class="t-num">${money(todaySales())}</span>
-      <span class="t-sub">دينار · ${state.orders.filter(o=>o.date===todayISO()&&o.status!=="ملغي").length} طلب اليوم</span>
+      <span class="t-sub">دينار · ${state.orders.filter(o=>o.date===todayISO()&&o.status!=="ملغي").length} طلب</span>
     </button>
     <button class="tile" data-go="orders" data-chip="مفتوحة">
       <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
       <span class="t-num">${open.length}</span>
-      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد بانتظار التحضير</span>
+      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد</span>
     </button>
-    <button class="tile warn" data-go="debts" data-chip="عليهم دين">
+    <button class="tile danger" data-go="debts" data-chip="عليهم دين">
       <span class="t-label">${icon("debts")} ديون باقية</span>
       <span class="t-num">${money(totalDebt())}</span>
-      <span class="t-sub">دينار · ${state.customers.filter(c=>balance(c)>0).length} زبون عليه دين</span>
+      <span class="t-sub">دينار · ${state.customers.filter(c=>balance(c)>0).length} زبون</span>
     </button>
     <button class="tile ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
       <span class="t-label">${icon("stock")} مخزون ناقص</span>
@@ -449,12 +508,11 @@ function viewHome(){
   ${low.length?`<div class="sec-head"><h2>يحتاج انتباهك</h2></div>
     <button class="alert-card" data-go="stock" data-chip="ناقص">${icon("alert")}
       <span><b>${low.length} ${low.length===1?"مادة ناقصة":"مواد ناقصة"} بالمخزون</b>
-      <small>${esc(low.slice(0,3).map(p=>p.name).join("، "))}${low.length>3?" وغيرها":""} — اضغط للإضافة</small></span>
+      <small>${esc(low.slice(0,3).map(p=>p.name).join("، "))}${low.length>3?" وغيرها":""}</small></span>
     </button>`:""}
   <div class="sec-head"><h2>آخر الطلبات</h2><button data-go="orders">عرض الكل</button></div>
   ${recent.length?`<div class="list">${recent.map(orderRow).join("")}</div>`
-    : emptyState("orders","ما عندك طلبات بعد. سجل أول طلب بضغطة وحدة.","طلب جديد","new-order")}
-}`;
+    : emptyState("orders","ما عندك طلبات بعد. سجل أول طلب بضغطة وحدة.","طلب جديد","new-order")}`;
 }
 function viewOrders(){
   const chips = ["الكل","اليوم","مفتوحة",...STATUSES];
@@ -491,21 +549,21 @@ function viewDebts(){
       <span class="avatar">${esc(initials(c.name))}</span>
       <span class="grow"><span class="name">${esc(c.name)}</span>
       <span class="meta" style="display:block">${last?("آخر حركة: "+(last.type==="debt"?"دين ":"دفعة ")+money(last.amount)+" · "+fmtDate(last.date)):"لا حركات بعد"}</span></span>
-      <span class="amount"><b style="color:${b>0?"var(--amber)":"var(--green)"}">${b>0?money(b):"مسدد"}</b>
+      <span class="amount"><b style="color:${b>0?"var(--red)":"var(--green)"}">${b>0?money(b):"مسدد"}</b>
       <span class="meta">${b>0?"د.ع باقي":"لا دين عليه"}</span></span>
     </button>`;}).join("")}</div>`
     : emptyState("debts", q?"ما لكينا زبون بهذا الاسم.":"ما عندك زبائن بعد. أضف أول دين وابدأ.","إضافة دين","new-debt")}`;
 }
 function stockState(p){
-  if(p.qty===0) return ["نفد","p-out","out",0];
-  if(p.qty<=p.min) return ["قارب يخلص","p-low","low",Math.max(8,Math.round(p.qty/Math.max(p.min*2,1)*100))];
+  if(p.qty===0 && p.min>0) return ["نفد","p-out","out",0];
+  if(p.min>0 && p.qty<=p.min) return ["قارب يخلص","p-low","low",Math.max(8,Math.round(p.qty/Math.max(p.min*2,1)*100))];
   return ["متوفر","p-ok","",Math.min(100,Math.round(p.qty/Math.max(p.min*2,1)*100))];
 }
 function viewStock(){
   let list=[...state.products].sort((a,b)=>(a.qty-a.min)-(b.qty-b.min));
-  if(filters.stockChip==="ناقص") list=list.filter(p=>p.qty<=p.min);
+  if(filters.stockChip==="ناقص") list=list.filter(p=>p.min>0 && p.qty<=p.min);
   if(filters.stockChip==="نفد") list=list.filter(p=>p.qty===0);
-  if(filters.stockChip==="متوفر") list=list.filter(p=>p.qty>p.min);
+  if(filters.stockChip==="متوفر") list=list.filter(p=>p.qty>p.min || p.min===0);
   const q=filters.stockQ.trim();
   if(q) list=list.filter(p=>p.name.includes(q)||p.category.includes(q));
   return `<h2 class="page-title">المخزون</h2>
@@ -515,7 +573,7 @@ function viewStock(){
   ${list.length?`<div class="list">${list.map(p=>{
     const [txt,cls,barCls,pct]=stockState(p);
     return `<div class="row" style="align-items:flex-start">
-      <button class="grow" data-product="${p.id}" style="border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px">
+      <button class="grow" data-product="${p.id}" style="border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px;min-width:0">
         <span class="name">${esc(p.name)}</span>
         <span class="meta" style="display:block">الحد الأدنى ${p.min}${p.price?" · "+money(p.price)+" د.ع":""}</span>
         <span class="pills"><span class="pill ${cls}">${txt}</span></span>
@@ -549,7 +607,7 @@ function bindScreen(){
   $$("[data-chip-stock]").forEach(b=>b.onclick=()=>{filters.stockChip=b.dataset.chipStock;render();});
   $$("[data-qty-plus]").forEach(b=>b.onclick=()=>adjustQty(b.dataset.qtyPlus,1));
   $$("[data-qty-minus]").forEach(b=>b.onclick=()=>adjustQty(b.dataset.qtyMinus,-1));
-  $$("[data-qty-add5]").forEach(b=>b.onclick=()=>{adjustQty(b.dataset.qtyAdd5,5);toast("انضافت 5 للمخزون");});
+  $$("[data-qty-add5]").forEach(b=>b.onclick=()=>{adjustQty(b.dataset.qtyAdd5,5);toast("انضافت 5 للمخزون");tourTouch(3);});
   const bindSearch=(id,key)=>{ const el=$(id); if(!el) return;
     el.addEventListener("input",()=>{ filters[key]=el.value; const pos=el.selectionStart; render();
       const n=$(id); if(n){ n.focus(); n.setSelectionRange(pos,pos);} }); };
@@ -581,7 +639,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#sheet").hid
 let toastTimer=null, undoSnapshot=null;
 function toast(msg, withUndo=false){
   const t=$("#toast");
-  t.innerHTML=`<span>${esc(msg)}</span>${withUndo?'<button id="undoBtn">تراجع</button>':""}`;
+  t.innerHTML=`<span class="ok" aria-hidden="true">✓</span><span style="flex:1">${esc(msg)}</span>${withUndo?'<button id="undoBtn">تراجع</button>':""}`;
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("show"), withUndo?6000:3200);
@@ -589,6 +647,7 @@ function toast(msg, withUndo=false){
   if(u) u.onclick=()=>{ if(undoSnapshot){ state=sanitize(JSON.parse(undoSnapshot)); undoSnapshot=null; save(); render(); } t.classList.remove("show"); toast("رجعنا مثل ما كان"); };
 }
 function snapshot(){ undoSnapshot=JSON.stringify(state); }
+function pulse(el){ if(!el) return; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
 function sheetHead(title, sub=""){ return `<h2 id="sheetTitle">${title}</h2>${sub?`<p class="sub">${sub}</p>`:""}`; }
 function customerOptions(selected=""){
   return `<option value="__new">زبون جديد…</option>` +
@@ -782,7 +841,7 @@ function openOrderForm(existingId=""){
     const name=b.dataset.prod, price=cleanMoney(b.dataset.price);
     const it=cart.get(name);
     if(it) it.qty++; else cart.set(name,{name,qty:1,price});
-    paint();
+    paint(); pulse($("#oSubmit")); tourTouch(1);
   });
   $("#mAdd").onclick=()=>{
     const name=cleanStr($("#mName").value,80);
@@ -791,7 +850,7 @@ function openOrderForm(existingId=""){
     const it=cart.get(name);
     if(it){ it.qty+=qty; it.price=price||it.price; } else cart.set(name,{name,qty,price});
     $("#mName").value=""; $("#mQty").value=1; $("#mPrice").value="";
-    $("#manualItem").open=false; paint();
+    $("#manualItem").open=false; paint(); pulse($("#oSubmit"));
   };
   $$("#oKind button").forEach(b=>b.onclick=()=>{ kind=b.dataset.kind;
     $$("#oKind button").forEach(x=>x.classList.toggle("on",x===b)); });
@@ -819,6 +878,7 @@ function openOrderForm(existingId=""){
     syncOrderDebt(order);
     save(); closeSheet(); screen="orders"; filters.orders="الكل"; render();
     toast(o?"انحفظ التعديل":"انسجل الطلب — "+money(t)+" د.ع");
+    if(tour.step===1 && !o) setTimeout(()=>tourGo(2),450);
   };
 }
 /* دين الطلب غير المدفوع يظهر بسجل الزبون، ويتحدث مع كل تعديل */
@@ -848,7 +908,7 @@ function openOrderDetail(id){
     ${o.items.map(i=>`<div class="kv"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.qty*i.price)} د.ع</b></div>`).join("")}
     <div class="kv"><span>المجموع</span><b>${money(o.total)} د.ع</b></div>
     <div class="kv"><span>المدفوع</span><b>${money(o.paid)} د.ع</b></div>
-    <div class="kv"><span>الباقي</span><b style="color:${orderRemaining(o)>0?"var(--amber)":"var(--green)"}">${money(orderRemaining(o))} د.ع</b></div>
+    <div class="kv"><span>الباقي</span><b style="color:${orderRemaining(o)>0?"var(--red)":"var(--green)"}">${money(orderRemaining(o))} د.ع</b></div>
   </div>
   ${next?`<button class="btn btn-primary btn-block" id="nextStatus" style="margin-bottom:10px">نقل إلى: ${next}</button>`:""}
   ${orderRemaining(o)>0 && o.status!=="ملغي"?`<button class="btn btn-gold btn-block" id="payOrder" style="margin-bottom:10px">تسجيل دفعة من الباقي</button>`:""}
@@ -980,7 +1040,7 @@ function openMoneyForm(type,customerId="",orderId=""){
       $("#amtCustomWrap").style.display=amountMode==="custom"?"":"none";
       if(amountMode==="custom"){ amount=cleanMoney($("#amtCustom").value); $("#amtCustom").focus(); }
       else amount=cleanMoney(b.dataset.amt);
-      paint();
+      paint(); pulse($("#mSubmit")); tourTouch(2);
     });
   };
   const paint=()=>{
@@ -991,7 +1051,7 @@ function openMoneyForm(type,customerId="",orderId=""){
       <div class="line"><span>المتبقي على الزبون الآن</span><b>${money(bal)} د.ع</b></div>
       <div class="line"><span>${isPay?"الدفعة":"الدين الجديد"}</span><b>${isPay?"−":"+"}${money(amount)} د.ع</b></div>
       <div class="line after"><span>المتبقي بعدها</span>
-        <b style="color:${after>0?"var(--amber)":"var(--green)"}">${after>0?money(after)+" د.ع":"مسدد بالكامل"}</b></div>`;
+        <b style="color:${after>0?"var(--red)":"var(--green)"}">${after>0?money(after)+" د.ع":"مسدد بالكامل"}</b></div>`;
     $("#mSubmit").textContent=(isPay?"تسجيل الدفعة":"تسجيل الدين")+(amount>0?" · "+money(amount)+" د.ع":"");
   };
   picker.onChange(()=>{ if(isPay && !order) amountMode="full"; paint(); });
@@ -1010,6 +1070,7 @@ function openMoneyForm(type,customerId="",orderId=""){
     save(); closeSheet(); if(!isPay) screen="debts"; render();
     toast(isPay?`انسجلت دفعة ${money(amount)} — المتبقي ${money(Math.max(balance(c),0))} د.ع`
                :`انسجل دين ${money(amount)} على ${c.name}`, isPay);
+    if(tour.step===2 && isPay) setTimeout(()=>tourGo(3),450);
   };
 }
 function openPaymentForm(customerId="",orderId=""){ openMoneyForm("payment",customerId,orderId); }
@@ -1111,7 +1172,7 @@ function openProductForm(id=""){
 /* ---------- الإعدادات والنسخة الاحتياطية ---------- */
 function clearDemo(){
   snapshot();
-  state=sanitize({shopName:"دفتر المحل",demo:false,customers:[],orders:[],products:[]});
+  state=sanitize({shopName:"دفتر المحل",demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
   save(); render(); toast("انمسحت البيانات التجريبية — دفترك جاهز",true);
 }
 function openSettings(){
@@ -1121,6 +1182,12 @@ function openSettings(){
       <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
     <button class="btn btn-primary btn-block" type="submit">حفظ الاسم</button>
   </form>
+  <div class="sec-head"><h2>المظهر والجولة</h2></div>
+  <div class="seg" id="themeSeg" style="margin-bottom:12px">
+    <button type="button" data-theme-pick="light" class="${state.theme!=="dark"?"on":""}">فاتح</button>
+    <button type="button" data-theme-pick="dark" class="${state.theme==="dark"?"on":""}">ليلي</button>
+  </div>
+  <button class="btn btn-soft btn-block" id="replayTour">جولة تعريفية</button>
   <div class="sec-head"><h2>النسخة الاحتياطية</h2></div>
   <p class="sub">صدّر نسخة واحفظها عندك. إذا بدلت هاتفك، استوردها ويرجع دفترك كامل.</p>
   <div class="btn-row" style="margin-bottom:12px">
@@ -1136,11 +1203,16 @@ function openSettings(){
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
     save(); render(); toast("انحفظ اسم المحل"); };
+  $$("#themeSeg [data-theme-pick]").forEach(b=>b.onclick=()=>{
+    state.theme=b.dataset.themePick; applyTheme(); save();
+    $$("#themeSeg [data-theme-pick]").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
   $("#importBtn").onclick=()=>$("#importFile").click();
-  $("#loadDemo").onclick=()=>{ snapshot(); state=seedDemo(); save(); closeSheet(); screen="home"; render(); toast("انحملت البيانات التجريبية",true); };
+  $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("انحملت البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>{ snapshot();
-    state=sanitize({shopName:state.shopName,demo:false,customers:[],orders:[],products:[]});
+    state=sanitize({shopName:state.shopName,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
     save(); closeSheet(); screen="home"; render(); toast("انمسحت كل البيانات",true); };
 }
 function exportBackup(){
@@ -1160,17 +1232,186 @@ $("#importFile").addEventListener("change",async e=>{
     if(!data || (!Array.isArray(data.orders) && !Array.isArray(data.customers) && !Array.isArray(data.products)))
       throw new Error("bad");
     snapshot();
-    state=sanitize(data); state.demo=false;
+    const th=state.theme; state=sanitize(data); state.demo=false; state.onboarded=true; if(!data.theme) state.theme=th; applyTheme();
     save(); closeSheet(); screen="home"; render();
     toast("استوردنا نسختك — دفترك رجع كامل",true);
   }catch(err){ toast("هذا الملف مو نسخة صحيحة من دفتر المحل"); }
 });
 
+/* ---------- جولة أول فتح: تعليم باللمس على واجهة حقيقية ---------- */
+const STARTERS = {
+  "مواد غذائية":[["رز 5 كغم",15000],["زيت طبخ 1 لتر",5000],["سكر 2 كغم",4000],["شاي 500 غرام",10000]],
+  "ملابس":[["تيشيرت",15000],["بنطلون جينز",30000],["عباية",45000],["حذاء رياضي",40000]],
+  "عطور":[["عطر 100 مل",35000],["تقسيمة 10 مل",12000],["مسك",20000],["بخور",15000]],
+  "متجر إنستغرام":[["منتج أساسي",25000],["منتج ثاني",20000],["عرض خاص",30000]],
+  "غيره":[["منتج أول",10000],["منتج ثاني",15000],["خدمة",20000]]
+};
+const tour = { step:0, done:false, backup:null, sandbox:false, type:"مواد غذائية" };
+function applyTheme(){
+  document.documentElement.dataset.theme = state.theme==="dark" ? "dark" : "light";
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.content = state.theme==="dark" ? "#0d1a17" : "#0e4f47";
+}
+function tourBar(html){
+  const bar=$("#tourBar");
+  bar.innerHTML=html||"";
+  bar.classList.toggle("show",!!html);
+  document.body.classList.toggle("tour-on",!!html);
+}
+function clearTourTarget(){ $$(".tour-target").forEach(e=>e.classList.remove("tour-target")); }
+function markTarget(el){
+  clearTourTarget();
+  if(!el) return;
+  el.classList.add("tour-target");
+  setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),350);
+}
+function tourStepBar(step,text){
+  tour.done=false;
+  tourBar(`<div class="t-step">خطوة ${step} من 3 · بيانات مثال للتجربة</div>
+    <div class="t-text">${text}</div>
+    <div class="t-row">
+      <span class="dots">${[1,2,3].map(i=>`<i class="${i<=step?"on":""}"></i>`).join("")}</span>
+      <button class="t-skip" id="tourSkip">تخطي</button>
+      <button class="btn btn-primary t-next" id="tourNext" disabled>التالي</button>
+    </div>`);
+  $("#tourSkip").onclick=()=>tourGo(step+1);
+  $("#tourNext").onclick=()=>tourGo(step+1);
+}
+function tourTouch(step){
+  if(tour.step!==step || tour.done) return;
+  tour.done=true;
+  const n=$("#tourNext"); if(n){ n.disabled=false; pulse(n); }
+  clearTourTarget();
+}
+function startTour(replay=false){
+  const hasReal = !state.demo && (state.orders.length||state.customers.length||state.products.length);
+  if(replay && hasReal){
+    openSheet(`${sheetHead("جولة تعريفية","الجولة تشتغل على بيانات مثال مؤقتة، وبياناتك ترجع مثل ما هي بعدها.")}
+      <div class="btn-row">
+        <button class="btn btn-primary" id="tourYes">ابدأ الجولة</button>
+        <button class="btn btn-ghost" id="tourNo">إلغاء</button>
+      </div>`);
+    $("#tourNo").onclick=openSettings;
+    $("#tourYes").onclick=()=>{
+      tour.backup=JSON.stringify(state); tour.sandbox=true; tourSandbox=true;
+      const th=state.theme, name=state.shopName, type=state.businessType||"غيره";
+      state=seedDemo(); state.theme=th; state.shopName=name; state.businessType=type;
+      applyStarters(type); render(); welcomeSheet();
+    };
+    return;
+  }
+  tour.sandbox=false; tourSandbox=false; tour.backup=null;
+  if(replay && !state.demo && !hasReal){
+    const th=state.theme, name=state.shopName;
+    state=seedDemo(); state.theme=th; state.shopName=name; render();
+  }
+  welcomeSheet();
+}
+function applyStarters(type){
+  const list=STARTERS[type]||STARTERS["غيره"];
+  list.forEach(([name,price])=>{
+    if(!state.products.some(p=>p.name===name))
+      state.products.push({id:uid(),name,category:type,qty:10,min:3,price});
+  });
+}
+function welcomeSheet(){
+  tour.step=0;
+  const name = state.shopName.replace(/\s*\(مثال\)\s*$/,"") || "محل النور";
+  tour.type = STARTERS[state.businessType] ? state.businessType : "مواد غذائية";
+  openSheet(`
+    <div class="welcome-ico" aria-hidden="true">د</div>
+    <h2 id="sheetTitle">دفتر محلك: طلبات وديون ومخزون بلمسات</h2>
+    <p class="sub">ثلاث لمسات وتتعلم كل شيء.</p>
+    <div class="field"><label for="wName">اسم محلك</label>
+      <input id="wName" value="${esc(name)}" placeholder="مثال: محل النور"></div>
+    <div class="field"><label>شنو تبيع؟</label>
+      <div class="type-chips" id="wTypes">
+        ${Object.keys(STARTERS).map(t=>`<button type="button" class="pick-chip ${t===tour.type?"on":""}" data-type="${t}">${t}</button>`).join("")}
+      </div></div>
+    <button class="btn btn-primary btn-block" id="wStart" style="min-height:60px;font-size:17px">ابدأ الجولة</button>
+    <button class="btn btn-block" id="wSkip" style="background:none;color:var(--muted);margin-top:6px">تخطي</button>`);
+  $$("#wTypes [data-type]").forEach(b=>b.onclick=()=>{
+    tour.type=b.dataset.type;
+    $$("#wTypes [data-type]").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  $("#wSkip").onclick=()=>finishTour("skip");
+  $("#wStart").onclick=()=>{
+    state.shopName=cleanStr($("#wName").value,60)||"دفتر المحل";
+    state.businessType=tour.type;
+    applyStarters(tour.type);
+    save(); render();
+    tourGo(1);
+  };
+}
+function tourGo(step){
+  tour.step=step;
+  if(step===1){
+    openOrderForm();
+    tourStepBar(1,"المس صنفًا حتى ينضاف للطلب");
+    setTimeout(()=>markTarget($("#prodGrid .prod-chip")),380);
+  } else if(step===2){
+    openPaymentForm();
+    tourStepBar(2,"المس «المبلغ كامل» لتسجيل دفعة");
+    setTimeout(()=>markTarget($('#amtChips [data-amt-mode="full"]')),380);
+  } else if(step===3){
+    closeSheet(); screen="stock"; filters.stockChip="الكل"; filters.stockQ=""; render();
+    tourStepBar(3,"المس +5 حتى تزيد المخزون");
+    setTimeout(()=>markTarget($("[data-qty-add5]")),380);
+  } else {
+    finishSheet();
+  }
+}
+function finishSheet(){
+  tour.step=4; tourBar(""); clearTourTarget();
+  if(tour.sandbox){
+    openSheet(`${sheetHead("صار دفترك جاهز","هذه كانت بيانات مثال — بياناتك الحقيقية ما انلمست.")}
+      <button class="btn btn-primary btn-block" id="tourBack" style="min-height:60px">رجوع لبياناتي</button>`);
+    $("#tourBack").onclick=()=>finishTour("sandbox");
+    return;
+  }
+  openSheet(`${sheetHead("صار دفترك جاهز","تعلمت الطلب والدفعة والمخزون. شنو تفضل هسه؟")}
+    <div class="quick">
+      <button id="finMine"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("home")}</span>
+        <span><b>ابدأ ببياناتي</b><small>يمسح المثال ويبقي اسم محلك وأصنافك</small></span></button>
+      <button id="finDemo"><span class="q-ico" style="background:var(--gold-soft);color:#8a6414">${icon("box")}</span>
+        <span><b>أبقي المثال للتجربة</b><small>تدرّب عليه، وامسحه متى ما تريد</small></span></button>
+    </div>`);
+  $("#finMine").onclick=()=>finishTour("mine");
+  $("#finDemo").onclick=()=>finishTour("demo");
+}
+function finishTour(choice){
+  tour.step=0; tourBar(""); clearTourTarget();
+  if(choice==="sandbox" || (choice==="skip" && tour.sandbox)){
+    const backup=tour.backup;
+    tour.sandbox=false; tourSandbox=false; tour.backup=null;
+    if(backup) state=sanitize(JSON.parse(backup));
+    state.onboarded=true; applyTheme(); save(); closeSheet(); screen="home"; render();
+    toast("رجعت بياناتك مثل ما كانت");
+    return;
+  }
+  if(choice==="mine"){
+    snapshot();
+    const starters=(STARTERS[state.businessType]||[]).map(([name,price])=>
+      ({id:uid(),name,category:state.businessType,qty:0,min:0,price}));
+    state=sanitize({shopName:state.shopName,demo:false,theme:state.theme,
+      businessType:state.businessType,customers:[],orders:[],products:starters});
+    state.onboarded=true; save(); closeSheet(); screen="home"; render();
+    toast("دفترك جاهز ببياناتك",true);
+    return;
+  }
+  state.onboarded=true;
+  if(choice==="demo") state.demo=true;
+  save(); closeSheet(); screen="home"; render();
+  if(choice==="demo") toast("المثال باقي للتجربة");
+}
+
 /* ---------- بدء ---------- */
 $("#settingsBtn").innerHTML=icon("gear");
 $("#settingsBtn").onclick=openSettings;
+applyTheme();
 save();
 render();
+if(!state.onboarded) setTimeout(()=>startTour(false),450);
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
     navigator.serviceWorker.register("sw.js").then(reg=>{
