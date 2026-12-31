@@ -6,6 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت وبياناتك على هاتفك.">
 <meta name="theme-color" content="#0e4f47">
+<meta name="daftar-version" content="2-simple">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -182,9 +183,38 @@ nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
 /* toast */
 #toast{position:fixed;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,20px);background:#123f39;color:#fff;border-radius:16px;padding:13px 18px;font-weight:800;display:flex;gap:16px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:80;width:min(92%,430px);justify-content:space-between;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.sheet-open #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 #toast button{border:0;background:none;color:#f6d488;font-weight:900;font-size:15px;min-height:44px;padding:0 4px}
 .fade-in{animation:fade .28s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* تبسيط: اختيار باللمس بدل الكتابة */
+.pick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pick-chip{min-height:52px;padding:8px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-weight:900;font-size:15.5px;color:var(--ink);display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.35}
+.pick-chip small{font-size:12px;color:var(--muted);font-weight:700}
+.pick-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pick-chip.on small{color:#cfe4dc}
+.pick-chip.alt{border-style:dashed;color:var(--teal)}
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.prod-chip{position:relative;min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:10px 14px;text-align:right;color:var(--ink);font-weight:900;font-size:15px;line-height:1.4}
+.prod-chip small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}
+.prod-chip.on{border-color:var(--teal);background:var(--teal-soft)}
+.prod-chip .cnt[hidden]{display:none}
+.prod-chip .cnt{position:absolute;top:-8px;inset-inline-end:-6px;min-width:28px;height:28px;border-radius:99px;background:var(--teal);color:#f6d488;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 7px;box-shadow:var(--shadow)}
+.cart-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 12px;margin-bottom:8px}
+.cart-row .grow{flex:1;min-width:0}
+.cart-row .name{font-weight:900;font-size:15.5px}
+.cart-row .meta{font-size:12.5px;color:var(--muted);font-weight:700}
+.stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.stepper button{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:23px;font-weight:900;color:var(--teal)}
+.stepper .q{min-width:34px;text-align:center;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.stepper input{width:64px;height:48px;text-align:center;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:900;font-size:17px;color:var(--ink)}
+details.more{margin:4px 0 14px}
+details.more>summary{list-style:none;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed #cbbd97;border-radius:16px;background:#fbf6ea;color:var(--teal);font-weight:900;font-size:15px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more[open]>summary{margin-bottom:14px}
+.sticky-confirm{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 26%);padding:10px 0 4px;margin-top:6px}
+.sticky-confirm .btn{min-height:60px;font-size:17px}
+.amt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -203,7 +233,7 @@ nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
   <nav id="bottomNav" aria-label="التنقل الرئيسي"></nav>
 </div>
 <div class="overlay" id="overlay"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+<section class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div id="sheetBody"></div>
 </section>
@@ -251,7 +281,9 @@ function cleanDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v||"") ? v : todayISO()
 function sanitize(raw){
   const seen = new Set();
   const id = v => { let s = cleanStr(v,40); if(!s || seen.has(s)) s = uid(); seen.add(s); return s; };
-  const st = { v:1, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
+  const st = { v:2, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
+               prefs:{ kind:raw?.prefs?.kind==="استلام"?"استلام":"توصيل",
+                       pay:["full","part","credit"].includes(raw?.prefs?.pay)?raw.prefs.pay:"full" },
                customers:[], orders:[], products:[] };
   for(const c of Array.isArray(raw?.customers)?raw.customers:[]){
     const cust = { id:id(c?.id), name:cleanStr(c?.name,60)||"زبون", note:cleanStr(c?.note,160), entries:[] };
@@ -391,7 +423,6 @@ function orderRow(o){
 function viewHome(){
   const low = lowStock(), open = openOrders();
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-  const topDebt = state.customers.map(c=>({c,b:balance(c)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b).slice(0,3);
   return `
   <div class="tiles">
     <button class="tile dark" data-go="orders" data-chip="اليوم">
@@ -423,14 +454,7 @@ function viewHome(){
   <div class="sec-head"><h2>آخر الطلبات</h2><button data-go="orders">عرض الكل</button></div>
   ${recent.length?`<div class="list">${recent.map(orderRow).join("")}</div>`
     : emptyState("orders","ما عندك طلبات بعد. سجل أول طلب بضغطة وحدة.","طلب جديد","new-order")}
-  ${topDebt.length?`<div class="sec-head"><h2>أكبر الديون</h2><button data-go="debts">عرض الكل</button></div>
-  <div class="list">${topDebt.map(({c,b})=>`
-    <button class="row" data-customer="${c.id}">
-      <span class="avatar">${esc(initials(c.name))}</span>
-      <span class="grow"><span class="name">${esc(c.name)}</span>
-      <span class="meta" style="display:block">آخر حركة ${fmtDate([...c.entries].sort((a,b)=>b.date.localeCompare(a.date))[0]?.date)}</span></span>
-      <span class="amount"><b>${money(b)}</b><span class="meta">د.ع باقي</span></span>
-    </button>`).join("")}</div>`:""}`;
+}`;
 }
 function viewOrders(){
   const chips = ["الكل","اليوم","مفتوحة",...STATUSES];
@@ -442,7 +466,6 @@ function viewOrders(){
   if(q) list=list.filter(o=>o.customerName.includes(q)||o.items.some(i=>i.name.includes(q)));
   return `<h2 class="page-title">الطلبات</h2>
   <p class="page-sub">${openOrders().length} طلب مفتوح · مبيعات اليوم ${money(todaySales())} د.ع</p>
-  <button class="add-btn" data-action="new-order">+ طلب جديد</button>
   <div class="search">${icon("search")}<input id="orderSearch" type="search" placeholder="ابحث باسم الزبون أو الصنف" value="${esc(filters.orderQ)}" aria-label="بحث الطلبات"></div>
   <div class="chips">${chips.map(c=>`<button class="chip ${filters.orders===c?"on":""}" data-chip-orders="${c}">${c}</button>`).join("")}</div>
   ${list.length?`<div class="list">${list.map(orderRow).join("")}</div>`
@@ -487,7 +510,6 @@ function viewStock(){
   if(q) list=list.filter(p=>p.name.includes(q)||p.category.includes(q));
   return `<h2 class="page-title">المخزون</h2>
   <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة</p>
-  <button class="add-btn" data-action="new-product">+ إضافة منتج</button>
   <div class="search">${icon("search")}<input id="stockSearch" type="search" placeholder="ابحث باسم المادة" value="${esc(filters.stockQ)}" aria-label="بحث المخزون"></div>
   <div class="chips">${["الكل","ناقص","نفد","متوفر"].map(c=>`<button class="chip ${filters.stockChip===c?"on":""}" data-chip-stock="${c}">${c}</button>`).join("")}</div>
   ${list.length?`<div class="list">${list.map(p=>{
@@ -495,7 +517,7 @@ function viewStock(){
     return `<div class="row" style="align-items:flex-start">
       <button class="grow" data-product="${p.id}" style="border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px">
         <span class="name">${esc(p.name)}</span>
-        <span class="meta" style="display:block">${p.category?esc(p.category)+" · ":""}الحد الأدنى ${p.min}${p.price?" · السعر "+money(p.price)+" د.ع":""}</span>
+        <span class="meta" style="display:block">الحد الأدنى ${p.min}${p.price?" · "+money(p.price)+" د.ع":""}</span>
         <span class="pills"><span class="pill ${cls}">${txt}</span></span>
         <span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>
       </button>
@@ -503,6 +525,7 @@ function viewStock(){
         <button data-qty-minus="${p.id}" aria-label="إنقاص ${esc(p.name)}">−</button>
         <span class="q">${p.qty}</span>
         <button data-qty-plus="${p.id}" aria-label="زيادة ${esc(p.name)}">+</button>
+        <button data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}" style="font-size:15px;width:52px">+5</button>
       </span>
     </div>`;}).join("")}</div>`
     : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث.":"مخزونك فارغ. أضف أول منتج حتى تنبهك النواقص.","إضافة منتج","new-product")}`;
@@ -526,6 +549,7 @@ function bindScreen(){
   $$("[data-chip-stock]").forEach(b=>b.onclick=()=>{filters.stockChip=b.dataset.chipStock;render();});
   $$("[data-qty-plus]").forEach(b=>b.onclick=()=>adjustQty(b.dataset.qtyPlus,1));
   $$("[data-qty-minus]").forEach(b=>b.onclick=()=>adjustQty(b.dataset.qtyMinus,-1));
+  $$("[data-qty-add5]").forEach(b=>b.onclick=()=>{adjustQty(b.dataset.qtyAdd5,5);toast("انضافت 5 للمخزون");});
   const bindSearch=(id,key)=>{ const el=$(id); if(!el) return;
     el.addEventListener("input",()=>{ filters[key]=el.value; const pos=el.selectionStart; render();
       const n=$(id); if(n){ n.focus(); n.setSelectionRange(pos,pos);} }); };
@@ -543,12 +567,12 @@ function openSheet(html){
   $("#sheetBody").innerHTML=html;
   const sh=$("#sheet"); sh.hidden=false;
   requestAnimationFrame(()=>{ sh.classList.add("open"); $("#overlay").classList.add("open");
-    const f=sh.querySelector("input,select,textarea,button:not(.grab)"); if(f) setTimeout(()=>f.focus({preventScroll:true}),320); });
-  document.body.style.overflow="hidden";
+    setTimeout(()=>sh.focus({preventScroll:true}),320); });
+  document.body.style.overflow="hidden"; document.body.classList.add("sheet-open");
 }
 function closeSheet(){
   const sh=$("#sheet"); sh.classList.remove("open"); $("#overlay").classList.remove("open");
-  document.body.style.overflow="";
+  document.body.style.overflow=""; document.body.classList.remove("sheet-open");
   setTimeout(()=>{ sh.hidden=true; $("#sheetBody").innerHTML=""; },300);
   if(lastFocus) lastFocus.focus?.({preventScroll:true});
 }
@@ -585,6 +609,72 @@ function wireCustomerPicker(prefix){
   const sync=()=>{ wrap.style.display = sel.value==="__new" ? "" : "none"; };
   sel.onchange=sync; sync();
 }
+/* ---------- اختيار باللمس: الأكثر استعمالًا أولًا ---------- */
+function frequentCustomers(list=state.customers){
+  const score=new Map();
+  const bump=(id,date,w)=>{ if(!id) return; const x=score.get(id)||{n:0,last:""};
+    x.n+=w; if(date>x.last) x.last=date; score.set(id,x); };
+  state.orders.forEach(o=>bump(o.customerId,o.date,2));
+  state.customers.forEach(c=>c.entries.forEach(e=>bump(c.id,e.date,1)));
+  return [...list].sort((a,b)=>{
+    const x=score.get(a.id)||{n:0,last:""}, y=score.get(b.id)||{n:0,last:""};
+    return y.n-x.n || y.last.localeCompare(x.last) || balance(b)-balance(a);
+  });
+}
+function frequentItems(){
+  const map=new Map();
+  state.products.forEach(p=>map.set(p.name,{name:p.name,price:p.price,qty:p.qty,n:0,last:"",inStock:true}));
+  [...state.orders].sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>o.items.forEach(it=>{
+    const x=map.get(it.name)||{name:it.name,price:it.price,n:0,last:"",inStock:false};
+    x.n++; x.last=o.date; if(!x.inStock) x.price=it.price; map.set(it.name,x);
+  }));
+  return [...map.values()].sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,12);
+}
+/* منتقي زبون باللمس: شرائح الأكثر استعمالًا، والجديد/الكل عند الحاجة فقط */
+function customerPickerHTML(prefix,{selected="",allowNew=true,onlyDebt=false}={}){
+  let list=frequentCustomers(onlyDebt?state.customers.filter(c=>balance(c)>0||c.id===selected):state.customers);
+  const top=list.slice(0,6);
+  if(selected && !top.some(c=>c.id===selected)){ const sel=list.find(c=>c.id===selected); if(sel) top.unshift(sel); }
+  return `<div class="field"><label>الزبون</label>
+    <div class="pick-chips" id="${prefix}Chips">
+      ${top.map(c=>`<button type="button" class="pick-chip ${c.id===selected?"on":""}" data-cust="${c.id}">${esc(c.name)}${balance(c)>0?`<small>عليه ${money(balance(c))} د.ع</small>`:""}</button>`).join("")}
+      ${allowNew?`<button type="button" class="pick-chip alt" data-cust="__new">+ زبون جديد</button>`:""}
+      ${list.length>top.length?`<button type="button" class="pick-chip alt" data-cust="__all">كل الزبائن…</button>`:""}
+    </div>
+    <div id="${prefix}NewWrap" style="display:none"><input id="${prefix}NewName" placeholder="اسم الزبون الجديد" aria-label="اسم الزبون الجديد"></div>
+    <div id="${prefix}AllWrap" style="display:none"><select id="${prefix}All" aria-label="كل الزبائن">
+      <option value="">اختر زبونًا…</option>
+      ${list.map(c=>`<option value="${c.id}">${esc(c.name)}${balance(c)>0?" — عليه "+money(balance(c)):""}</option>`).join("")}
+    </select></div>
+  </div>`;
+}
+function wireCustomerChips(prefix,initial=""){
+  let value=initial;
+  const chips=$$("#"+prefix+"Chips .pick-chip");
+  const paint=()=>chips.forEach(b=>b.classList.toggle("on",b.dataset.cust===value));
+  chips.forEach(b=>b.onclick=()=>{
+    const v=b.dataset.cust;
+    $("#"+prefix+"NewWrap").style.display = v==="__new"?"":"none";
+    $("#"+prefix+"AllWrap").style.display = v==="__all"?"":"none";
+    if(v==="__new"){ value="__new"; $("#"+prefix+"NewName").focus(); }
+    else if(v==="__all"){ value=""; }
+    else value=v;
+    paint(); onChange(value);
+  });
+  const all=$("#"+prefix+"All");
+  if(all) all.onchange=()=>{ value=all.value; paint(); onChange(value); };
+  let onChange=()=>{};
+  paint();
+  return { get:()=>value, set:v=>{value=v;paint();}, onChange:fn=>{onChange=fn;} };
+}
+function resolvePickedCustomer(picker,prefix){
+  const v=picker.get();
+  if(v && v!=="__new"){ const c=findCustomer(v); if(c) return c; }
+  const name=cleanStr($("#"+prefix+"NewName")?.value,60);
+  if(!name) return null;
+  return state.customers.find(c=>c.name===name) ||
+    (()=>{ const c={id:uid(),name,note:"",entries:[]}; state.customers.push(c); return c; })();
+}
 const actions={
   "new-order":()=>openOrderForm(),
   "new-payment":()=>openPaymentForm(),
@@ -604,107 +694,131 @@ function openQuickAdd(){
   $$("[data-q]").forEach(b=>b.onclick=()=>actions[b.dataset.q]());
 }
 
-/* ---------- الطلبات ---------- */
-function itemRow(it={name:"",qty:1,price:""}){
-  return `<div class="item-row">
-    <input class="it-name" placeholder="اسم الصنف" value="${esc(it.name)}" list="productNames" aria-label="اسم الصنف">
-    <input class="it-qty" type="number" inputmode="decimal" min="0" step="any" value="${it.qty}" aria-label="الكمية">
-    <input class="it-price" type="number" inputmode="numeric" min="0" step="any" placeholder="السعر" value="${it.price}" aria-label="سعر الصنف">
-    <button type="button" class="del" aria-label="حذف الصنف">×</button>
-  </div>`;
-}
+/* ---------- الطلبات: لمس بدل كتابة ---------- */
 function openOrderForm(existingId=""){
   const o = existingId ? state.orders.find(x=>x.id===existingId) : null;
-  const items = o ? o.items : [{name:"",qty:1,price:""}];
-  openSheet(`${sheetHead(o?"تعديل الطلب":"طلب جديد","الأصناف والمبلغ، والدين ينحسب وحده إذا ما دفع كامل.")}
+  const cart = new Map();
+  (o?o.items:[]).forEach(it=>cart.set(it.name,{name:it.name,qty:it.qty,price:it.price}));
+  const items = frequentItems();
+  const defaultCust = o?.customerId || frequentCustomers()[0]?.id || "__new";
+  let kind = o?.kind || state.prefs.kind;
+  let payMode = o ? (o.paid>=o.total?"full":o.paid>0?"part":"credit") : state.prefs.pay;
+  openSheet(`${sheetHead(o?"تعديل الطلب":"طلب جديد","المس الزبون والصنف، والمجموع والدين ينحسبان وحدهما.")}
   <form id="orderForm" novalidate>
-    <div class="field"><label for="oCust">الزبون</label>
-      <select id="oCust">${customerOptions(o?.customerId||"")}</select></div>
-    <div class="field" id="oNewWrap"><label for="oNewName">اسم الزبون الجديد</label>
-      <input id="oNewName" placeholder="مثال: أبو علي" value="${o&&!o.customerId?esc(o.customerName):""}"></div>
+    ${customerPickerHTML("o",{selected:defaultCust})}
+    <div class="field"><label>الأصناف — المس للإضافة</label>
+      ${items.length?`<div class="prod-grid" id="prodGrid">
+        ${items.map(it=>`<button type="button" class="prod-chip" data-prod="${esc(it.name)}" data-price="${it.price}">
+          ${esc(it.name)}<small>${it.price?money(it.price)+" د.ع":"بدون سعر"}${it.inStock?" · بالمخزون "+it.qty:""}</small>
+          <span class="cnt" hidden>1</span></button>`).join("")}
+      </div>`:`<p class="hint" style="margin:0 0 12px">لا أصناف محفوظة بعد — أضف أول صنف من «صنف آخر» وسيظهر هنا للمس.</p>`}
+      <div id="cartRows"></div>
+      <details class="more" id="manualItem"><summary>+ صنف آخر (كتابة)</summary>
+        <div class="item-row" style="grid-template-columns:1fr 74px 104px">
+          <input id="mName" placeholder="اسم الصنف" aria-label="اسم الصنف">
+          <input id="mQty" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="الكمية">
+          <input id="mPrice" type="number" inputmode="numeric" min="0" step="any" placeholder="السعر" aria-label="السعر">
+        </div>
+        <button type="button" class="btn btn-soft btn-block" id="mAdd">إضافة الصنف</button>
+      </details>
+    </div>
     <div class="field"><label>نوع الطلب</label>
       <div class="seg" id="oKind">
-        <button type="button" data-kind="توصيل" class="${!o||o.kind==="توصيل"?"on":""}">توصيل</button>
-        <button type="button" data-kind="استلام" class="${o?.kind==="استلام"?"on":""}">استلام من المحل</button>
+        <button type="button" data-kind="توصيل" class="${kind==="توصيل"?"on":""}">توصيل</button>
+        <button type="button" data-kind="استلام" class="${kind==="استلام"?"on":""}">استلام من المحل</button>
       </div></div>
-    <div class="item-head"><span>الصنف</span><span>الكمية</span><span>السعر (د.ع)</span><span></span></div>
-    <div id="itemRows">${items.map(itemRow).join("")}</div>
-    <datalist id="productNames">${state.products.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
-    <button type="button" class="add-btn" id="addItem" style="margin-bottom:6px">+ صنف آخر</button>
-    <div class="total-box"><span class="lbl">مجموع الطلب</span><span class="val"><span id="oTotal">0</span> د.ع</span></div>
     <div class="field"><label>الدفع</label>
       <div class="seg" id="oPaySeg">
-        <button type="button" data-pay="full">مدفوع كامل</button>
-        <button type="button" data-pay="part">جزئيًا</button>
-        <button type="button" data-pay="credit">على الحساب</button>
+        <button type="button" data-pay="full" class="${payMode==="full"?"on":""}">مدفوع كامل</button>
+        <button type="button" data-pay="part" class="${payMode==="part"?"on":""}">جزئيًا</button>
+        <button type="button" data-pay="credit" class="${payMode==="credit"?"on":""}">على الحساب</button>
       </div></div>
-    <div class="field" id="oPaidWrap"><label for="oPaid">المبلغ المدفوع الآن (د.ع)</label>
-      <input id="oPaid" type="number" inputmode="numeric" min="0" step="any" value="${o?o.paid:""}">
-      <div class="hint" id="oRemainHint"></div></div>
-    <div class="grid2">
-      <div class="field"><label for="oDate">التاريخ</label><input id="oDate" type="date" value="${o?o.date:todayISO()}"></div>
-      <div class="field"><label for="oStatus">الحالة</label>
-        <select id="oStatus">${STATUSES.map(s=>`<option ${o&&o.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field" id="oPaidWrap" style="display:${payMode==="part"?"":"none"}">
+      <label for="oPaid">المبلغ المدفوع الآن (د.ع)</label>
+      <input id="oPaid" type="number" inputmode="numeric" min="0" step="any" value="${o&&payMode==="part"?o.paid:""}">
     </div>
-    <div class="field"><label for="oNote">ملاحظة (اختياري)</label>
-      <input id="oNote" placeholder="مثال: العنوان أو وقت التوصيل" value="${o?esc(o.note):""}"></div>
-    <button class="btn btn-primary btn-block" type="submit">${o?"حفظ التعديل":"تسجيل الطلب"}</button>
+    <div class="hint" id="oRemainHint" style="margin-bottom:10px"></div>
+    <details class="more" ${o&&(o.note||o.status!=="جديد")?"open":""}><summary>تفاصيل إضافية</summary>
+      <div class="grid2">
+        <div class="field"><label for="oDate">التاريخ</label><input id="oDate" type="date" value="${o?o.date:todayISO()}"></div>
+        <div class="field"><label for="oStatus">الحالة</label>
+          <select id="oStatus">${STATUSES.map(s=>`<option ${o&&o.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label for="oNote">ملاحظة (اختياري)</label>
+        <input id="oNote" placeholder="مثال: العنوان أو وقت التوصيل" value="${o?esc(o.note):""}"></div>
+    </details>
+    <div class="sticky-confirm">
+      <button class="btn btn-primary btn-block" type="submit" id="oSubmit">${o?"حفظ التعديل":"تسجيل الطلب"}</button>
+    </div>
   </form>`);
-  wireCustomerPicker("o");
-  let kind = o?.kind || "توصيل";
+  const picker=wireCustomerChips("o",defaultCust);
+  if(defaultCust==="__new"){ $("#oNewWrap").style.display=""; }
+  const total=()=>[...cart.values()].reduce((s,i)=>s+i.qty*i.price,0);
+  const paidNow=()=> payMode==="full"?total() : payMode==="credit"?0 : Math.min(cleanMoney($("#oPaid").value),total());
+  const paint=()=>{
+    $$("#prodGrid .prod-chip").forEach(b=>{
+      const inCart=cart.get(b.dataset.prod);
+      b.classList.toggle("on",!!inCart);
+      const cnt=$(".cnt",b); cnt.hidden=!inCart; if(inCart) cnt.textContent=inCart.qty;
+    });
+    $("#cartRows").innerHTML=[...cart.values()].map(it=>`
+      <div class="cart-row"><span class="grow"><span class="name">${esc(it.name)}</span>
+        <span class="meta" style="display:block">${money(it.price)} د.ع × ${it.qty} = ${money(it.qty*it.price)} د.ع</span></span>
+        <span class="stepper">
+          <button type="button" data-dec="${esc(it.name)}" aria-label="إنقاص ${esc(it.name)}">−</button>
+          <span class="q">${it.qty}</span>
+          <button type="button" data-inc="${esc(it.name)}" aria-label="زيادة ${esc(it.name)}">+</button>
+        </span></div>`).join("");
+    $$("#cartRows [data-inc]").forEach(b=>b.onclick=()=>{ cart.get(b.dataset.inc).qty++; paint(); });
+    $$("#cartRows [data-dec]").forEach(b=>b.onclick=()=>{
+      const it=cart.get(b.dataset.dec); it.qty--;
+      if(it.qty<=0) cart.delete(it.name); paint(); });
+    const t=total(), rem=Math.max(t-paidNow(),0);
+    $("#oSubmit").textContent=(o?"حفظ التعديل":"تسجيل الطلب")+(t>0?" · "+money(t)+" د.ع":"");
+    $("#oRemainHint").textContent = t>0
+      ? (rem>0?`الباقي ${money(rem)} د.ع ينضاف على دين الزبون وحده`:"الطلب مدفوع بالكامل — لا دين") : "";
+  };
+  $$("#prodGrid .prod-chip").forEach(b=>b.onclick=()=>{
+    const name=b.dataset.prod, price=cleanMoney(b.dataset.price);
+    const it=cart.get(name);
+    if(it) it.qty++; else cart.set(name,{name,qty:1,price});
+    paint();
+  });
+  $("#mAdd").onclick=()=>{
+    const name=cleanStr($("#mName").value,80);
+    if(!name){ toast("اكتب اسم الصنف"); $("#mName").focus(); return; }
+    const qty=Math.max(num($("#mQty").value)||1,0.01), price=cleanMoney($("#mPrice").value);
+    const it=cart.get(name);
+    if(it){ it.qty+=qty; it.price=price||it.price; } else cart.set(name,{name,qty,price});
+    $("#mName").value=""; $("#mQty").value=1; $("#mPrice").value="";
+    $("#manualItem").open=false; paint();
+  };
   $$("#oKind button").forEach(b=>b.onclick=()=>{ kind=b.dataset.kind;
     $$("#oKind button").forEach(x=>x.classList.toggle("on",x===b)); });
-  const calc=()=>{
-    let total=0;
-    $$("#itemRows .item-row").forEach(r=>{
-      total += num($(".it-qty",r).value) * num($(".it-price",r).value);
-      const nm=$(".it-name",r).value.trim(), pr=$(".it-price",r);
-      const prod=state.products.find(p=>p.name===nm);
-      if(prod && !pr.value) pr.value=prod.price||"";
-    });
-    $("#oTotal").textContent=money(total);
-    const paid=num($("#oPaid").value), rem=Math.max(total-paid,0);
-    $("#oRemainHint").textContent = total>0
-      ? (rem>0 ? `الباقي ${money(rem)} د.ع ينضاف على دين الزبون` : "الطلب مدفوع بالكامل") : "";
-    $$("#oPaySeg button").forEach(b=>b.classList.toggle("on",
-      (b.dataset.pay==="full"&&total>0&&paid>=total)||
-      (b.dataset.pay==="part"&&paid>0&&paid<total)||
-      (b.dataset.pay==="credit"&&paid===0)));
-    return total;
-  };
-  const wireRows=()=>{ $$("#itemRows .item-row").forEach(r=>{
-      $$("input",r).forEach(i=>i.oninput=calc);
-      $(".del",r).onclick=()=>{ if($$("#itemRows .item-row").length>1) r.remove(); else $$("input",r).forEach(i=>i.value=i.classList.contains("it-qty")?1:""); calc(); };
-    }); };
-  wireRows(); calc();
-  $("#addItem").onclick=()=>{ $("#itemRows").insertAdjacentHTML("beforeend",itemRow()); wireRows();
-    const rows=$$("#itemRows .it-name"); rows[rows.length-1].focus(); };
-  $("#oPaid").oninput=calc;
-  $$("#oPaySeg button").forEach(b=>b.onclick=()=>{
-    const total=calc();
-    if(b.dataset.pay==="full") $("#oPaid").value=total||"";
-    if(b.dataset.pay==="credit") $("#oPaid").value=0;
-    if(b.dataset.pay==="part"){ $("#oPaid").value=""; $("#oPaid").focus(); }
-    calc();
-  });
+  $$("#oPaySeg button").forEach(b=>b.onclick=()=>{ payMode=b.dataset.pay;
+    $$("#oPaySeg button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#oPaidWrap").style.display=payMode==="part"?"":"none";
+    if(payMode==="part") $("#oPaid").focus();
+    paint(); });
+  $("#oPaid").oninput=paint;
+  paint();
   $("#orderForm").onsubmit=e=>{
     e.preventDefault();
-    const items=$$("#itemRows .item-row").map(r=>({
-      name:$(".it-name",r).value.trim(), qty:num($(".it-qty",r).value)||1, price:cleanMoney($(".it-price",r).value)
-    })).filter(i=>i.name);
-    if(!items.length){ toast("أضف صنف واحد على الأقل"); return; }
-    const cust=resolveCustomer($("#oCust"),$("#oNewName"));
-    if(!cust){ toast("اكتب اسم الزبون"); $("#oNewName").focus(); return; }
-    const total=Math.round(items.reduce((s,i)=>s+i.qty*i.price,0));
-    const paid=Math.min(cleanMoney($("#oPaid").value),total);
-    const data={ customerId:cust.id, customerName:cust.name, items, total, paid, kind,
-      status:$("#oStatus").value, date:cleanDate($("#oDate").value), note:cleanStr($("#oNote").value,200) };
+    const orderItems=[...cart.values()].filter(i=>i.name&&i.qty>0);
+    if(!orderItems.length){ toast("المس صنفًا واحدًا على الأقل"); return; }
+    const cust=resolvePickedCustomer(picker,"o");
+    if(!cust){ toast("اختر الزبون أو اكتب اسمه"); return; }
+    const t=Math.round(orderItems.reduce((s,i)=>s+i.qty*i.price,0));
+    const data={ customerId:cust.id, customerName:cust.name, items:orderItems, total:t,
+      paid:Math.min(paidNow(),t), kind, status:$("#oStatus").value,
+      date:cleanDate($("#oDate").value), note:cleanStr($("#oNote").value,200) };
     let order;
     if(o){ Object.assign(o,data); order=o; }
     else { order={id:uid(),...data}; state.orders.push(order); }
+    state.prefs={kind,pay:payMode};
     syncOrderDebt(order);
     save(); closeSheet(); screen="orders"; filters.orders="الكل"; render();
-    toast(o?"انحفظ التعديل":"انسجل الطلب — "+money(total)+" د.ع");
+    toast(o?"انحفظ التعديل":"انسجل الطلب — "+money(t)+" د.ع");
   };
 }
 /* دين الطلب غير المدفوع يظهر بسجل الزبون، ويتحدث مع كل تعديل */
@@ -738,12 +852,14 @@ function openOrderDetail(id){
   </div>
   ${next?`<button class="btn btn-primary btn-block" id="nextStatus" style="margin-bottom:10px">نقل إلى: ${next}</button>`:""}
   ${orderRemaining(o)>0 && o.status!=="ملغي"?`<button class="btn btn-gold btn-block" id="payOrder" style="margin-bottom:10px">تسجيل دفعة من الباقي</button>`:""}
-  <div class="field" style="margin-top:6px"><label>حالة الطلب</label>
-    <div class="status-grid">${STATUSES.map(s=>`<button data-status="${s}" class="${o.status===s?"on":""}">${s}</button>`).join("")}</div></div>
-  <div class="btn-row">
-    <button class="btn btn-ghost" id="editOrder">تعديل الطلب</button>
-    <button class="btn btn-danger" id="deleteOrder">حذف</button>
-  </div>`);
+  <details class="more"><summary>المزيد</summary>
+    <div class="field"><label>حالة الطلب</label>
+      <div class="status-grid">${STATUSES.map(s=>`<button data-status="${s}" class="${o.status===s?"on":""}">${s}</button>`).join("")}</div></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="editOrder">تعديل الطلب</button>
+      <button class="btn btn-danger" id="deleteOrder">حذف</button>
+    </div>
+  </details>`);
   const setStatus=s=>{ o.status=s; syncOrderDebt(o); save(); render(); openOrderDetail(id); };
   if(next) $("#nextStatus").onclick=()=>setStatus(next);
   $$("[data-status]").forEach(b=>b.onclick=()=>setStatus(b.dataset.status));
@@ -778,10 +894,12 @@ function openCustomerDetail(id){
       <span class="entry-amt ${e.type==="debt"?"plus":"minus"}">${e.type==="debt"?"+":"−"}${money(e.amount)}</span>
     </div>`).join("")}</div>`
     : emptyState("debts","لا حركات بعد لهذا الزبون.","","")}
-  <div class="btn-row" style="margin-top:16px">
-    <button class="btn btn-ghost" id="editCust">تعديل الاسم</button>
-    <button class="btn btn-danger" id="deleteCust">حذف الزبون</button>
-  </div>`);
+  <details class="more" style="margin-top:16px"><summary>المزيد</summary>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="editCust">تعديل الاسم</button>
+      <button class="btn btn-danger" id="deleteCust">حذف الزبون</button>
+    </div>
+  </details>`);
   $("#custPay").onclick=()=>openPaymentForm(id);
   $("#custDebt").onclick=()=>openDebtForm(id);
   $("#editCust").onclick=()=>{
@@ -803,113 +921,186 @@ function openCustomerDetail(id){
     save(); closeSheet(); render(); toast("انحذف الزبون وسجله",true);
   };
 }
-function openPaymentForm(customerId="", orderId=""){
+/* دفعة ودين بنفس الورقة: يتعلمها الزبون مرة وحدة */
+function openMoneyForm(type,customerId="",orderId=""){
+  const isPay=type==="payment";
   const order=orderId?state.orders.find(o=>o.id===orderId):null;
-  if(!state.customers.length){ toast("أضف زبون أولًا من إضافة دين"); openDebtForm(); return; }
-  openSheet(`${sheetHead("تسجيل دفعة", order?`باقي طلب ${esc(order.customerName)}: ${money(orderRemaining(order))} د.ع`:"زبون دفع من دينه.")}
-  <form id="payForm" novalidate>
-    <div class="field"><label for="pCust">الزبون</label>
-      <select id="pCust">${state.customers.map(c=>`<option value="${c.id}" ${c.id===(customerId||order?.customerId)?"selected":""}>${esc(c.name)} — عليه ${money(Math.max(balance(c),0))} د.ع</option>`).join("")}</select></div>
-    <div class="field"><label for="pAmount">مبلغ الدفعة (د.ع)</label>
-      <input id="pAmount" type="number" inputmode="numeric" min="0" step="any" placeholder="مثال: 20000"
-        value="${order?orderRemaining(order):""}"></div>
-    <div class="balance-box" id="payPreview"></div>
-    <div class="grid2">
-      <div class="field"><label for="pDate">التاريخ</label><input id="pDate" type="date" value="${todayISO()}"></div>
-      <div class="field"><label for="pNote">ملاحظة (اختياري)</label><input id="pNote" placeholder="نقدًا / تحويل"></div>
+  if(isPay && !state.customers.length){ toast("أضف زبون أولًا من إضافة دين"); openDebtForm(); return; }
+  const pool=isPay?state.customers.filter(c=>balance(c)>0||c.id===(customerId||order?.customerId)):state.customers;
+  const defaultCust=customerId||order?.customerId||frequentCustomers(pool)[0]?.id||"__new";
+  openSheet(`${sheetHead(isPay?"تسجيل دفعة":"إضافة دين",
+    order?`باقي طلب ${esc(order.customerName)}: ${money(orderRemaining(order))} د.ع`
+         :isPay?"المس الزبون والمبلغ، وخلاص.":"مبلغ على حساب زبون، بدون طلب.")}
+  <form id="moneyForm" novalidate>
+    ${customerPickerHTML("m",{selected:defaultCust,allowNew:!isPay,onlyDebt:isPay})}
+    <div class="field"><label>${isPay?"مبلغ الدفعة":"مبلغ الدين"}</label>
+      <div class="amt-chips" id="amtChips"></div>
+      <div id="amtCustomWrap" style="display:none">
+        <input id="amtCustom" type="number" inputmode="numeric" min="0" step="any"
+          placeholder="اكتب المبلغ (د.ع)" aria-label="مبلغ آخر" style="width:100%;min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);padding:12px 15px;font-weight:700;color:var(--ink)">
+      </div>
     </div>
-    <button class="btn btn-primary btn-block" type="submit">تسجيل الدفعة</button>
+    <div class="balance-box" id="moneyPreview"></div>
+    <details class="more"><summary>تفاصيل إضافية</summary>
+      <div class="grid2">
+        <div class="field"><label for="mDate">التاريخ</label><input id="mDate" type="date" value="${todayISO()}"></div>
+        <div class="field"><label for="mNote">${isPay?"ملاحظة":"السبب"} (اختياري)</label>
+          <input id="mNote" placeholder="${isPay?"نقدًا / تحويل":"مثال: بضاعة على الحساب"}"></div>
+      </div>
+    </details>
+    <div class="sticky-confirm">
+      <button class="btn btn-primary btn-block" type="submit" id="mSubmit">${isPay?"تسجيل الدفعة":"تسجيل الدين"}</button>
+    </div>
   </form>`);
-  const preview=()=>{
-    const c=findCustomer($("#pCust").value); if(!c) return;
-    const before=balance(c), amt=num($("#pAmount").value);
-    $("#payPreview").innerHTML=`
-      <div class="line"><span>المتبقي قبل الدفعة</span><b>${money(Math.max(before,0))} د.ع</b></div>
-      <div class="line"><span>الدفعة</span><b>−${money(amt)} د.ع</b></div>
-      <div class="line after"><span>المتبقي بعد الدفعة</span>
-        <b style="color:${before-amt>0?"var(--amber)":"var(--green)"}">${before-amt>0?money(before-amt)+" د.ع":"مسدد بالكامل"}</b></div>`;
+  const picker=wireCustomerChips("m",defaultCust);
+  if(defaultCust==="__new") $("#mNewWrap").style.display="";
+  let amount=0, amountMode=isPay?"full":"";
+  const currentBalance=()=>{
+    const c=findCustomer(picker.get());
+    return c?Math.max(balance(c),0):0;
   };
-  $("#pCust").onchange=preview; $("#pAmount").oninput=preview; preview();
-  $("#payForm").onsubmit=e=>{
+  const paintChips=()=>{
+    const bal=currentBalance();
+    const full=order?orderRemaining(order):bal;
+    const opts=[];
+    if(isPay && full>0){
+      opts.push(["full","المبلغ كامل",full]);
+      if(full>=2000) opts.push(["half","نصفه",Math.round(full/2)]);
+    }
+    [10000,25000,50000].forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
+    if(!isPay) opts.push(["fixed100000","100,000",100000]);
+    opts.push(["custom","مبلغ آخر…",0]);
+    if(amountMode==="full") amount=full;
+    if(amountMode==="half") amount=Math.round(full/2);
+    $("#amtChips").innerHTML=opts.map(([mode,label,v])=>
+      `<button type="button" class="pick-chip ${amountMode===mode?"on":""}" data-amt-mode="${mode}" data-amt="${v}">
+        ${label}${(mode==="full"||mode==="half")?`<small>${money(v)} د.ع</small>`:""}</button>`).join("");
+    $$("#amtChips [data-amt-mode]").forEach(b=>b.onclick=()=>{
+      amountMode=b.dataset.amtMode;
+      $("#amtCustomWrap").style.display=amountMode==="custom"?"":"none";
+      if(amountMode==="custom"){ amount=cleanMoney($("#amtCustom").value); $("#amtCustom").focus(); }
+      else amount=cleanMoney(b.dataset.amt);
+      paint();
+    });
+  };
+  const paint=()=>{
+    paintChips();
+    const bal=currentBalance();
+    const after=isPay?bal-amount:bal+amount;
+    $("#moneyPreview").innerHTML=`
+      <div class="line"><span>المتبقي على الزبون الآن</span><b>${money(bal)} د.ع</b></div>
+      <div class="line"><span>${isPay?"الدفعة":"الدين الجديد"}</span><b>${isPay?"−":"+"}${money(amount)} د.ع</b></div>
+      <div class="line after"><span>المتبقي بعدها</span>
+        <b style="color:${after>0?"var(--amber)":"var(--green)"}">${after>0?money(after)+" د.ع":"مسدد بالكامل"}</b></div>`;
+    $("#mSubmit").textContent=(isPay?"تسجيل الدفعة":"تسجيل الدين")+(amount>0?" · "+money(amount)+" د.ع":"");
+  };
+  picker.onChange(()=>{ if(isPay && !order) amountMode="full"; paint(); });
+  $("#amtCustom").oninput=()=>{ amount=cleanMoney($("#amtCustom").value); paint(); };
+  paint();
+  $("#moneyForm").onsubmit=e=>{
     e.preventDefault();
-    const c=findCustomer($("#pCust").value);
-    const amt=cleanMoney($("#pAmount").value);
-    if(!c||amt<=0){ toast("اكتب مبلغ الدفعة"); $("#pAmount").focus(); return; }
+    if(amount<=0){ toast(isPay?"المس مبلغ الدفعة":"المس مبلغ الدين"); return; }
+    const c=isPay?findCustomer(picker.get()):resolvePickedCustomer(picker,"m");
+    if(!c){ toast("اختر الزبون أو اكتب اسمه"); return; }
     snapshot();
-    c.entries.push({id:uid(),type:"payment",amount:amt,date:cleanDate($("#pDate").value),
-      note:cleanStr($("#pNote").value,160)||(order?"دفعة من باقي طلب":"دفعة"),orderId:order?order.id:""});
-    if(order){ order.paid=Math.min(order.total,order.paid+amt); syncOrderDebt(order); }
-    save(); closeSheet(); render();
-    toast(`انسجلت دفعة ${money(amt)} — المتبقي ${money(Math.max(balance(c),0))} د.ع`,true);
+    c.entries.push({id:uid(),type,amount,date:cleanDate($("#mDate").value),
+      note:cleanStr($("#mNote").value,160)||(order?"دفعة من باقي طلب":isPay?"دفعة":""),
+      orderId:order?order.id:""});
+    if(order){ order.paid=Math.min(order.total,order.paid+amount); syncOrderDebt(order); }
+    save(); closeSheet(); if(!isPay) screen="debts"; render();
+    toast(isPay?`انسجلت دفعة ${money(amount)} — المتبقي ${money(Math.max(balance(c),0))} د.ع`
+               :`انسجل دين ${money(amount)} على ${c.name}`, isPay);
   };
 }
-function openDebtForm(customerId=""){
-  openSheet(`${sheetHead("إضافة دين","مبلغ على حساب زبون، بدون طلب.")}
-  <form id="debtForm" novalidate>
-    <div class="field"><label for="dCust">الزبون</label>
-      <select id="dCust">${customerOptions(customerId)}</select></div>
-    <div class="field" id="dNewWrap"><label for="dNewName">اسم الزبون الجديد</label>
-      <input id="dNewName" placeholder="مثال: أبو علي"></div>
-    <div class="field"><label for="dAmount">مبلغ الدين (د.ع)</label>
-      <input id="dAmount" type="number" inputmode="numeric" min="0" step="any" placeholder="مثال: 50000"></div>
-    <div class="grid2">
-      <div class="field"><label for="dDate">التاريخ</label><input id="dDate" type="date" value="${todayISO()}"></div>
-      <div class="field"><label for="dNote">السبب (اختياري)</label><input id="dNote" placeholder="مثال: بضاعة على الحساب"></div>
-    </div>
-    <button class="btn btn-primary btn-block" type="submit">تسجيل الدين</button>
-  </form>`);
-  wireCustomerPicker("d");
-  if(customerId){ $("#dCust").value=customerId; $("#dNewWrap").style.display="none"; }
-  $("#debtForm").onsubmit=e=>{
-    e.preventDefault();
-    const amt=cleanMoney($("#dAmount").value);
-    if(amt<=0){ toast("اكتب مبلغ الدين"); $("#dAmount").focus(); return; }
-    const c=resolveCustomer($("#dCust"),$("#dNewName"));
-    if(!c){ toast("اكتب اسم الزبون"); $("#dNewName").focus(); return; }
-    c.entries.push({id:uid(),type:"debt",amount:amt,date:cleanDate($("#dDate").value),
-      note:cleanStr($("#dNote").value,160),orderId:""});
-    save(); closeSheet(); screen="debts"; render();
-    toast(`انسجل دين ${money(amt)} على ${c.name}`);
-  };
-}
+function openPaymentForm(customerId="",orderId=""){ openMoneyForm("payment",customerId,orderId); }
+function openDebtForm(customerId=""){ openMoneyForm("debt",customerId); }
 
 /* ---------- المخزون ---------- */
 function openProductForm(id=""){
   const p=id?state.products.find(x=>x.id===id):null;
-  openSheet(`${sheetHead(p?"تعديل المنتج":"إضافة منتج / مخزون", p?"عدّل الكمية أو أضف مخزون جديد.":"المادة وكمها عندك، وننبهك قبل ما تخلص.")}
+  let qty=p?p.qty:10, min=p?p.min:3, add=0;
+  openSheet(`${sheetHead(p?"تعديل المنتج":"إضافة منتج / مخزون",
+    p?"المس +5 أو +10 إذا وصلتك كمية جديدة.":"الاسم والسعر يكفيان، والباقي جاهز.")}
   <form id="prodForm" novalidate>
     <div class="field"><label for="prName">اسم المادة</label>
       <input id="prName" placeholder="مثال: زيت طبخ 1 لتر" value="${p?esc(p.name):""}"></div>
-    <div class="grid2">
-      <div class="field"><label for="prQty">${p?"الكمية الحالية":"الكمية الموجودة"}</label>
-        <input id="prQty" type="number" inputmode="numeric" min="0" step="1" value="${p?p.qty:""}"></div>
-      <div class="field"><label for="prMin">نبهني إذا وصلت</label>
-        <input id="prMin" type="number" inputmode="numeric" min="0" step="1" value="${p?p.min:3}">
-        <div class="hint">الحد الأدنى قبل النفاد</div></div>
-    </div>
-    ${p?`<div class="field"><label for="prAdd">إضافة مخزون جديد</label>
-      <input id="prAdd" type="number" inputmode="numeric" min="0" step="1" placeholder="كمية وصلتك اليوم">
-      <div class="hint">تنضاف على الكمية الحالية عند الحفظ</div></div>`:""}
-    <div class="grid2">
-      <div class="field"><label for="prPrice">سعر البيع (د.ع)</label>
-        <input id="prPrice" type="number" inputmode="numeric" min="0" step="any" value="${p&&p.price?p.price:""}"></div>
-      <div class="field"><label for="prCat">التصنيف (اختياري)</label>
+    <div class="field"><label for="prPrice">سعر البيع (د.ع)</label>
+      <input id="prPrice" type="number" inputmode="numeric" min="0" step="any"
+        placeholder="مثال: 5000" value="${p&&p.price?p.price:""}"></div>
+    ${p?`<div class="field"><label>إضافة مخزون جديد</label>
+      <div class="amt-chips" id="addChips">
+        ${[5,10,25].map(v=>`<button type="button" class="pick-chip" data-add="${v}">+${v}</button>`).join("")}
+        <button type="button" class="pick-chip alt" data-add="custom">كمية أخرى…</button>
+      </div>
+      <div id="addCustomWrap" style="display:none">
+        <input id="prAdd" type="number" inputmode="numeric" min="0" step="1" placeholder="كمية وصلتك اليوم"
+          aria-label="كمية إضافية" style="width:100%;min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);padding:12px 15px;font-weight:700;color:var(--ink)">
+      </div>
+      <div class="hint" id="addHint">الكمية الحالية ${p.qty}</div>
+    </div>`:""}
+    <details class="more" ${p?"":"open"}><summary>تفاصيل إضافية</summary>
+      <div class="grid2">
+        <div class="field"><label>${p?"الكمية الحالية":"الكمية الموجودة"}</label>
+          <div class="stepper">
+            <button type="button" id="qtyDec" aria-label="إنقاص الكمية">−</button>
+            <input id="prQty" type="number" inputmode="numeric" min="0" step="1" value="${qty}" aria-label="الكمية">
+            <button type="button" id="qtyInc" aria-label="زيادة الكمية">+</button>
+          </div></div>
+        <div class="field"><label>نبهني إذا وصلت</label>
+          <div class="stepper">
+            <button type="button" id="minDec" aria-label="إنقاص الحد الأدنى">−</button>
+            <input id="prMin" type="number" inputmode="numeric" min="0" step="1" value="${min}" aria-label="الحد الأدنى">
+            <button type="button" id="minInc" aria-label="زيادة الحد الأدنى">+</button>
+          </div>
+          <div class="hint">الحد الأدنى قبل النفاد</div></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label for="prCat">التصنيف (اختياري)</label>
         <input id="prCat" placeholder="مواد غذائية" value="${p?esc(p.category):""}"></div>
+    </details>
+    <div class="sticky-confirm">
+      <button class="btn btn-primary btn-block" type="submit" id="prSubmit">${p?"حفظ":"إضافة للمخزون"}</button>
     </div>
-    <button class="btn btn-primary btn-block" type="submit">${p?"حفظ":"إضافة للمخزون"}</button>
     ${p?`<button class="btn btn-danger btn-block" type="button" id="deleteProd" style="margin-top:10px">حذف المادة</button>`:""}
   </form>`);
+  const step=(inputId,delta)=>{ const el=$(inputId);
+    el.value=Math.max(0,Math.round(num(el.value))+delta); };
+  $("#qtyInc").onclick=()=>step("#prQty",1); $("#qtyDec").onclick=()=>step("#prQty",-1);
+  $("#minInc").onclick=()=>step("#prMin",1); $("#minDec").onclick=()=>step("#prMin",-1);
+  if(p){
+    const paintAdd=()=>{
+      $$("#addChips [data-add]").forEach(b=>b.classList.toggle("on",
+        b.dataset.add!=="custom" && add===num(b.dataset.add) && add>0));
+      $("#addHint").textContent = add>0
+        ? `الكمية الحالية ${p.qty} + ${add} = ${p.qty+add} عند الحفظ`
+        : `الكمية الحالية ${p.qty}`;
+      $("#prSubmit").textContent = add>0?`حفظ وإضافة ${add}`:"حفظ";
+    };
+    $$("#addChips [data-add]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.add==="custom"){
+        $("#addCustomWrap").style.display=""; $("#prAdd").focus();
+        add=Math.max(0,Math.round(num($("#prAdd").value)));
+      } else {
+        $("#addCustomWrap").style.display="none";
+        add = add===num(b.dataset.add)?0:num(b.dataset.add);
+      }
+      paintAdd();
+    });
+    $("#prAdd").oninput=()=>{ add=Math.max(0,Math.round(num($("#prAdd").value))); paintAdd(); };
+    paintAdd();
+  }
   $("#prodForm").onsubmit=e=>{
     e.preventDefault();
     const name=cleanStr($("#prName").value,80);
     if(!name){ toast("اكتب اسم المادة"); $("#prName").focus(); return; }
+    const price=cleanMoney($("#prPrice").value);
+    if(!p && price<=0){ toast("اكتب سعر البيع"); $("#prPrice").focus(); return; }
     const data={ name, qty:Math.max(0,Math.round(num($("#prQty").value))),
       min:Math.max(0,Math.round(num($("#prMin").value))),
-      price:cleanMoney($("#prPrice").value), category:cleanStr($("#prCat").value,40) };
-    if(p){ data.qty += Math.max(0,Math.round(num($("#prAdd").value))); Object.assign(p,data); }
+      price, category:cleanStr($("#prCat").value,40) };
+    if(p){ data.qty+=add; Object.assign(p,data); }
     else state.products.push({id:uid(),...data});
     save(); closeSheet(); screen="stock"; render();
-    toast(p?"انحفظ المنتج":"انضافت المادة للمخزون");
+    toast(p?(add>0?`انضافت ${add} — صارت الكمية ${p.qty}`:"انحفظ المنتج"):"انضافت المادة للمخزون");
   };
   const del=$("#deleteProd");
   if(del) del.onclick=()=>{ snapshot();
