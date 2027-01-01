@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v12-dashboard-bg">
+<meta name="daftar-version" content="v12.1-revert">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -92,55 +92,12 @@ html[data-theme="dark"] .summary-card{background:linear-gradient(180deg,#164034 
 html[data-theme="dark"] .summary-card .orn{opacity:.05}
 html[data-theme="dark"] .tiles .tile.soft-open{background:#182A21}
 html[data-theme="dark"] .tiles .tile.soft-low{background:#2A2415}
-/* v12: خلفية داشبورد واحدة مجزأة على البطاقات — تدرج ضبابي + نقاط + مربعات + توهج (روح مراجع أحمد)
-   JS يضبط background-size/position لكل بطاقة من إحداثياتها حتى تبين خلفية واحدة مستمرة */
-:root{
-  --dash-veil:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.24));
-  --dash-dots:radial-gradient(circle,rgba(23,63,53,.27) 1.1px,transparent 1.5px);
-  --dash-sq:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132'%3E%3Cg fill='none' stroke='%23173F35' stroke-opacity='.18' stroke-width='1.4'%3E%3Crect x='10' y='12' width='50' height='50' rx='14' transform='rotate(-8 35 37)'/%3E%3Crect x='76' y='70' width='50' height='50' rx='14' transform='rotate(-8 101 95)'/%3E%3C/g%3E%3C/svg%3E");
-  --dash-glow:radial-gradient(560px 380px at 88% -6%,rgba(46,139,110,.38),transparent 62%),radial-gradient(520px 420px at 4% 108%,rgba(201,162,39,.20),transparent 60%);
-  --dash-base:linear-gradient(180deg,#CBE6D6 0%,#E3EDDA 34%,#F0E8D2 62%,#B9DEC9 100%);
-  --dash-border:rgba(23,63,53,.16);
-}
-html[data-theme="dark"]{
-  --dash-veil:linear-gradient(180deg,rgba(3,11,8,.30),rgba(3,11,8,.20));
-  --dash-dots:radial-gradient(circle,rgba(255,255,255,.38) 1.1px,transparent 1.5px);
-  --dash-sq:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.19' stroke-width='1.4'%3E%3Crect x='10' y='12' width='50' height='50' rx='14' transform='rotate(-8 35 37)'/%3E%3Crect x='76' y='70' width='50' height='50' rx='14' transform='rotate(-8 101 95)'/%3E%3C/g%3E%3C/svg%3E");
-  --dash-glow:radial-gradient(560px 380px at 88% -6%,rgba(32,160,120,.34),transparent 62%),radial-gradient(620px 460px at 50% 112%,rgba(38,140,116,.42),transparent 62%);
-  --dash-base:linear-gradient(180deg,#04100B 0%,#07231B 34%,#0A2E24 62%,#155144 100%);
-  --dash-border:rgba(255,255,255,.10);
-}
-.dash-piece,.tiles .tile.dash-piece,.flat-list.dash-piece,.summary-card.dash-piece{
-  background-image:var(--dash-veil),var(--dash-dots),var(--dash-sq),var(--dash-glow),var(--dash-base) !important;
-  background-repeat:no-repeat,repeat,repeat,no-repeat,no-repeat;
-  border-color:var(--dash-border);
-}
-.summary-card.dash-piece{color:var(--ink)}
-.summary-card.dash-piece .summary-half{color:var(--ink)}
-.summary-card.dash-piece .summary-half .t-label{color:var(--muted)}
-.summary-card.dash-piece .summary-half .t-label svg{color:var(--gold)}
-.summary-card.dash-piece .summary-half .t-num{color:var(--teal)}
-.summary-card.dash-piece .summary-half.debt .t-num{color:#7A5608}
-.summary-card.dash-piece .summary-half .t-sub{color:var(--muted)}
-.summary-card.dash-piece .summary-half + .summary-half{border-inline-start-color:var(--dash-border)}
-.summary-card.dash-piece .orn{opacity:.05}
-html[data-theme="dark"] .summary-card.dash-piece{color:#fff}
-html[data-theme="dark"] .summary-card.dash-piece .summary-half{color:#fff}
-html[data-theme="dark"] .summary-card.dash-piece .summary-half .t-label{color:#CFE4DC}
-html[data-theme="dark"] .summary-card.dash-piece .summary-half .t-label svg{color:#E9CF7A}
-html[data-theme="dark"] .summary-card.dash-piece .summary-half .t-num{color:#fff}
-html[data-theme="dark"] .summary-card.dash-piece .summary-half.debt .t-num{color:#F6D488}
-html[data-theme="dark"] .summary-card.dash-piece .summary-half .t-sub{color:rgba(255,255,255,.78)}
-html[data-theme="dark"] .summary-card.dash-piece .orn{opacity:.04}
-.dash-piece .t-label,.dash-piece .t-sub,.dash-piece .meta{color:#52645A}
-html[data-theme="dark"] .dash-piece .t-label,html[data-theme="dark"] .dash-piece .t-sub,html[data-theme="dark"] .dash-piece .meta{color:#A3B3A9}
-html[data-theme="dark"] .summary-card.dash-piece .t-label{color:#CFE4DC}
-html[data-theme="dark"] .summary-card.dash-piece .t-sub{color:rgba(255,255,255,.78)}
+/* دينار بصف المبلغ على اليسار */
 @media (max-width:380px){.summary-card .summary-half .t-num{font-size:21px}.t-cur{font-size:12px}.summary-half{padding:16px 12px 14px}}
 .t-numwrap{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
 .summary-half .t-num{font-size:27px}
 .t-cur{font-size:13.5px;font-weight:800;color:inherit;opacity:.82}
-.summary-half.debt .t-cur{color:#7A5608}
+.summary-half.debt .t-cur{color:#F6D488}
 html[data-theme="dark"] .summary-half.debt .t-cur{color:#F6D488}
 /* rows / cards */
 .list{display:flex;flex-direction:column;gap:10px}
@@ -980,7 +937,7 @@ function viewHome(){
     ? `<div class="trial-bar" id="trialBar" role="note" aria-label="نسخة تجريبية — اسحب يمينًا للإخفاء"><span>أنت بالنسخة التجريبية — فعّل دفترك حتى يفتح كل شيء والمزامنة. <small style="opacity:.75">اسحبها يمينًا حتى تخفيها</small></span><span class="tb-swipe" aria-hidden="true">${icon("swipe")}</span><button id="trialActivate">${icon("key",18)} تفعيل</button></div>` : "";
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
   return `${trialStrip}
-  <div class="summary-card dash-piece">
+  <div class="summary-card">
     <svg class="orn" viewBox="0 0 200 200" aria-hidden="true"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="78"/></svg>
     <button class="summary-half" data-go="orders" data-chip="اليوم">
       <span class="t-label">${icon("cash")} مبيعات اليوم</span>
@@ -994,26 +951,26 @@ function viewHome(){
     </button>
   </div>
   <div class="tiles">
-    <button class="tile soft-open dash-piece" data-go="orders" data-chip="مفتوحة">
+    <button class="tile soft-open" data-go="orders" data-chip="مفتوحة">
       <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
       <span class="t-num" data-count="open" data-value="${open.length}">0</span>
       <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد يحتاج تجهيز</span>
     </button>
-    <button class="tile soft-low dash-piece ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
+    <button class="tile soft-low ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
       <span class="t-label">${icon("stock")} مخزون ناقص</span>
       <span class="t-num" data-count="low" data-value="${low.length}">0</span>
       <span class="t-sub">${low.filter(p=>p.qty===0).length} نفد · ${low.filter(p=>p.qty>0).length} قارب يخلص</span>
     </button>
   </div>
   ${low.length?`<div class="sec-head"><h2>يحتاج انتباهك</h2></div>
-    <div class="flat-list dash-piece"><button class="row alert-row" data-go="stock" data-chip="ناقص">
+    <div class="flat-list"><button class="row alert-row" data-go="stock" data-chip="ناقص">
       <span class="avatar">${icon("alert")}</span>
       <span class="grow"><span class="name">${low.length} ${low.length===1?"مادة ناقصة":"مواد ناقصة"} بالمخزون</span>
       <span class="meta">${esc(low.slice(0,3).map(p=>p.name).join("، "))}${low.length>3?" وغيرها":""}</span></span>
       <span class="row-chev">${icon("chev")}</span>
     </button></div>`:""}
   <div class="sec-head"><h2>آخر الطلبات</h2><button data-go="orders">عرض الكل</button></div>
-  ${recent.length?`<div class="flat-list dash-piece">${recent.map(o=>orderRow(o,true)).join("")}</div>`
+  ${recent.length?`<div class="flat-list">${recent.map(o=>orderRow(o,true)).join("")}</div>`
     : emptyState("orders","ما عندك طلبات بعد. سجل أول طلب بضغطة وحدة.","طلب جديد","new-order")}`;
 }
 function viewOrders(){
@@ -1191,24 +1148,6 @@ function animateTiles(fresh){
   });
 }
 
-/* v12: تجزئة خلفية الداشبورد الواحدة على البطاقات من إحداثياتها الفعلية */
-let dashRaf=0;
-function layoutDashBg(){
-  const pieces=$$(".dash-piece");
-  if(!pieces.length) return;
-  const rects=pieces.map(el=>el.getBoundingClientRect());
-  const x0=Math.min(...rects.map(r=>r.left)), y0=Math.min(...rects.map(r=>r.top));
-  const W=Math.max(...rects.map(r=>r.right))-x0, H=Math.max(...rects.map(r=>r.bottom))-y0;
-  if(W<10||H<10) return;
-  pieces.forEach((el,i)=>{
-    const dx=Math.round(rects[i].left-x0), dy=Math.round(rects[i].top-y0);
-    el.style.backgroundSize=`100% 100%,18px 18px,132px 132px,${Math.round(W)}px ${Math.round(H)}px,${Math.round(W)}px ${Math.round(H)}px`;
-    el.style.backgroundPosition=`0 0,${-(dx%18)}px ${-(dy%18)}px,${-(dx%132)}px ${-(dy%132)}px,${-dx}px ${-dy}px,${-dx}px ${-dy}px`;
-  });
-}
-function queueDashBg(){ cancelAnimationFrame(dashRaf); dashRaf=requestAnimationFrame(()=>{ if(screen==="home") layoutDashBg(); }); }
-addEventListener("resize",queueDashBg);
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(queueDashBg);
 function bindScreen(){
   $$("[data-go]").forEach(b=>b.onclick=()=>{
     screen=b.dataset.go;
@@ -1226,7 +1165,7 @@ function bindScreen(){
   $$("[data-action]").forEach(b=>b.onclick=()=>actions[b.dataset.action]?.());
   const ta=$("#trialActivate"); if(ta) ta.onclick=()=>openActivationSheet();
   bindTrialSwipe();
-  if(screen==="home"){ animateTiles(homeFresh); layoutDashBg(); }
+  if(screen==="home") animateTiles(homeFresh);
   $$("[data-chip-orders]").forEach(b=>b.onclick=()=>{filters.orders=b.dataset.chipOrders;render();});
   $$("[data-chip-debts]").forEach(b=>b.onclick=()=>{filters.debtChip=b.dataset.chipDebts;render();});
   $$("[data-chip-stock]").forEach(b=>b.onclick=()=>{filters.stockChip=b.dataset.chipStock;render();});
