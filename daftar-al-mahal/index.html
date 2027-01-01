@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#0e4f47">
-<meta name="daftar-version" content="v5-cloud">
+<meta name="daftar-version" content="v6-ux">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --teal:#0e4f47; --teal-2:#14655a; --teal-soft:#e2efe9;
@@ -304,7 +304,7 @@ html[data-theme="dark"] .avatar.av-3{background:#38263a;color:#e3b8dc}
 html[data-theme="dark"] .pay-prog .bar{background:#24382f}
 html[data-theme="dark"] .pay-quick{color:#7fe0c3}
 html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* تقليل الحركة: كتلة v6 أسفل الملف */
 
 /* v5: بطاقة الحساب والمزامنة */
 .acct-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:6px}
@@ -326,6 +326,152 @@ html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 .choice-card b{display:block;font-size:17px;font-weight:900;margin-bottom:3px}
 .choice-card small{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.6;display:block}
 .choice-card:active{border-color:var(--teal-2)}
+
+/* ===== v6: قواعد UX أحمد — أولوية، توسيع/طي، ورقة تُسحب وتُغلق، Cairo بهرمية، حركة هادئة ===== */
+body{font-weight:500}
+button{transition:transform .15s ease-out,background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out,opacity .18s ease-out}
+button:active:not(:disabled){transform:scale(.96)}
+.row:active:not(:disabled),.tile:active:not(:disabled),.quick button:active:not(:disabled),
+.choice-card:active:not(:disabled),.debt-main:active:not(:disabled){transform:scale(.985)}
+.chip,.seg button,.status-grid button,.pick-chip,.prod-chip{transition:transform .15s ease-out,background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out}
+/* هرمية Cairo: عناوين 800، أسماء 700، عادي 500/600، ثانوي 500 */
+.head-txt h1{font-weight:800}
+.head-txt .hello{font-weight:500}
+.demo-bar{font-weight:600}.demo-bar button{font-weight:700}
+.sec-head h2{font-weight:800;font-size:17px}
+.sec-head button{font-weight:700}
+.page-title{font-weight:800;font-size:23px}
+.page-sub{font-weight:500}
+.tile .t-label{font-weight:600}
+.tile .t-num{font-weight:800}
+.tile .t-sub{font-weight:500}
+.row .name{font-weight:700;font-size:16.5px}
+.row .meta{font-weight:500}
+.row .amount b{font-weight:800}
+.avatar{font-weight:800}
+.pill{font-weight:700}
+.search input{font-weight:600}
+.search input::placeholder{font-weight:500}
+.chip{font-weight:700}
+.empty p{font-weight:600}
+.btn{font-weight:800}
+.add-btn{font-weight:800}
+nav button{font-weight:700}
+nav .fab-label{font-weight:700}
+.sheet h2{font-weight:800;font-size:20px}
+.sheet .sub{font-weight:500}
+.quick b{font-weight:800}
+.quick small{font-weight:500}
+.field label{font-weight:700;font-size:14px}
+.field input,.field select,.field textarea{font-weight:600}
+.hint{font-weight:500}
+.item-row input{font-weight:600}
+.item-head{font-weight:700}
+.total-box .lbl{font-weight:600}
+.total-box .val{font-weight:800}
+.balance-box .line{font-weight:600}
+.seg button,.status-grid button{font-weight:700}
+.kv{font-weight:600}
+.entry-amt{font-weight:800}
+.alert-card b{font-weight:800}
+.alert-card small{font-weight:600}
+#toast{font-weight:700;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .25s ease-out}
+#toast button{font-weight:800}
+.pick-chip{font-weight:700}
+.pick-chip small{font-weight:600}
+.prod-chip{font-weight:700}
+.prod-chip small{font-weight:600}
+.cart-row .name{font-weight:700}
+.cart-row .meta{font-weight:600}
+.group-title{font-weight:800;font-size:13.5px}
+.ds-item b{font-weight:800}
+.ds-item span{font-weight:600}
+.pay-prog small{font-weight:600}
+.pay-quick{font-weight:800}
+.run-bal{font-weight:600}
+.acct-card h3{font-weight:800}
+.acct-card .acct-sub{font-weight:500}
+.acct-who b{font-weight:800}
+.acct-who small{font-weight:600}
+.acct-status{font-weight:700}
+.choice-card b{font-weight:800}
+.choice-card small{font-weight:600}
+#tourBar .t-step{font-weight:800}
+#tourBar .t-text{font-weight:800}
+#tourBar .t-skip{font-weight:700}
+/* عناوين أقسام الإعدادات: صغيرة هادئة فوق البطاقة */
+.sheet .sec-head{margin:20px 2px 8px}
+.sheet .sec-head h2{font-size:14px;font-weight:800;color:var(--muted)}
+/* خطر منفصل: إطار أحمر لا ممتلئ */
+.btn-danger-outline{background:transparent;border:1.5px solid #e3b3ac;color:var(--red)}
+html[data-theme="dark"] .btn-danger-outline{border-color:#6b3a34;background:transparent}
+/* التنقل السفلي: شبكة 5 أعمدة متساوية — الزائد بوسط الشريط تمامًا */
+nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+nav button{width:100%;min-width:0}
+nav .fab-wrap{width:100%;min-width:0;justify-self:center}
+nav .fab{margin-inline:auto}
+nav .fab-label{text-align:center;width:100%}
+/* الورقة: خلفية ضبابية خفيفة + تعتيم هادئ */
+.overlay{background:rgba(18,42,39,.42);backdrop-filter:blur(6px) saturate(1.05);
+  -webkit-backdrop-filter:blur(6px) saturate(1.05);transition:opacity .25s ease-out}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .overlay{background:rgba(18,42,39,.58)}
+}
+.sheet{padding-top:2px;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.sheet.open{will-change:transform}
+.sheet:focus{outline:none}
+.sheet.closing{transition-duration:.22s}
+.sheet.dragging{transition:none}
+.sheet-top{position:sticky;top:0;z-index:6;height:48px;margin:0 -18px;
+  background:var(--bg);border-radius:28px 28px 14px 14px;
+  box-shadow:0 10px 14px -12px rgba(23,59,55,.35);
+  touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.sheet-top:active{cursor:grabbing}
+.sheet-top .grab{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;width:44px;height:5px}
+.sheet-close{position:absolute;inset-inline-end:14px;top:2px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.sheet-close svg{width:19px;height:19px}
+body.tour-on .sheet{padding-top:168px}
+/* التوسيع والطي: نص يتبدل + شيفرون يدور + حالة فتح مميزة */
+details.more>summary{justify-content:space-between;padding:0 16px;font-weight:800;
+  transition:background-color .18s ease-out,border-color .18s ease-out,color .18s ease-out,transform .15s ease-out}
+details.more>summary:active{transform:scale(.985)}
+details.more>summary .chev{width:20px;height:20px;flex:0 0 20px;color:var(--muted);
+  transition:transform .3s cubic-bezier(.2,0,0,1)}
+details.more.is-open>summary{background:var(--teal-soft);border:1.5px solid var(--teal-soft);color:var(--teal)}
+details.more.is-open>summary .chev{transform:rotate(180deg);color:var(--teal)}
+html[data-theme="dark"] details.more.is-open>summary{background:#173d35;border-color:#173d35;color:#7fe0c3}
+html[data-theme="dark"] details.more.is-open>summary .chev{color:#7fe0c3}
+.more-body{overflow:hidden}
+details.more[open]>summary{margin-bottom:14px}
+/* ظهور القوائم: تتابع خفيف عند تبديل الشاشة فقط، لا عند البحث أو كل render */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#view.enter .tiles>.tile,#view.enter .list>.row{animation:rise .32s cubic-bezier(.2,0,0,1) both}
+#view.enter .tiles>.tile:nth-child(2),#view.enter .list>.row:nth-child(2){animation-delay:40ms}
+#view.enter .tiles>.tile:nth-child(3),#view.enter .list>.row:nth-child(3){animation-delay:80ms}
+#view.enter .tiles>.tile:nth-child(4),#view.enter .list>.row:nth-child(4){animation-delay:120ms}
+#view.enter .list>.row:nth-child(5){animation-delay:150ms}
+#view.enter .list>.row:nth-child(6){animation-delay:180ms}
+#view.enter .list>.row:nth-child(n+7){animation:none}
+.fade-in{animation:fade .22s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* تأكيد هادئ بلا ارتداد */
+#toast.show .ok{animation:pop .3s cubic-bezier(.2,0,0,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.pulse{animation:pulseNum .35s cubic-bezier(.2,0,0,1)}
+@keyframes pulseNum{35%{transform:scale(1.03)}}
+.prod-chip .cnt{animation:pop .25s cubic-bezier(.2,0,0,1)}
+/* تقليل الحركة: تلاشي بسيط بدل الانزلاق والتتابع */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    animation-delay:0ms!important;scroll-behavior:auto!important}
+  button:active:not(:disabled),.row:active:not(:disabled),.tile:active:not(:disabled){transform:none}
+  .sheet{transition:opacity .15s ease-out}
+  .sheet:not(.open){opacity:0}
+  .overlay,#toast{transition:opacity .15s ease-out}
+  details.more>summary .chev{transition:none}
+}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -347,7 +493,12 @@ html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 </div>
 <div class="overlay" id="overlay"></div>
 <section class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-top" id="sheetTop">
+    <div class="grab" aria-hidden="true"></div>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="إغلاق النافذة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
   <div id="sheetBody"></div>
 </section>
 <div id="tourBar" role="dialog" aria-label="جولة تعريفية"></div>
@@ -552,6 +703,7 @@ function renderNav(){
   $$("[data-nav]").forEach(b=>b.onclick=()=>{ screen=b.dataset.nav; render(); window.scrollTo({top:0}); });
   $("#fabBtn").onclick = openQuickAdd;
 }
+let lastRenderedScreen=null;
 function render(){
   $("#shopTitle").textContent = state.shopName;
   const d = new Date();
@@ -562,6 +714,8 @@ function render(){
   renderNav();
   const v = $("#view");
   v.innerHTML = {home:viewHome, orders:viewOrders, debts:viewDebts, stock:viewStock}[screen]();
+  v.classList.toggle("enter", screen!==lastRenderedScreen);
+  lastRenderedScreen = screen;
   v.classList.remove("fade-in"); void v.offsetWidth; v.classList.add("fade-in");
   bindScreen();
 }
@@ -589,20 +743,20 @@ function viewHome(){
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
   return `
   <div class="tiles">
-    <button class="tile dark" data-go="orders" data-chip="اليوم">
-      <span class="t-label">${icon("cash")} مبيعات اليوم</span>
-      <span class="t-num">${money(todaySales())}</span>
-      <span class="t-sub">دينار · ${state.orders.filter(o=>o.date===todayISO()&&o.status!=="ملغي").length} طلب</span>
-    </button>
     <button class="tile" data-go="orders" data-chip="مفتوحة">
       <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
       <span class="t-num">${open.length}</span>
-      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد</span>
+      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد يحتاج تجهيز</span>
     </button>
     <button class="tile danger" data-go="debts" data-chip="عليهم دين">
       <span class="t-label">${icon("debts")} ديون باقية</span>
       <span class="t-num">${money(totalDebt())}</span>
       <span class="t-sub">دينار · ${state.customers.filter(c=>balance(c)>0).length} زبون</span>
+    </button>
+    <button class="tile dark" data-go="orders" data-chip="اليوم">
+      <span class="t-label">${icon("cash")} مبيعات اليوم</span>
+      <span class="t-num">${money(todaySales())}</span>
+      <span class="t-sub">دينار · ${state.orders.filter(o=>o.date===todayISO()&&o.status!=="ملغي").length} طلب</span>
     </button>
     <button class="tile ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
       <span class="t-label">${icon("stock")} مخزون ناقص</span>
@@ -761,24 +915,148 @@ function adjustQty(id,delta){
   p.qty=Math.max(0,p.qty+delta); save(); render();
 }
 
-/* ---------- الورقة السفلية والتنبيهات ---------- */
-let lastFocus=null;
+/* ---------- الورقة السفلية والتنبيهات ----------
+   إغلاق بأربع طرق: ✕، سحب بالإصبع من الأعلى، الضغط على الخلفية الضبابية، زر رجوع الهاتف. */
+let lastFocus=null, sheetOpen=false, sheetToken=0;
+let sheetHistoryPushed=false, suppressPop=false;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function openSheet(html){
-  lastFocus=document.activeElement;
+  const sh=$("#sheet"), wasOpen=sheetOpen && !sh.hidden;
+  if(!wasOpen) lastFocus=document.activeElement;
   $("#sheetBody").innerHTML=html;
-  const sh=$("#sheet"); sh.hidden=false;
-  requestAnimationFrame(()=>{ sh.classList.add("open"); $("#overlay").classList.add("open");
-    setTimeout(()=>sh.focus({preventScroll:true}),320); });
-  document.body.style.overflow="hidden"; document.body.classList.add("sheet-open");
+  enhanceMore($("#sheetBody"));
+  sh.scrollTop=0;
+  sh.classList.remove("closing","dragging");
+  sh.style.transform=""; $("#overlay").style.opacity="";
+  sheetOpen=true; sheetToken++;
+  if(!wasOpen){
+    sh.hidden=false;
+    requestAnimationFrame(()=>{ sh.classList.add("open"); $("#overlay").classList.add("open");
+      setTimeout(()=>{ if(sheetOpen) sh.focus({preventScroll:true}); }, reducedMotion()?60:360); });
+    document.body.style.overflow="hidden"; document.body.classList.add("sheet-open");
+    if(!sheetHistoryPushed){
+      try{ history.pushState({daftarSheet:true},""); sheetHistoryPushed=true; }catch(e){}
+    }
+  }
 }
-function closeSheet(){
-  const sh=$("#sheet"); sh.classList.remove("open"); $("#overlay").classList.remove("open");
+function closeSheet(opts={}){
+  const sh=$("#sheet");
+  if(!sheetOpen) return;
+  sheetOpen=false;
+  const token=++sheetToken;
+  sh.classList.remove("open","dragging"); sh.classList.add("closing");
+  sh.style.transform=""; $("#overlay").style.opacity="";
+  $("#overlay").classList.remove("open");
   document.body.style.overflow=""; document.body.classList.remove("sheet-open");
-  setTimeout(()=>{ sh.hidden=true; $("#sheetBody").innerHTML=""; },300);
-  if(lastFocus) lastFocus.focus?.({preventScroll:true});
+  setTimeout(()=>{ if(token===sheetToken && !sheetOpen){
+    sh.hidden=true; sh.classList.remove("closing"); $("#sheetBody").innerHTML=""; } },
+    reducedMotion()?170:240);
+  if(lastFocus && document.contains(lastFocus)) lastFocus.focus?.({preventScroll:true});
+  if(sheetHistoryPushed && !opts.fromPop){
+    suppressPop=true;
+    try{ history.back(); }catch(e){ suppressPop=false; sheetHistoryPushed=false; }
+  }
+  if(opts.fromPop) sheetHistoryPushed=false;
 }
-$("#overlay").onclick=closeSheet;
-document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#sheet").hidden) closeSheet(); });
+$("#overlay").onclick=()=>closeSheet();
+$("#sheetClose").onclick=()=>closeSheet();
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && sheetOpen) closeSheet(); });
+window.addEventListener("popstate",()=>{
+  if(suppressPop){ suppressPop=false; sheetHistoryPushed=false; return; }
+  if(sheetOpen) closeSheet({fromPop:true});
+});
+if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} }
+/* سحب الورقة بالإصبع من المقبض/الشريط العلوي: تتبع الإصبع، عتبة أو سرعة للإغلاق، قصيرة ترجع */
+(function wireSheetDrag(){
+  const sh=$("#sheet"), top=$("#sheetTop"), overlay=$("#overlay");
+  let drag=null;
+  top.addEventListener("pointerdown",e=>{
+    if(!sheetOpen || e.target.closest("#sheetClose")) return;
+    drag={ id:e.pointerId, startY:e.clientY, dy:0, t:performance.now() };
+    sh.classList.add("dragging");
+    try{ top.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  top.addEventListener("pointermove",e=>{
+    if(!drag || e.pointerId!==drag.id) return;
+    drag.dy=Math.max(0, e.clientY-drag.startY);
+    sh.style.transform=`translate(-50%, ${drag.dy}px)`;
+    overlay.style.opacity=String(Math.max(0, 1-drag.dy/520));
+  });
+  const end=e=>{
+    if(!drag || e.pointerId!==drag.id) return;
+    const dy=drag.dy, dt=Math.max(performance.now()-drag.t,1);
+    const velocity=dy/dt;
+    drag=null;
+    sh.classList.remove("dragging");
+    if(dy>90 || (dy>40 && velocity>0.5)){
+      /* أكمل الانزلاق من موضع الإصبع: أعد التحويل ثم أغلق بالإطار التالي */
+      sh.style.transform=`translate(-50%, ${dy}px)`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>closeSheet()));
+    } else {
+      sh.style.transform=""; overlay.style.opacity="";
+    }
+  };
+  top.addEventListener("pointerup",end);
+  top.addEventListener("pointercancel",end);
+})();
+/* التوسيع والطي: النص يتبدل، شيفرون يدور، ارتفاع ناعم، aria-expanded صادق */
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function moreLabels(d){
+  const t=(d.dataset.more||"تفاصيل إضافية|تفاصيل أقل").split("|");
+  return [t[0], t[1]||"أقل"];
+}
+function paintMore(d){
+  const sum=d.querySelector(":scope > summary"); if(!sum) return;
+  const [closedLabel,openLabel]=moreLabels(d);
+  const open=d.classList.contains("is-open");
+  const label=sum.querySelector(".more-label");
+  if(label) label.textContent=open?openLabel:closedLabel;
+  sum.setAttribute("aria-expanded", String(open));
+}
+function setMore(d, open, animate=true){
+  const body=d.querySelector(":scope > .more-body");
+  d.classList.toggle("is-open", open);
+  paintMore(d);
+  if(!body){ d.open=open; return; }
+  body.getAnimations?.().forEach(a=>a.cancel());
+  if(!animate || reducedMotion() || !body.animate){ d.open=open; body.style.height=""; return; }
+  if(open){
+    d.open=true;
+    const h=body.scrollHeight;
+    body.style.height="0px";
+    const anim=body.animate(
+      [{height:"0px",opacity:0},{height:h+"px",opacity:1}],
+      {duration:300,easing:"cubic-bezier(.2,0,0,1)"});
+    anim.onfinish=()=>{ body.style.height=""; };
+    anim.oncancel=()=>{ body.style.height=""; };
+  } else {
+    const h=body.scrollHeight;
+    body.style.height=h+"px";
+    const anim=body.animate(
+      [{height:h+"px",opacity:1},{height:"0px",opacity:0}],
+      {duration:240,easing:"cubic-bezier(.2,0,0,1)"});
+    anim.onfinish=()=>{ d.open=false; body.style.height=""; };
+    anim.oncancel=()=>{ body.style.height=""; if(!d.classList.contains("is-open")) d.open=false; };
+  }
+}
+function enhanceMore(root){
+  $$("details.more",root).forEach(d=>{
+    const sum=d.querySelector(":scope > summary"); if(!sum) return;
+    if(!sum.querySelector(".more-label")){
+      const txt=sum.textContent.trim();
+      sum.innerHTML=`<span class="more-label">${esc(txt)}</span>${CHEV}`;
+    }
+    if(!d.querySelector(":scope > .more-body")){
+      const body=document.createElement("div"); body.className="more-body";
+      const inner=document.createElement("div"); inner.className="more-inner";
+      [...d.childNodes].forEach(n=>{ if(n!==sum) inner.appendChild(n); });
+      body.appendChild(inner); d.appendChild(body);
+    }
+    d.classList.toggle("is-open", d.open);
+    paintMore(d);
+    sum.onclick=e=>{ e.preventDefault(); setMore(d, !d.classList.contains("is-open")); };
+  });
+}
 let toastTimer=null, undoSnapshot=null;
 function toast(msg, withUndo=false){
   const t=$("#toast");
@@ -890,7 +1168,9 @@ function openQuickAdd(){
       <span><b>طلب جديد</b><small>زبون وأصناف والمبلغ المدفوع</small></span></button>
     <button data-q="new-payment"><span class="q-ico" style="background:var(--green-bg);color:var(--green)">${icon("cash")}</span>
       <span><b>تسجيل دفعة</b><small>زبون دفع من دينه</small></span></button>
-    <button data-q="new-product"><span class="q-ico" style="background:var(--gold-soft);color:#8a6414">${icon("box")}</span>
+    <button data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#8a6414">${icon("debts")}</span>
+      <span><b>إضافة دين</b><small>مبلغ على حساب زبون</small></span></button>
+    <button data-q="new-product"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("box")}</span>
       <span><b>إضافة منتج / مخزون</b><small>مادة جديدة أو زيادة كمية</small></span></button>
   </div>`);
   $$("[data-q]").forEach(b=>b.onclick=()=>actions[b.dataset.q]());
@@ -915,7 +1195,7 @@ function openOrderForm(existingId=""){
           <span class="cnt" hidden>1</span></button>`).join("")}
       </div>`:`<p class="hint" style="margin:0 0 12px">لا أصناف محفوظة بعد — أضف أول صنف من «صنف آخر» وسيظهر هنا للمس.</p>`}
       <div id="cartRows"></div>
-      <details class="more" id="manualItem"><summary>+ صنف آخر (كتابة)</summary>
+      <details class="more" id="manualItem" data-more="+ صنف آخر (كتابة)|إخفاء الصنف اليدوي"><summary>+ صنف آخر (كتابة)</summary>
         <div class="item-row" style="grid-template-columns:1fr 74px 104px">
           <input id="mName" placeholder="اسم الصنف" aria-label="اسم الصنف">
           <input id="mQty" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="الكمية">
@@ -940,7 +1220,7 @@ function openOrderForm(existingId=""){
       <input id="oPaid" type="number" inputmode="numeric" min="0" step="any" value="${o&&payMode==="part"?o.paid:""}">
     </div>
     <div class="hint" id="oRemainHint" style="margin-bottom:10px"></div>
-    <details class="more" ${o&&(o.note||o.status!=="جديد")?"open":""}><summary>تفاصيل إضافية</summary>
+    <details class="more" data-more="تفاصيل إضافية|تفاصيل أقل" ${o&&(o.note||o.status!=="جديد")?"open":""}><summary>تفاصيل إضافية</summary>
       <div class="grid2">
         <div class="field"><label for="oDate">التاريخ</label><input id="oDate" type="date" value="${o?o.date:todayISO()}"></div>
         <div class="field"><label for="oStatus">الحالة</label>
@@ -993,7 +1273,7 @@ function openOrderForm(existingId=""){
     const it=cart.get(name);
     if(it){ it.qty+=qty; it.price=price||it.price; } else cart.set(name,{name,qty,price});
     $("#mName").value=""; $("#mQty").value=1; $("#mPrice").value="";
-    $("#manualItem").open=false; paint(); pulse($("#oSubmit"));
+    setMore($("#manualItem"), false); paint(); pulse($("#oSubmit"));
   };
   $$("#oKind button").forEach(b=>b.onclick=()=>{ kind=b.dataset.kind;
     $$("#oKind button").forEach(x=>x.classList.toggle("on",x===b)); });
@@ -1054,14 +1334,12 @@ function openOrderDetail(id){
     <div class="kv"><span>الباقي</span><b style="color:${orderRemaining(o)>0?"var(--red)":"var(--green)"}">${money(orderRemaining(o))} د.ع</b></div>
   </div>
   ${next?`<button class="btn btn-primary btn-block" id="nextStatus" style="margin-bottom:10px">نقل إلى: ${next}</button>`:""}
-  ${orderRemaining(o)>0 && o.status!=="ملغي"?`<button class="btn btn-gold btn-block" id="payOrder" style="margin-bottom:10px">تسجيل دفعة من الباقي</button>`:""}
-  <details class="more"><summary>المزيد</summary>
+  ${orderRemaining(o)>0 && o.status!=="ملغي"?`<button class="btn btn-soft btn-block" id="payOrder" style="margin-bottom:10px">تسجيل دفعة من الباقي</button>`:""}
+  <details class="more" data-more="المزيد|أقل"><summary>المزيد</summary>
     <div class="field"><label>حالة الطلب</label>
       <div class="status-grid">${STATUSES.map(s=>`<button data-status="${s}" class="${o.status===s?"on":""}">${s}</button>`).join("")}</div></div>
-    <div class="btn-row">
-      <button class="btn btn-ghost" id="editOrder">تعديل الطلب</button>
-      <button class="btn btn-danger" id="deleteOrder">حذف</button>
-    </div>
+    <button class="btn btn-ghost btn-block" id="editOrder">تعديل الطلب</button>
+    <button class="btn btn-danger-outline btn-block" id="deleteOrder" style="margin-top:18px">حذف الطلب</button>
   </details>`);
   const setStatus=s=>{ o.status=s; syncOrderDebt(o); save(); render(); openOrderDetail(id); };
   if(next) $("#nextStatus").onclick=()=>setStatus(next);
@@ -1112,11 +1390,9 @@ function openCustomerDetail(id){
       </span>
     </div>`).join("")}</div>`
     : emptyState("debts","لا حركات بعد لهذا الزبون.","","")}
-  <details class="more" style="margin-top:16px"><summary>المزيد</summary>
-    <div class="btn-row">
-      <button class="btn btn-ghost" id="editCust">تعديل الزبون</button>
-      <button class="btn btn-danger" id="deleteCust">حذف الزبون</button>
-    </div>
+  <details class="more" data-more="المزيد|أقل" style="margin-top:16px"><summary>المزيد</summary>
+    <button class="btn btn-ghost btn-block" id="editCust">تعديل الزبون</button>
+    <button class="btn btn-danger-outline btn-block" id="deleteCust" style="margin-top:18px">حذف الزبون وسجله</button>
   </details>
   <div class="sticky-actions"><div class="btn-row">
     <button class="btn btn-primary" id="custPay">تسجيل دفعة</button>
@@ -1168,7 +1444,7 @@ function openMoneyForm(type,customerId="",orderId=""){
       </div>
     </div>
     <div class="balance-box" id="moneyPreview"></div>
-    <details class="more"><summary>تفاصيل إضافية</summary>
+    <details class="more" data-more="تفاصيل إضافية|تفاصيل أقل"><summary>تفاصيل إضافية</summary>
       <div class="grid2">
         <div class="field"><label for="mDate">التاريخ</label><input id="mDate" type="date" value="${todayISO()}"></div>
         <div class="field"><label for="mNote">${isPay?"ملاحظة":"السبب"} (اختياري)</label>
@@ -1266,7 +1542,7 @@ function openProductForm(id=""){
       </div>
       <div class="hint" id="addHint">الكمية الحالية ${p.qty}</div>
     </div>`:""}
-    <details class="more" ${p?"":"open"}><summary>تفاصيل إضافية</summary>
+    <details class="more" data-more="تفاصيل إضافية|تفاصيل أقل" ${p?"":"open"}><summary>تفاصيل إضافية</summary>
       <div class="grid2">
         <div class="field"><label>${p?"الكمية الحالية":"الكمية الموجودة"}</label>
           <div class="stepper">
@@ -1288,7 +1564,7 @@ function openProductForm(id=""){
     <div class="sticky-confirm">
       <button class="btn btn-primary btn-block" type="submit" id="prSubmit">${p?"حفظ":"إضافة للمخزون"}</button>
     </div>
-    ${p?`<button class="btn btn-danger btn-block" type="button" id="deleteProd" style="margin-top:10px">حذف المادة</button>`:""}
+    ${p?`<button class="btn btn-danger-outline btn-block" type="button" id="deleteProd" style="margin-top:18px">حذف المادة</button>`:""}
   </form>`);
   const step=(inputId,delta)=>{ const el=$(inputId);
     el.value=Math.max(0,Math.round(num(el.value))+delta); };
@@ -1349,7 +1625,7 @@ function openSettings(){
   <form id="shopForm">
     <div class="field"><label for="shopName">اسم المحل</label>
       <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
-    <button class="btn btn-primary btn-block" type="submit">حفظ الاسم</button>
+    <button class="btn btn-soft btn-block" type="submit">حفظ الاسم</button>
   </form>
   <div class="sec-head"><h2>المظهر والجولة</h2></div>
   <div class="seg" id="themeSeg" style="margin-bottom:12px">
@@ -1363,12 +1639,10 @@ function openSettings(){
     <button class="btn btn-soft" id="exportBtn">تصدير نسخة</button>
     <button class="btn btn-ghost" id="importBtn">استيراد نسخة</button>
   </div>
-  <div class="sec-head"><h2>البيانات التجريبية</h2></div>
-  <div class="btn-row">
-    <button class="btn btn-ghost" id="loadDemo">تحميل مثال</button>
-    <button class="btn btn-danger" id="clearAll">مسح كل البيانات</button>
-  </div>
-  <p class="hint" style="margin-top:14px">تحميل المثال أو الاستيراد يستبدل البيانات الحالية — تقدر تتراجع بعدها مباشرة.</p>`);
+  <div class="sec-head" style="margin-top:28px"><h2>البيانات التجريبية والمسح</h2></div>
+  <button class="btn btn-ghost btn-block" id="loadDemo">تحميل مثال للتجربة</button>
+  <p class="hint" style="margin:10px 0 0">تحميل المثال أو الاستيراد يستبدل البيانات الحالية — تقدر تتراجع بعدها مباشرة.</p>
+  <button class="btn btn-danger-outline btn-block" id="clearAll" style="margin-top:20px">مسح كل البيانات</button>`);
   refreshAcctCard();
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
