@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v11-paper">
+<meta name="daftar-version" content="v11.1-keyboard">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -597,11 +597,16 @@ html[data-theme="dark"] .set-row:active{background:#1D332A}
 #view.enter .flat-list{animation:rise .32s cubic-bezier(.2,0,0,1) both}
 @media(prefers-reduced-motion:reduce){#view.enter .flat-list{animation:none}}
 
-/* v10.2: الكيبورد لا يغطي الحقل ولا زر التأكيد + تعتيم جولة أغمق */
+/* v11.1: بنية ورقة flex — تأكيد خارج التمرير، وoverlays-content مع تعويض visualViewport واحد */
 :root{--kb:0px;--vv-h:100dvh}
-.sheet{bottom:var(--kb);max-height:min(92dvh,calc(var(--vv-h) - 8px));
-  scroll-padding-top:64px;scroll-padding-bottom:136px}
-body.kb-open .sheet{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+.sheet{display:flex;flex-direction:column;overflow:hidden;padding:0;
+  bottom:var(--kb);max-height:min(92dvh,calc(var(--vv-h) - 8px))}
+.sheet-top{position:relative;flex:0 0 auto;margin:0}
+#sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px 18px 20px;scroll-padding-top:12px;scroll-padding-bottom:16px}
+#sheetFoot{flex:0 0 auto;padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px));
+  background:var(--bg);border-top:1px solid var(--line)}
+#sheetFoot .sticky-confirm{position:static;padding:0;margin:0;background:none}
 #spotHole{border:0;box-shadow:0 0 0 9999px rgba(3,10,8,.87)}
 html[data-theme="dark"] #spotHole{box-shadow:0 0 0 9999px rgba(0,0,0,.92)}
 </style>
@@ -632,6 +637,7 @@ html[data-theme="dark"] #spotHole{box-shadow:0 0 0 9999px rgba(0,0,0,.92)}
     </button>
   </div>
   <div id="sheetBody"></div>
+  <div id="sheetFoot" hidden></div>
 </section>
 <div id="spot" hidden><div id="spotHole" aria-hidden="true"></div><div id="spotCard" role="dialog" aria-modal="true" aria-label="جولة تعريفية"></div></div>
 <div id="toast" role="status"></div>
@@ -1177,8 +1183,16 @@ function openSheet(html){
   const sh=$("#sheet"), wasOpen=sheetOpen && !sh.hidden;
   if(!wasOpen) lastFocus=document.activeElement;
   $("#sheetBody").innerHTML=html;
+  const foot=$("#sheetFoot"); foot.innerHTML=""; foot.hidden=true;
+  const confirm=$("#sheetBody .sticky-confirm");
+  if(confirm){
+    const form=confirm.closest("form");
+    if(form && form.id) confirm.querySelectorAll("button[type=submit],input[type=submit]")
+      .forEach(b=>b.setAttribute("form",form.id));
+    foot.appendChild(confirm); foot.hidden=false;
+  }
   enhanceMore($("#sheetBody"));
-  sh.scrollTop=0;
+  $("#sheetBody").scrollTop=0;
   sh.classList.remove("closing","dragging");
   sh.style.transform=""; $("#overlay").style.opacity="";
   sheetOpen=true; sheetToken++;
@@ -1202,7 +1216,7 @@ function closeSheet(opts={}){
   $("#overlay").classList.remove("open");
   document.body.style.overflow=""; document.body.classList.remove("sheet-open");
   setTimeout(()=>{ if(token===sheetToken && !sheetOpen){
-    sh.hidden=true; sh.classList.remove("closing"); $("#sheetBody").innerHTML=""; } },
+    sh.hidden=true; sh.classList.remove("closing"); $("#sheetBody").innerHTML=""; $("#sheetFoot").innerHTML=""; $("#sheetFoot").hidden=true; } },
     reducedMotion()?170:240);
   if(lastFocus && document.contains(lastFocus)) lastFocus.focus?.({preventScroll:true});
   if(sheetHistoryPushed && !opts.fromPop){
@@ -1266,17 +1280,15 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
         el.scrollIntoView({block:"center",behavior:"auto"});
       return;
     }
+    const body=$("#sheetBody");
     for(let i=0;i<3;i++){
-      const fr=el.getBoundingClientRect(), sr=sh.getBoundingClientRect();
-      const confirm=sh.querySelector(".sticky-confirm");
-      const cr=confirm?confirm.getBoundingClientRect():null;
-      const limitBottom=(cr?cr.top:sr.bottom)-14;
-      const limitTop=sr.top+58;
+      const fr=el.getBoundingClientRect(), br=body.getBoundingClientRect();
+      const limitBottom=br.bottom-14, limitTop=br.top+10;
       let delta=0;
       if(fr.bottom>limitBottom) delta=fr.bottom-limitBottom;
       else if(fr.top<limitTop) delta=fr.top-limitTop;
       if(!delta) break;
-      sh.scrollTop+=delta;
+      body.scrollTop+=delta;
     }
   }
   function scheduleEnsure(){
