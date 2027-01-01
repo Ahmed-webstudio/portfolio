@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>دفتر المحل — طلبات وديون ومخزون</title>
-<meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت وبياناتك على هاتفك.">
+<meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#0e4f47">
-<meta name="daftar-version" content="v4-calm-debts">
+<meta name="daftar-version" content="v5-cloud">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -304,7 +305,31 @@ html[data-theme="dark"] .pay-prog .bar{background:#24382f}
 html[data-theme="dark"] .pay-quick{color:#7fe0c3}
 html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v5: بطاقة الحساب والمزامنة */
+.acct-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:6px}
+.acct-card h3{margin:0 0 4px;font-size:17px;font-weight:900}
+.acct-card .acct-sub{color:var(--muted);font-weight:700;font-size:13.5px;margin:0 0 12px}
+.acct-who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.acct-who .avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.acct-who b{display:block;font-size:16px;font-weight:900;line-height:1.3}
+.acct-who small{color:var(--muted);font-weight:700;font-size:13px;word-break:break-all}
+.acct-status{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;border-radius:13px;padding:10px 13px;margin-bottom:12px;background:var(--teal-soft);color:var(--teal)}
+.acct-status i{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--green)}
+.acct-status.warn{background:var(--amber-bg);color:var(--amber)}
+.acct-status.warn i{background:var(--amber)}
+.acct-status.err{background:var(--red-bg);color:var(--red)}
+.acct-status.err i{background:var(--red)}
+.g-btn{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.g-btn svg{width:21px;height:21px;flex:0 0 21px}
+.choice-card{display:block;width:100%;text-align:right;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;color:var(--ink);box-shadow:var(--shadow);min-height:76px}
+.choice-card b{display:block;font-size:17px;font-weight:900;margin-bottom:3px}
+.choice-card small{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.6;display:block}
+.choice-card:active{border-color:var(--teal-2)}
 </style>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <div id="app">
@@ -453,7 +478,13 @@ try{
   state = raw ? sanitize(JSON.parse(raw)) : seedDemo();
 }catch(e){ state = seedDemo(); }
 let tourSandbox=false;
-function save(){ if(tourSandbox) return; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("تعذر الحفظ على الهاتف — صدّر نسخة احتياطية"); } }
+let lastLocalJSON=JSON.stringify(state);
+function save(){ if(tourSandbox) return;
+  const j=JSON.stringify(state);
+  try{ localStorage.setItem(LS_KEY, j); }catch(e){ toast("تعذر الحفظ على الهاتف — صدّر نسخة احتياطية"); }
+  if(j!==lastLocalJSON){ lastLocalJSON=j; cloudTouchLocal(); }
+  cloudSchedule();
+}
 
 /* ---------- حسابات ---------- */
 const balance = c => c.entries.reduce((s,e)=> s + (e.type==="debt"? e.amount : -e.amount), 0);
@@ -1312,7 +1343,9 @@ function clearDemo(){
   save(); render(); toast("انمسحت البيانات التجريبية — دفترك جاهز",true);
 }
 function openSettings(){
-  openSheet(`${sheetHead("الإعدادات","بياناتك محفوظة على هذا الهاتف فقط، بدون إنترنت.")}
+  openSheet(`${sheetHead("الإعدادات","بياناتك على هذا الهاتف، والحساب اختياري لحفظها سحابيًا.")}
+  <div class="sec-head" style="margin-top:2px"><h2>حسابي والمزامنة</h2></div>
+  <div id="acctCard"></div>
   <form id="shopForm">
     <div class="field"><label for="shopName">اسم المحل</label>
       <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
@@ -1336,6 +1369,7 @@ function openSettings(){
     <button class="btn btn-danger" id="clearAll">مسح كل البيانات</button>
   </div>
   <p class="hint" style="margin-top:14px">تحميل المثال أو الاستيراد يستبدل البيانات الحالية — تقدر تتراجع بعدها مباشرة.</p>`);
+  refreshAcctCard();
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
     save(); render(); toast("انحفظ اسم المحل"); };
@@ -1540,6 +1574,232 @@ function finishTour(choice){
   save(); closeSheet(); screen="home"; render();
   if(choice==="demo") toast("المثال باقي للتجربة");
 }
+
+
+/* ---------- v5: حساب Google اختياري + مزامنة معزولة لكل صاحب محل ----------
+   كل حساب مستنده shops/{uid} وحده، وقواعد Firestore تمنع أي حساب من دفتر غيره.
+   بدون حساب أو بدون إنترنت أو إذا فشل تحميل SDK: التطبيق يعمل محليًا كما هو. */
+const FIREBASE_CONFIG = {"apiKey": "AIzaSyC9o6r0VrIY4c8onH-dJTzoSHcWavo4qMI", "appId": "1:843774481771:web:de814ff73c536dbe86a82e", "authDomain": "daftar-al-mahal-feefb.firebaseapp.com", "messagingSenderId": "843774481771", "projectId": "daftar-al-mahal-feefb", "storageBucket": "daftar-al-mahal-feefb.firebasestorage.app"};
+const CLOUD_META_KEY = "daftar-al-mahal-cloud-meta";
+const cloud = { ready:false, auth:null, db:null, user:null, status:"idle",
+  reconciledUid:null, reconcilingUid:null, pending:null, blocked:null,
+  timer:null, applying:false, signError:"" };
+function cloudMeta(){ try{ return JSON.parse(localStorage.getItem(CLOUD_META_KEY))||{}; }catch(e){ return {}; } }
+function setCloudMeta(patch){ try{ localStorage.setItem(CLOUD_META_KEY, JSON.stringify({...cloudMeta(),...patch})); }catch(e){} }
+function cloudTouchLocal(){ setCloudMeta({ localSavedAt:Date.now() }); }
+const hasRealData = st => !!st && !st.demo && (st.customers.length+st.orders.length+st.products.length)>0;
+const coreOf = st => JSON.stringify({s:st.shopName,c:st.customers,o:st.orders,p:st.products});
+function fmtSavedAt(ts){
+  if(!ts) return "وقت غير معروف";
+  const d=new Date(ts); if(isNaN(d)) return "وقت غير معروف";
+  return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+" · "+
+    String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+const countsText = st => `${st.orders.length} طلب · ${st.customers.length} زبون · ${st.products.length} مادة`;
+const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function cloudStatusText(){
+  if(!navigator.onLine && cloud.user) return ["بدون إنترنت — سيُحفظ عند عودته","warn"];
+  switch(cloud.status){
+    case "saving": return ["جارٍ الحفظ سحابيًا…",""];
+    case "saved": return ["محفوظ سحابيًا ✓",""];
+    case "waiting": return ["بانتظار اختيارك للنسخة","warn"];
+    case "blocked": return ["حساب مختلف عن دفتر هذا الهاتف — بانتظار قرارك","warn"];
+    case "demo": return ["مسجل دخولك — سيُحفظ دفترك عندما تبدأ ببياناتك","warn"];
+    case "error": return ["تعذرت المزامنة الآن — دفترك محفوظ على الهاتف وسيُحاول مجددًا","err"];
+    default: return ["جارٍ التحقق من دفترك السحابي…",""];
+  }
+}
+function refreshAcctCard(){
+  const el=$("#acctCard"); if(!el) return;
+  if(!cloud.user){
+    el.innerHTML=`<div class="acct-card">
+      <h3>احفظ دفترك بحسابك</h3>
+      <p class="acct-sub">اختياري — يرجع دفترك على أي هاتف إذا سجلت بنفس حساب Google. دفترك معزول، ما حد يشوفه غيرك.</p>
+      ${cloud.signError?`<div class="acct-status err"><i></i><span>${esc(cloud.signError)}</span></div>`:""}
+      <button class="btn g-btn btn-block" id="cloudSignIn">${G_ICON}تسجيل الدخول بـ Google</button>
+    </div>`;
+    $("#cloudSignIn").onclick=cloudSignIn;
+    return;
+  }
+  const u=cloud.user, [txt,cls]=cloudStatusText();
+  el.innerHTML=`<div class="acct-card">
+    <div class="acct-who"><span class="avatar">${esc(initials(u.displayName||u.email||"ح"))}</span>
+      <span><b>${esc(u.displayName||"حسابي")}</b><small>${esc(u.email||"")}</small></span></div>
+    <div class="acct-status ${cls}"><i></i><span>${esc(txt)}</span></div>
+    ${cloud.pending?`<button class="btn btn-primary btn-block" id="cloudChoose" style="margin-bottom:10px">اختر النسخة اللي تبقى</button>`:""}
+    ${cloud.blocked?`<button class="btn btn-primary btn-block" id="cloudSwitch" style="margin-bottom:10px">مراجعة تبديل الحساب</button>`:""}
+    <button class="btn btn-ghost btn-block" id="cloudSignOut">تسجيل الخروج</button>
+    <p class="hint" style="margin-top:10px">تسجيل الخروج يبقي دفترك على هذا الهاتف مثل ما هو.</p>
+  </div>`;
+  const ch=$("#cloudChoose"); if(ch) ch.onclick=showConflictSheet;
+  const sw=$("#cloudSwitch"); if(sw) sw.onclick=showSwitchSheet;
+  $("#cloudSignOut").onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("سجلت خروجك — دفترك باقي على الهاتف"); };
+}
+function setCloudStatus(st){ cloud.status=st; refreshAcctCard(); }
+async function cloudSignIn(){
+  cloud.signError="";
+  if(!cloud.ready){ cloud.signError="تعذر تحميل خدمة الحساب — تحقق من الإنترنت وحاول مجددًا"; refreshAcctCard(); return; }
+  const provider=new firebase.auth.GoogleAuthProvider();
+  try{ await cloud.auth.signInWithPopup(provider); }
+  catch(e){
+    const code=e?.code||"";
+    if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(code)){
+      try{ await cloud.auth.signInWithRedirect(provider); return; }catch(e2){}
+    }
+    if(code!=="auth/popup-closed-by-user" && code!=="auth/cancelled-popup-request")
+      cloud.signError="ما كمل تسجيل الدخول — حاول مجددًا";
+    refreshAcctCard();
+  }
+}
+function cloudSchedule(){
+  if(cloud.applying || tourSandbox) return;
+  if(!cloud.user || cloud.reconciledUid!==cloud.user.uid) return;
+  if(cloud.pending || cloud.blocked || state.demo) return;
+  if(!navigator.onLine){ setCloudStatus("offline"); return; }
+  setCloudStatus("saving");
+  clearTimeout(cloud.timer);
+  cloud.timer=setTimeout(()=>cloudUpload(),2000);
+}
+async function cloudUpload(){
+  const u=cloud.user;
+  if(!u || cloud.reconciledUid!==u.uid || cloud.pending || cloud.blocked || state.demo) return false;
+  if(!navigator.onLine){ setCloudStatus("offline"); return false; }
+  const savedAt=Date.now();
+  const payload=JSON.stringify({data:state,savedAt});
+  if(payload.length>=950000){ setCloudStatus("error"); return false; }
+  setCloudStatus("saving");
+  try{
+    await cloud.db.collection("shops").doc(u.uid).set({
+      state:payload, updatedAt:firebase.firestore.FieldValue.serverTimestamp(), v:1 });
+    setCloudMeta({ uid:u.uid, savedAt });
+    if(cloud.user?.uid===u.uid) setCloudStatus("saved");
+    return true;
+  }catch(e){ if(cloud.user?.uid===u.uid) setCloudStatus("error"); return false; }
+}
+function applyCloudData(data, savedAt, uid){
+  snapshot();
+  cloud.applying=true;
+  state=sanitize(data); state.demo=false; state.onboarded=true;
+  applyTheme(); save();
+  cloud.applying=false;
+  lastLocalJSON=JSON.stringify(state);
+  setCloudMeta({ uid, savedAt:savedAt||Date.now(), localSavedAt:Date.now() });
+  cloud.reconciledUid=uid; cloud.pending=null; cloud.blocked=null;
+  screen="home"; render(); setCloudStatus("saved");
+}
+function parseCloudDoc(doc){
+  if(!doc || !doc.exists) return null;
+  try{
+    const payload=JSON.parse(doc.data().state);
+    if(!payload?.data) return null;
+    return { data:sanitize(payload.data), savedAt:num(payload.savedAt)||null };
+  }catch(e){ return null; }
+}
+async function cloudReconcile(user){
+  if(cloud.reconciledUid===user.uid || cloud.reconcilingUid===user.uid) return;
+  if(cloud.pending?.uid===user.uid || cloud.blocked?.uid===user.uid) return;
+  cloud.reconcilingUid=user.uid; setCloudStatus("checking");
+  try{
+    const doc=await cloud.db.collection("shops").doc(user.uid).get();
+    if(cloud.user?.uid!==user.uid) return;
+    const remote=parseCloudDoc(doc);
+    const meta=cloudMeta();
+    /* حماية تبديل الحساب: دفتر هذا الهاتف يعود لحساب سابق — لا رفع ولا مزامنة */
+    if(meta.uid && meta.uid!==user.uid && hasRealData(state)){
+      cloud.blocked={ uid:user.uid, remote };
+      setCloudStatus("blocked"); showSwitchSheet(); return;
+    }
+    if(!doc.exists){
+      cloud.reconciledUid=user.uid;
+      if(hasRealData(state)) await cloudUpload();
+      else setCloudStatus("demo");
+      return;
+    }
+    if(!remote){ setCloudStatus("error"); return; }
+    if(!hasRealData(state)){ applyCloudData(remote.data, remote.savedAt, user.uid); toast("رجع دفترك من حسابك ✓"); return; }
+    if(coreOf(state)===coreOf(remote.data)){
+      cloud.reconciledUid=user.uid;
+      setCloudMeta({ uid:user.uid, savedAt:remote.savedAt||Date.now() });
+      setCloudStatus("saved"); return;
+    }
+    cloud.pending={ uid:user.uid, remote };
+    setCloudStatus("waiting"); showConflictSheet();
+  }catch(e){
+    if(cloud.user?.uid===user.uid) setCloudStatus(navigator.onLine?"error":"offline");
+  }finally{ cloud.reconcilingUid=null; refreshAcctCard(); }
+}
+function showConflictSheet(){
+  const p=cloud.pending; if(!p) return;
+  const meta=cloudMeta();
+  openSheet(`${sheetHead("عندك نسختان من الدفتر","اختر اللي تبقى. ما تنكتب أي نسخة فوق الثانية قبل اختيارك.")}
+    <button class="choice-card" id="pickCloud"><b>دفتر السحابة</b>
+      <small>محفوظ: ${fmtSavedAt(p.remote.savedAt)}<br>${countsText(p.remote.data)} · ${esc(p.remote.data.shopName)}</small></button>
+    <button class="choice-card" id="pickLocal"><b>دفتر هذا الهاتف</b>
+      <small>آخر تعديل: ${fmtSavedAt(meta.localSavedAt)}<br>${countsText(state)} · ${esc(state.shopName)}</small></button>
+    <p class="hint">إذا ما متأكد، صدّر نسخة احتياطية من الإعدادات أولًا ثم ارجع اختر.</p>`);
+  $("#pickCloud").onclick=()=>{
+    applyCloudData(p.remote.data, p.remote.savedAt, p.uid);
+    closeSheet(); toast("اعتمدنا دفتر السحابة ✓",true);
+  };
+  $("#pickLocal").onclick=async()=>{
+    cloud.pending=null; cloud.reconciledUid=p.uid;
+    closeSheet();
+    if(await cloudUpload()) toast("اعتمدنا دفتر هذا الهاتف وحفظناه سحابيًا ✓");
+  };
+}
+function showSwitchSheet(){
+  const b=cloud.blocked; if(!b) return;
+  openSheet(`${sheetHead("هذا الحساب غير حساب الدفتر","دفتر هذا الهاتف محفوظ لحساب سابق، وما رفعنا منه شيئًا للحساب الجديد. شنو تريد؟")}
+    <button class="btn btn-soft btn-block" id="switchExport" style="margin-bottom:12px">تصدير نسخة احتياطية أولًا</button>
+    <button class="choice-card" id="switchReplace"><b>تنزيل دفتر الحساب الجديد</b>
+      <small>${b.remote?`يستبدل دفتر هذا الهاتف بدفتر الحساب الجديد (${countsText(b.remote.data)}).`:"الحساب الجديد ما عنده دفتر بعد — يبدأ دفتر فارغ ويستبدل دفتر هذا الهاتف."}</small></button>
+    <button class="btn btn-ghost btn-block" id="switchCancel">إلغاء وتسجيل الخروج</button>`);
+  $("#switchExport").onclick=exportBackup;
+  let armed=false;
+  $("#switchReplace").onclick=()=>{
+    if(!armed){ armed=true;
+      $("#switchReplace").innerHTML=`<b>متأكد؟ سيُستبدل دفتر هذا الهاتف</b><small>المس مرة ثانية للتأكيد. النسخة المصدرة تبقى عندك للرجوع.</small>`;
+      return; }
+    if(b.remote){ applyCloudData(b.remote.data, b.remote.savedAt, b.uid); }
+    else{
+      snapshot(); cloud.applying=true;
+      state=sanitize({shopName:"دفتر المحل",demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
+      state.onboarded=true; save(); cloud.applying=false;
+      lastLocalJSON=JSON.stringify(state);
+      cloud.blocked=null; cloud.reconciledUid=b.uid;
+      setCloudMeta({ uid:b.uid });
+      screen="home"; render();
+    }
+    closeSheet(); toast("صار دفتر الحساب الجديد على هذا الهاتف ✓",true);
+  };
+  $("#switchCancel").onclick=()=>{
+    cloud.blocked=null; closeSheet();
+    cloud.auth?.signOut().catch(()=>{});
+    toast("ما تغير شي — دفترك باقي مثل ما هو");
+  };
+}
+function initCloud(){
+  try{
+    if(!window.firebase?.initializeApp || !firebase.auth || !firebase.firestore) return;
+    if(!firebase.apps?.length) firebase.initializeApp(FIREBASE_CONFIG);
+    cloud.auth=firebase.auth(); cloud.db=firebase.firestore(); cloud.ready=true;
+    cloud.auth.getRedirectResult().catch(()=>{});
+    cloud.auth.onAuthStateChanged(user=>{
+      cloud.user=user; cloud.signError="";
+      if(user){ refreshAcctCard(); cloudReconcile(user); }
+      else{ cloud.reconciledUid=null; cloud.pending=null; cloud.blocked=null; cloud.status="idle"; refreshAcctCard(); }
+    });
+  }catch(e){ cloud.ready=false; }
+}
+window.addEventListener("online",()=>{
+  if(!cloud.user) return;
+  if(cloud.reconciledUid===cloud.user.uid && !cloud.pending && !cloud.blocked && hasRealData(state)) cloudSchedule();
+  else cloudReconcile(cloud.user);
+  refreshAcctCard();
+});
+window.addEventListener("offline",()=>refreshAcctCard());
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initCloud);
+else initCloud();
 
 /* ---------- بدء ---------- */
 $("#settingsBtn").innerHTML=icon("gear");
