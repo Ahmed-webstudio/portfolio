@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v15.1-fixes">
+<meta name="daftar-version" content="v15.2-clean">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -883,6 +883,20 @@ html[data-theme="dark"] .choice-row:active{background:#1D332A}
   padding:12px 15px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right}
 .choice-field .row-chev svg{width:17px;height:17px;opacity:.65}
 @media(prefers-reduced-motion:reduce){#choiceSheet,#choiceOverlay{transition:opacity .15s ease-out}}
+
+/* v15.2: بلا شريط علوي بالنوافذ — مقبض وX نظيفان فوق المحتوى */
+.sheet-top{background:none;box-shadow:none;border:0;border-radius:0;height:44px}
+.choice-top{background:none;box-shadow:none;border:0}
+#sheetBody{padding-top:0}
+nav .fab-wrap{justify-content:flex-end;min-height:56px}
+nav .fab{margin-top:-30px;margin-bottom:2px}
+/* v15.2: عناوين عربية بلا قص حروف من فوق/تحت */
+.head-txt h1{line-height:1.6;padding-block:2px}
+.page-title,.sheet h2,.choice-title,.act-title,#spotCard h3{line-height:1.6;padding-block:2px}
+.profile-card .p-txt b{line-height:1.65;padding-block:2px}
+.inv-head b{line-height:1.6;padding-block:2px}
+.sec-head h2{line-height:1.6;padding-block:1px}
+.summary-card h2,.lic-btn b{line-height:1.55}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1165,7 +1179,7 @@ async function processLogoFile(file){
 }
 function renderNav(){
   $("#bottomNav").innerHTML = NAV.map(([key,label,ico])=>{
-    if(key==="fab") return `<div class="fab-wrap"><button class="fab" id="fabBtn" aria-label="إضافة سريعة">${icon("plus")}</button><span class="fab-label">إضافة</span></div>`;
+    if(key==="fab") return `<div class="fab-wrap"><button class="fab" id="fabBtn" aria-label="إضافة سريعة">${icon("plus")}</button></div>`;
     return `<button data-nav="${key}" class="${screen===key?"on":""}" aria-current="${screen===key}">${icon(ico)}<span>${label}</span></button>`;
   }).join("");
   $$("[data-nav]").forEach(b=>b.onclick=()=>{ screen=b.dataset.nav; render(); window.scrollTo({top:0}); });
