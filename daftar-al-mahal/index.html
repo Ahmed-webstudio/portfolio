@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v16-icon">
+<meta name="daftar-version" content="v16.1-fab">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -154,7 +154,7 @@ nav button svg{width:25px;height:25px}
 nav button.on{color:var(--teal)}
 nav button.on svg{stroke-width:2.4}
 nav .fab-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav .fab{width:60px;height:60px;border-radius:50%;border:4px solid var(--bg);background:#173F35;color:#E9CF7A;font-size:32px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:-30px;box-shadow:0 10px 24px rgba(23,63,53,.30);flex:0 0 auto;min-height:60px}
+nav .fab{width:60px;height:60px;border-radius:50%;border:4px solid var(--bg);background:#173F35;color:#E9CF7A;font-size:32px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:-30px;box-shadow:0 6px 16px rgba(28,43,38,.14);flex:0 0 auto;min-height:60px}
 nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
 /* sheet */
 .overlay{position:fixed;inset:0;background:rgba(18,42,39,.48);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
@@ -890,7 +890,9 @@ html[data-theme="dark"] .choice-row:active{background:#1D332A}
 .choice-top{background:none;box-shadow:none;border:0}
 #sheetBody{padding-top:0}
 nav .fab-wrap{justify-content:flex-end;min-height:56px}
-nav .fab{margin-top:-30px;margin-bottom:2px}
+nav .fab{margin-top:-30px;margin-bottom:2px;transform:translateY(-12px);box-shadow:0 6px 16px rgba(28,43,38,.14)}
+html[data-theme="dark"] nav .fab{box-shadow:0 6px 16px rgba(0,0,0,.35)}
+nav .fab:active:not(:disabled){transform:translateY(-12px) scale(.96)}
 /* v15.2: عناوين عربية بلا قص حروف من فوق/تحت */
 .head-txt h1{line-height:1.6;padding-block:2px}
 .page-title,.sheet h2,.choice-title,.act-title,#spotCard h3{line-height:1.6;padding-block:2px}
