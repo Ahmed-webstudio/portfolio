@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v24.3-chips">
+<meta name="daftar-version" content="v24.4-welcome">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -336,6 +336,11 @@ nav .fab svg{width:30px;height:30px;stroke-width:2.3}
 
 .type-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .welcome-ico{width:64px;height:64px;border-radius:20px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;margin-bottom:14px}
+.welcome-head{text-align:center;padding:4px 8px 2px}
+.welcome-head .welcome-ico{margin:0 auto 16px}
+.sheet .welcome-title{font-size:30px;font-weight:900;line-height:1.45;margin:0}
+.welcome-tagline{font-size:17px;font-weight:700;line-height:1.7;margin:2px 0 0;color:var(--ink)}
+.sheet .welcome-sub{margin:10px auto 20px;max-width:320px;line-height:1.8}
 
 /* v4: ديون أهدأ وقوائم أريح — نفس الهوية */
 .list>.row{content-visibility:auto;contain-intrinsic-size:auto 92px}
@@ -3643,9 +3648,12 @@ function welcomeSheet(){
   const name = state.shopName.replace(/\s*\(مثال\)\s*$/,"") || "محل النور";
   tour.type = STARTERS[state.businessType] ? state.businessType : "مواد غذائية";
   openSheet(`
-    <div class="welcome-ico" aria-hidden="true">د</div>
-    <h2 id="sheetTitle">دفتر محلك: طلبات وديون ومخزون بلمسات</h2>
-    <p class="sub">جولة قصيرة بالإضاءة تعرّفك على الأساسيات، وتقدر تتخطاها. وما يحتاج تدخل منتجاتك كلها: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة.</p>
+    <div class="welcome-head">
+      <div class="welcome-ico" aria-hidden="true">د</div>
+      <h2 class="welcome-title" id="sheetTitle">دفتر محلك</h2>
+      <p class="welcome-tagline">ديونك وطلباتك ومخزونك بمكان واحد</p>
+      <p class="sub welcome-sub">جولة سريعة تعلمك الأساسيات، وتگدر تتخطاها .</p>
+    </div>
     <div class="field"><label for="wName">اسم محلك</label>
       <input id="wName" value="${esc(name)}" placeholder="مثال: محل النور"></div>
     <div class="field"><label>شنو تبيع؟</label>
