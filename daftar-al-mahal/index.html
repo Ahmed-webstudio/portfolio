@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v23-debt">
+<meta name="daftar-version" content="v24-swipe">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -553,6 +553,21 @@ details.more[open]>summary{margin-bottom:14px}
   inset-inline-start:72px;inset-inline-end:0;height:1px;background:var(--line)}
 .flat-list>.row:active:not(:disabled){transform:none;background:var(--teal-soft)}
 html[data-theme="dark"] .flat-list>.row:active:not(:disabled){background:#1D332A}
+/* v24: حذف بالسحب من اليسار لليمين */
+.swipe-hint{font-size:12px;font-weight:600;color:var(--muted);margin:-4px 4px 6px;text-align:left}
+.swipe-hint+.group-title{margin-top:4px}
+.swipe-wrap{position:relative;overflow:hidden;background:#B3261E}
+.swipe-del{direction:ltr;position:absolute;top:0;bottom:0;left:0;width:96px;display:flex;align-items:center;gap:4px;
+  padding-left:12px;color:#fff;font-weight:800;font-size:14px;opacity:0;pointer-events:none}
+.swipe-del svg{width:18px;height:18px;flex:0 0 18px}
+.flat-list>.swipe-wrap>.row{position:relative;background:var(--card);border:0;border-radius:0;box-shadow:none;
+  min-height:64px;padding:11px 16px;gap:12px;width:100%;touch-action:pan-y;will-change:transform}
+.swipe-wrap button{touch-action:pan-y}
+.flat-list>.swipe-wrap:not(:first-child)>.row::after{content:"";position:absolute;top:0;
+  inset-inline-start:72px;inset-inline-end:0;height:1px;background:var(--line)}
+.flat-list>.swipe-wrap>.row:active:not(:disabled){transform:none;background:var(--card)}
+html[data-theme="dark"] .flat-list>.swipe-wrap>.row:active:not(:disabled){background:var(--card)}
+.flat-list>.swipe-wrap>.row.debt-card{flex-direction:column;align-items:stretch;gap:5px;padding:10px 16px 11px}
 .flat-list .avatar{width:44px;height:44px;flex:0 0 44px;font-size:17px}
 .flat-list .row .name{font-size:16px;line-height:1.35}
 .flat-list .row .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -561,7 +576,7 @@ html[data-theme="dark"] .flat-list>.row:active:not(:disabled){background:#1D332A
 .row .meta.order-meta{display:flex;align-items:baseline;gap:4px;overflow:hidden}
 .meta .m-items{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:380px){.meta .m-kind,.meta .m-kind-sep{display:none}
-  .flat-list>.row[data-order]{padding:11px 12px;gap:8px}
+  .flat-list>.row[data-order],.flat-list>.swipe-wrap>.row[data-order]{padding:11px 12px;gap:8px}
   .flat-list>.row[data-order] .avatar{width:40px;height:40px;flex-basis:40px}
   .flat-list>.row[data-order] .amount{min-width:0}
   .flat-list>.row[data-order] .amount .pill{font-size:11px;padding:1px 7px}
@@ -1785,6 +1800,10 @@ function emptyState(ico, text, btnLabel, action){
   return `<div class="empty"><div class="e-ico">${icon(ico)}</div><p>${text}</p>
     ${btnLabel?`<button class="btn btn-primary" data-action="${action}">${btnLabel}</button>`:""}</div>`;
 }
+const SWIPE_HINT=`<p class="swipe-hint">للحذف، اسحب من اليسار لليمين</p>`;
+function swipeWrap(kind,id,inner){
+  return `<div class="swipe-wrap" data-swipe="${kind}:${id}"><span class="swipe-del" aria-hidden="true">${icon("trash")}حذف</span>${inner}</div>`;
+}
 function orderRow(o, showDate=false){
   const itemsTxt = o.items[0].name + (o.items.length>1 ? ` +${o.items.length-1} صنف` : "");
   const lateDays = !["تم التسليم","ملغي"].includes(o.status) ? daysAgo(o.date) : 0;
@@ -1794,13 +1813,13 @@ function orderRow(o, showDate=false){
     + (rem>0?`<span class="m-sep">·</span><span class="m-rem">باقي ${money(rem)}</span>`:"")
     + (kindTxt?`<span class="m-sep m-kind-sep">·</span><span class="m-kind">${esc(kindTxt)}</span>`:"")
     + (lateDays>=1?`<span class="m-late">متأخر ${agoText(lateDays)}</span>`:"");
-  return `<button class="row" data-order="${o.id}">
+  return swipeWrap("order",o.id,`<button class="row" data-order="${o.id}">
     <span class="avatar ${avatarClass(o.customerName)}">${esc(initials(o.customerName))}</span>
     <span class="grow"><span class="name">${esc(o.customerName)}</span>
       <span class="meta order-meta">${meta}</span></span>
     <span class="amount"><b>${money(o.total)}</b>
       ${pillHTML(o.status,STATUS_CLASS[o.status])}</span>
-  </button>`;
+  </button>`);
 }
 
 /* ---------- الشاشات ---------- */
@@ -1861,6 +1880,7 @@ function viewOrders(){
   <p class="page-sub">${openOrders().length} طلب مفتوح · مبيعات اليوم ${money(todaySales())} د.ع</p>
   ${searchHTML("orderSearch","orderQ","ابحث باسم الزبون أو الصنف","بحث الطلبات")}
   <div class="chips">${chips.map(c=>`<button class="chip ${filters.orders===c?"on":""}" data-chip-orders="${c}">${c}</button>`).join("")}</div>
+  ${list.length?SWIPE_HINT:""}
   ${list.length? (filters.orders==="الكل"&&!q
       ? [["اليوم",list.filter(o=>o.date>=todayISO())],["أمس",list.filter(o=>o.date===todayISO(new Date(Date.now()-864e5)))],
          ["قبل ذلك",list.filter(o=>o.date<todayISO(new Date(Date.now()-864e5)))]]
@@ -1876,7 +1896,7 @@ function debtRow(c){
     : info.bal===0 ? "لا دين عليه"
     : info.lastPay ? `آخر دفعة ${agoText(daysAgo(info.lastPay))}`
     : `بدون دفعات · من ${info.age} يوم`;
-  return `<div class="row debt-card">
+  return swipeWrap("customer",c.id,`<div class="row debt-card">
     <button class="debt-main" data-customer="${c.id}" aria-label="فتح سجل ${esc(c.name)}">
       <span class="avatar ${avatarClass(c.name)}">${esc(initials(c.name))}</span>
       <span class="grow"><span class="name">${esc(c.name)}</span>
@@ -1889,7 +1909,7 @@ function debtRow(c){
         <small>سدد ${info.pct}٪ من ${money(info.debt)}</small></span>`:`<span class="pay-prog"></span>`}
       <button class="pay-quick" data-pay-customer="${c.id}">تسجيل دفعة</button>
     </div>`:""}
-  </div>`;
+  </div>`);
 }
 function viewDebts(){
   const infos=state.customers.map(c=>({c,info:debtInfo(c)}));
@@ -1919,6 +1939,7 @@ function viewDebts(){
   </div>
   ${searchHTML("debtSearch","debtQ","ابحث باسم الزبون","بحث الزبائن")}
   <div class="chips">${["الكل","عليهم دين","متأخر","الأقدم","مسددين"].map(c=>`<button class="chip ${filters.debtChip===c?"on":""}" data-chip-debts="${c}">${c}</button>`).join("")}</div>
+  ${list.length?SWIPE_HINT:""}
   ${list.length?`<div class="flat-list">${list.map(x=>debtRow(x.c)).join("")}</div>`
     : emptyState("debts", emptyTxt, "إضافة دين","new-debt")}`;
 }
@@ -1931,7 +1952,7 @@ function stockState(p){
 function stockRow(p){
   const [txt,cls,barCls,pct]=stockState(p);
   const qCls = barCls==="out" ? "q-out" : barCls==="low" ? "q-low" : "q-ok";
-  return `<div class="row" style="flex-direction:column;align-items:stretch;gap:0">
+  return swipeWrap("product",p.id,`<div class="row" style="flex-direction:column;align-items:stretch;gap:0">
     <div style="display:flex;gap:12px;align-items:center">
       <button class="stock-main" data-product="${p.id}" aria-label="فتح ${esc(p.name)}">
         <span class="avatar stock-ava">${esc(initials(p.name))}</span>
@@ -1943,7 +1964,7 @@ function stockRow(p){
       <button class="add5" data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}">+5</button>`}
     </div>
     ${p.learned?"":`<span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>`}
-  </div>`;
+  </div>`);
 }
 function viewStock(){
   let list=[...state.products].sort((a,b)=>(a.qty-a.min)-(b.qty-b.min));
@@ -1964,6 +1985,7 @@ function viewStock(){
   <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة${state.products.some(p=>p.learned)?` · ${state.products.filter(p=>p.learned).length} كميتها غير مضبوطة`:""}</p>
   ${searchHTML("stockSearch","stockQ","ابحث باسم المادة","بحث المخزون")}
   <div class="chips">${["الكل","ناقص","نفد","متوفر"].map(c=>`<button class="chip ${filters.stockChip===c?"on":""}" data-chip-stock="${c}">${c}</button>`).join("")}</div>
+  ${list.length?SWIPE_HINT:""}
   ${list.length?body
     : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث. جرّب اسمًا أقصر، أو أضف المادة.":"مخزونك فارغ، وما يحتاج تدخل كل منتجاتك: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة.","إضافة منتج","new-product")}`;
 }
@@ -2028,6 +2050,76 @@ function animateTiles(fresh){
   });
 }
 
+
+/* v24: حذف بالسحب من اليسار لليمين — عتبة 90px، أحمر أثناء السحب، رجوع إن ما وصل،
+   وتراجع بعد الحذف. السحب العمودي يبقى تمرير صفحة، والنقر يبقى نقرًا. */
+function swipeDelete(kind,id){
+  snapshot();
+  if(kind==="order"){
+    const o=state.orders.find(x=>x.id===id); if(!o) return;
+    if(o.status!=="ملغي") applyStockDelta(o.items,[]);
+    const cust=findCustomer(o.customerId);
+    if(cust) cust.entries=cust.entries.filter(e=>e.orderId!==o.id);
+    state.orders=state.orders.filter(x=>x.id!==id);
+    save(); render(); toast("تم حذف الطلب",true);
+  }else if(kind==="product"){
+    if(!state.products.some(x=>x.id===id)) return;
+    state.products=state.products.filter(x=>x.id!==id);
+    save(); render(); toast("تم حذف المادة",true);
+  }else if(kind==="customer"){
+    if(!state.customers.some(x=>x.id===id)) return;
+    state.customers=state.customers.filter(x=>x.id!==id);
+    save(); render(); toast("تم حذف الزبون وسجله",true);
+  }
+}
+function bindSwipeDelete(){
+  $$("[data-swipe]").forEach(wrap=>{
+    const row=wrap.querySelector(":scope>.row"), del=wrap.querySelector(".swipe-del");
+    if(!row) return;
+    const [kind,id]=wrap.dataset.swipe.split(":");
+    let x0=0,y0=0,dx=0,active=false,horiz=false,suppress=false;
+    row.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="mouse" && e.button!==0) return;
+      x0=e.clientX; y0=e.clientY; dx=0; active=true; horiz=false;
+    });
+    row.addEventListener("pointermove",e=>{
+      if(!active) return;
+      const mx=e.clientX-x0, my=e.clientY-y0;
+      if(!horiz){
+        if(Math.abs(mx)<8 && Math.abs(my)<8) return;
+        if(Math.abs(my)>Math.abs(mx) || mx<0){ active=false; return; }
+        horiz=true;
+        row.style.transition="none";
+        try{ row.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      dx=Math.max(0,mx);
+      row.style.transform=`translateX(${dx}px)`;
+      if(del) del.style.opacity=String(Math.min(dx/90,1));
+    });
+    const end=()=>{
+      if(!active) return;
+      active=false;
+      if(!horiz) return;
+      suppress=true; setTimeout(()=>suppress=false,400);
+      if(dx>=90){
+        if(reducedMotion()){ swipeDelete(kind,id); return; }
+        row.style.transition="transform .22s ease-out";
+        row.style.transform="translateX(105%)";
+        setTimeout(()=>swipeDelete(kind,id),230);
+      }else{
+        row.style.transition=reducedMotion()?"none":"transform .26s cubic-bezier(.2,0,0,1)";
+        row.style.transform="";
+        if(del) del.style.opacity="0";
+      }
+      dx=0; horiz=false;
+    };
+    row.addEventListener("pointerup",end);
+    row.addEventListener("pointercancel",end);
+    wrap.addEventListener("click",e=>{
+      if(suppress){ e.preventDefault(); e.stopPropagation(); }
+    },true);
+  });
+}
 function bindScreen(){
   $$("[data-go]").forEach(b=>b.onclick=()=>{
     screen=b.dataset.go; filters.orderQ=filters.debtQ=filters.stockQ="";
@@ -2047,6 +2139,7 @@ function bindScreen(){
   const en=$("#exportNow"); if(en) en.onclick=()=>{ exportBackup(); render(); };
   const eh=$("#exportHide"); if(eh) eh.onclick=()=>{ setProtectMeta({exportHideAt:Date.now()}); render(); };
   bindTrialSwipe();
+  bindSwipeDelete();
   if(screen==="home") animateTiles(homeFresh);
   $$("[data-chip-orders]").forEach(b=>b.onclick=()=>{filters.orders=b.dataset.chipOrders;render();});
   $$("[data-chip-debts]").forEach(b=>b.onclick=()=>{filters.debtChip=b.dataset.chipDebts;render();});
