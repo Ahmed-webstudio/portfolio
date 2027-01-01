@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت وبياناتك على هاتفك.">
 <meta name="theme-color" content="#0e4f47">
-<meta name="daftar-version" content="3-tour-dark">
+<meta name="daftar-version" content="v4-calm-debts">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -20,11 +20,11 @@
 :root{
   --teal:#0e4f47; --teal-2:#14655a; --teal-soft:#e2efe9;
   --gold:#c99a3c; --gold-soft:#f7ecd2;
-  --bg:#f6f1e7; --card:#fffdf8; --ink:#173b37; --muted:#6d7f7a;
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#173b37; --muted:#5c6f68;
   --line:#e7dfcf; --amber:#a86e14; --amber-bg:#fdf0d3;
   --red:#b3372c; --red-bg:#fbe7e3; --green:#237a52; --green-bg:#e1f2e7;
   --blue:#2b5ea7; --blue-bg:#e3ecf8;
-  --r:20px; --shadow:0 6px 22px rgba(23,59,55,.07);
+  --r:20px; --shadow:0 4px 16px rgba(23,59,55,.05);
   --nav-h:74px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -170,9 +170,9 @@ nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
 .ledger .row{min-height:64px}
 .entry-amt{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
 .plus{color:var(--red)} .minus{color:var(--green)}
-.qty-ctl{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.qty-ctl button{width:48px;height:48px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:24px;font-weight:900;color:var(--teal)}
-.qty-ctl .q{min-width:44px;text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.qty-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.qty-ctl button{width:46px;height:48px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:24px;font-weight:900;color:var(--teal)}
+.qty-ctl .q{min-width:36px;text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .stock-bar{height:7px;border-radius:99px;background:#eee5d0;margin-top:9px;overflow:hidden}
 .stock-bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
 .stock-bar.low i{background:var(--amber)} .stock-bar.out i{background:var(--red)}
@@ -269,6 +269,40 @@ html[data-theme="dark"] .stepper button{background:#0a1512}
 body.tour-on #app{padding-top:158px}
 body.tour-on .sheet{padding-top:168px}
 .welcome-ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(145deg,var(--teal-2),var(--teal));color:#f2c96d;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;margin-bottom:14px}
+
+/* v4: ديون أهدأ وقوائم أريح — نفس الهوية */
+.list>.row{content-visibility:auto;contain-intrinsic-size:auto 92px}
+.row .name.stock-name{white-space:normal;line-height:1.4}
+.group-title{font-size:14px;font-weight:900;color:var(--muted);margin:12px 2px 8px}
+.p-fresh{background:var(--blue-bg);color:var(--blue)}
+.avatar.av-1{background:var(--gold-soft);color:#8a6414}
+.avatar.av-2{background:var(--blue-bg);color:var(--blue)}
+.avatar.av-3{background:#f3e4f0;color:#7d4a72}
+.avatar.av-4{background:var(--green-bg);color:var(--green)}
+.debt-summary{display:grid;grid-template-columns:1.2fr .8fr 1.2fr;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 4px;margin:14px 0}
+.ds-item{text-align:center;padding:0 6px;min-width:0}
+.ds-item+.ds-item{border-inline-start:1px solid var(--line)}
+.ds-item b{display:block;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap}
+.ds-item span{font-size:12.5px;color:var(--muted);font-weight:700}
+.ds-item.old b{color:var(--red)}
+.row.debt-card{flex-direction:column;align-items:stretch;gap:10px;contain-intrinsic-size:auto 132px}
+.debt-main{display:flex;gap:12px;align-items:center;border:0;background:none;text-align:right;padding:0;color:inherit;width:100%;min-height:56px}
+.debt-foot{display:flex;align-items:center;gap:12px}
+.pay-prog{flex:1;min-width:0}
+.pay-prog .bar{display:block;height:6px;border-radius:99px;background:#eee5d0;overflow:hidden}
+.pay-prog .bar i{display:block;height:100%;background:var(--teal-2);border-radius:99px}
+.pay-prog small{font-size:12.5px;color:var(--muted);font-weight:700}
+.pay-quick{min-height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--teal-soft);color:var(--teal);font-weight:900;font-size:15px;flex:0 0 auto}
+.btn-wa{background:#e4f5ea;color:#14713c;text-decoration:none}
+.entry-side{text-align:left;flex:0 0 auto}
+.run-bal{display:block;font-size:12.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.sticky-actions{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 32%);padding:14px 0 2px;margin-top:14px}
+html[data-theme="dark"]{--blue:#8db8ec;--blue-bg:#1c2f47}
+html[data-theme="dark"] .avatar.av-1{background:#3a2f18;color:#f0d488}
+html[data-theme="dark"] .avatar.av-3{background:#38263a;color:#e3b8dc}
+html[data-theme="dark"] .pay-prog .bar{background:#24382f}
+html[data-theme="dark"] .pay-quick{color:#7fe0c3}
+html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -336,7 +370,7 @@ function cleanDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v||"") ? v : todayISO()
 function sanitize(raw){
   const seen = new Set();
   const id = v => { let s = cleanStr(v,40); if(!s || seen.has(s)) s = uid(); seen.add(s); return s; };
-  const st = { v:3, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
+  const st = { v:4, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
                onboarded: raw?.onboarded===false ? false : true,
                theme: raw?.theme==="dark" ? "dark" : "light",
                businessType: cleanStr(raw?.businessType,30),
@@ -344,7 +378,7 @@ function sanitize(raw){
                        pay:["full","part","credit"].includes(raw?.prefs?.pay)?raw.prefs.pay:"full" },
                customers:[], orders:[], products:[] };
   for(const c of Array.isArray(raw?.customers)?raw.customers:[]){
-    const cust = { id:id(c?.id), name:cleanStr(c?.name,60)||"زبون", note:cleanStr(c?.note,160), entries:[] };
+    const cust = { id:id(c?.id), name:cleanStr(c?.name,60)||"زبون", note:cleanStr(c?.note,160), phone:cleanPhone(c?.phone), entries:[] };
     for(const e of Array.isArray(c?.entries)?c.entries:[]){
       if(e?.type!=="debt" && e?.type!=="payment") continue;
       const amt = cleanMoney(e.amount); if(amt<=0) continue;
@@ -431,6 +465,46 @@ const totalDebt = () => state.customers.reduce((s,c)=>s+Math.max(balance(c),0),0
 const lowStock = () => state.products.filter(p=>p.min>0 && p.qty<=p.min);
 const findCustomer = id => state.customers.find(c=>c.id===id);
 const initials = name => (cleanStr(name).split(/\s+/).slice(0,2).map(w=>w[0]).join("") || "ز");
+/* v4: عمر الدين من آخر دفعة، وإن ما دفع فمن أقدم دين */
+function cleanPhone(v){ return cleanStr(v,20).replace(/[^\d+]/g,""); }
+function daysAgo(iso){
+  const d=new Date(iso+"T00:00:00"); if(isNaN(d)) return 0;
+  const n=new Date();
+  return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())
+    - Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5));
+}
+function agoText(days){
+  return days===0?"اليوم":days===1?"أمس":days===2?"قبل يومين"
+    :days<=10?`قبل ${days} أيام`:`قبل ${days} يوم`;
+}
+function debtInfo(c){
+  let debt=0,pay=0,lastPay="",firstDebt="";
+  for(const e of c.entries){
+    if(e.type==="debt"){ debt+=e.amount; if(!firstDebt||e.date<firstDebt) firstDebt=e.date; }
+    else { pay+=e.amount; if(e.date>lastPay) lastPay=e.date; }
+  }
+  const bal=debt-pay;
+  return { debt, pay, bal, lastPay, firstDebt,
+    age: bal>0 ? daysAgo(lastPay||firstDebt||todayISO()) : null,
+    pct: (debt>0&&pay>0) ? Math.min(100,Math.round(pay/debt*100)) : null };
+}
+function debtPill(info){
+  if(info.bal<=0) return ["مسدد","p-paid"];
+  if(info.age<=7) return ["حديث","p-fresh"];
+  if(info.age<=30) return ["ينتظر","p-part"];
+  return ["قديم","p-credit"];
+}
+function avatarClass(name){
+  let h=0; for(const ch of String(name)) h=(h*31+ch.codePointAt(0))%997;
+  return "av-"+(h%5);
+}
+function waNumber(phone){
+  let d=String(phone||"").replace(/\D/g,"");
+  if(d.startsWith("00964")) d=d.slice(2);
+  if(d.startsWith("0")) d="964"+d.slice(1);
+  else if(d.startsWith("7")&&d.length===10) d="964"+d;
+  return /^9647\d{9}$/.test(d) ? d : "";
+}
 
 /* ---------- تنقل وحالة العرض ---------- */
 let screen = "home";
@@ -526,38 +600,83 @@ function viewOrders(){
   <p class="page-sub">${openOrders().length} طلب مفتوح · مبيعات اليوم ${money(todaySales())} د.ع</p>
   <div class="search">${icon("search")}<input id="orderSearch" type="search" placeholder="ابحث باسم الزبون أو الصنف" value="${esc(filters.orderQ)}" aria-label="بحث الطلبات"></div>
   <div class="chips">${chips.map(c=>`<button class="chip ${filters.orders===c?"on":""}" data-chip-orders="${c}">${c}</button>`).join("")}</div>
-  ${list.length?`<div class="list">${list.map(orderRow).join("")}</div>`
+  ${list.length? (filters.orders==="الكل"&&!q
+      ? [["اليوم",list.filter(o=>o.date>=todayISO())],["قبل اليوم",list.filter(o=>o.date<todayISO())]]
+          .filter(g=>g[1].length)
+          .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="list">${g.map(orderRow).join("")}</div>`).join("")
+      : `<div class="list">${list.map(orderRow).join("")}</div>`)
     : emptyState("orders", q||filters.orders!=="الكل" ? "ما لكينا طلبات بهذا البحث." : "ما عندك طلبات بعد.","طلب جديد","new-order")}`;
 }
+function debtRow(c){
+  const info=debtInfo(c), [pillTxt,pillCls]=debtPill(info);
+  return `<div class="row debt-card">
+    <button class="debt-main" data-customer="${c.id}" aria-label="فتح سجل ${esc(c.name)}">
+      <span class="avatar ${avatarClass(c.name)}">${esc(initials(c.name))}</span>
+      <span class="grow"><span class="name">${esc(c.name)}</span>
+        <span class="meta" style="display:block">${info.lastPay?`آخر دفعة ${agoText(daysAgo(info.lastPay))}`:"بدون دفعات بعد"}</span>
+        <span class="pills"><span class="pill ${pillCls}">${pillTxt}</span></span></span>
+      <span class="amount"><b${info.bal<=0?' style="color:var(--green)"':""}>${info.bal>0?money(info.bal):"مسدد"}</b>
+        <span class="meta">${info.bal>0?"د.ع باقي":"لا دين عليه"}</span></span>
+    </button>
+    ${(info.pct!==null||info.bal>0)?`<div class="debt-foot">
+      ${info.pct!==null?`<span class="pay-prog"><span class="bar"><i style="width:${info.pct}%"></i></span>
+        <small>سدد ${info.pct}٪ من ${money(info.debt)}</small></span>`:`<span class="pay-prog"></span>`}
+      ${info.bal>0?`<button class="pay-quick" data-pay-customer="${c.id}">تسجيل دفعة</button>`:""}
+    </div>`:""}
+  </div>`;
+}
 function viewDebts(){
-  let list = state.customers.map(c=>({c,b:balance(c)})).sort((a,b)=>b.b-a.b);
-  if(filters.debtChip==="عليهم دين") list=list.filter(x=>x.b>0);
-  if(filters.debtChip==="مسددين") list=list.filter(x=>x.b<=0);
+  const infos=state.customers.map(c=>({c,info:debtInfo(c)}));
+  const debtors=infos.filter(x=>x.info.bal>0);
+  const old=debtors.filter(x=>x.info.age>30);
+  let list=[...infos].sort((a,b)=>b.info.bal-a.info.bal);
+  if(filters.debtChip==="عليهم دين") list=list.filter(x=>x.info.bal>0);
+  else if(filters.debtChip==="متأخر") list=old.slice().sort((a,b)=>b.info.age-a.info.age);
+  else if(filters.debtChip==="الأقدم") list=debtors.slice().sort((a,b)=>b.info.age-a.info.age||b.info.bal-a.info.bal);
+  else if(filters.debtChip==="مسددين") list=list.filter(x=>x.info.bal<=0);
   const q=filters.debtQ.trim();
   if(q) list=list.filter(x=>x.c.name.includes(q));
+  const emptyTxt = q ? "ما لكينا زبون بهذا الاسم."
+    : filters.debtChip==="متأخر" ? "لا ديون قديمة أكثر من 30 يومًا. أحسنت."
+    : filters.debtChip==="مسددين" ? "لا زبائن مسددين بعد."
+    : filters.debtChip!=="الكل" ? "لا زبائن عليهم دين."
+    : "ما عندك زبائن بعد. أضف أول دين وابدأ.";
   return `<h2 class="page-title">ديون الزبائن</h2>
-  <p class="page-sub">المتبقي الكلي ${money(totalDebt())} د.ع على ${state.customers.filter(c=>balance(c)>0).length} زبون</p>
+  <div class="debt-summary">
+    <div class="ds-item"><b>${money(totalDebt())}</b><span>إجمالي الباقي د.ع</span></div>
+    <div class="ds-item"><b>${debtors.length}</b><span>عليهم دين</span></div>
+    <div class="ds-item old"><b>${old.length?money(old.reduce((sum,x)=>sum+x.info.bal,0)):"0"}</b><span>${old.length} زبون · قديم +30</span></div>
+  </div>
   <div class="btn-row" style="margin-bottom:14px">
     <button class="btn btn-primary" data-action="new-payment">تسجيل دفعة</button>
     <button class="btn btn-ghost" data-action="new-debt">إضافة دين</button>
   </div>
   <div class="search">${icon("search")}<input id="debtSearch" type="search" placeholder="ابحث باسم الزبون" value="${esc(filters.debtQ)}" aria-label="بحث الزبائن"></div>
-  <div class="chips">${["الكل","عليهم دين","مسددين"].map(c=>`<button class="chip ${filters.debtChip===c?"on":""}" data-chip-debts="${c}">${c}</button>`).join("")}</div>
-  ${list.length?`<div class="list">${list.map(({c,b})=>{
-    const last=[...c.entries].sort((a,b2)=>b2.date.localeCompare(a.date))[0];
-    return `<button class="row" data-customer="${c.id}">
-      <span class="avatar">${esc(initials(c.name))}</span>
-      <span class="grow"><span class="name">${esc(c.name)}</span>
-      <span class="meta" style="display:block">${last?("آخر حركة: "+(last.type==="debt"?"دين ":"دفعة ")+money(last.amount)+" · "+fmtDate(last.date)):"لا حركات بعد"}</span></span>
-      <span class="amount"><b style="color:${b>0?"var(--red)":"var(--green)"}">${b>0?money(b):"مسدد"}</b>
-      <span class="meta">${b>0?"د.ع باقي":"لا دين عليه"}</span></span>
-    </button>`;}).join("")}</div>`
-    : emptyState("debts", q?"ما لكينا زبون بهذا الاسم.":"ما عندك زبائن بعد. أضف أول دين وابدأ.","إضافة دين","new-debt")}`;
+  <div class="chips">${["الكل","عليهم دين","متأخر","الأقدم","مسددين"].map(c=>`<button class="chip ${filters.debtChip===c?"on":""}" data-chip-debts="${c}">${c}</button>`).join("")}</div>
+  ${list.length?`<div class="list">${list.map(x=>debtRow(x.c)).join("")}</div>`
+    : emptyState("debts", emptyTxt, "إضافة دين","new-debt")}`;
 }
 function stockState(p){
   if(p.qty===0 && p.min>0) return ["نفد","p-out","out",0];
   if(p.min>0 && p.qty<=p.min) return ["قارب يخلص","p-low","low",Math.max(8,Math.round(p.qty/Math.max(p.min*2,1)*100))];
   return ["متوفر","p-ok","",Math.min(100,Math.round(p.qty/Math.max(p.min*2,1)*100))];
+}
+function stockRow(p){
+  const [txt,cls,barCls,pct]=stockState(p);
+  return `<div class="row" style="align-items:flex-start">
+    <button class="grow" data-product="${p.id}" style="border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px;min-width:0">
+      <span class="name stock-name">${esc(p.name)}</span>
+      <span class="meta" style="display:block">الحد الأدنى ${p.min}${p.price?" · "+money(p.price)+" د.ع":""}</span>
+      <span class="pills"><span class="pill ${cls}">${txt}</span></span>
+      <span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>
+    </button>
+    <span class="qty-ctl">
+      <button data-qty-minus="${p.id}" aria-label="إنقاص ${esc(p.name)}">−</button>
+      <span class="q">${p.qty}</span>
+      <button data-qty-plus="${p.id}" aria-label="زيادة ${esc(p.name)}">+</button>
+      <button data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}" style="font-size:15px;width:50px">+5</button>
+    </span>
+  </div>`;
 }
 function viewStock(){
   let list=[...state.products].sort((a,b)=>(a.qty-a.min)-(b.qty-b.min));
@@ -566,26 +685,18 @@ function viewStock(){
   if(filters.stockChip==="متوفر") list=list.filter(p=>p.qty>p.min || p.min===0);
   const q=filters.stockQ.trim();
   if(q) list=list.filter(p=>p.name.includes(q)||p.category.includes(q));
+  const grouped = filters.stockChip==="الكل" && !q;
+  const body = grouped
+    ? [["يحتاج إضافة",list.filter(p=>p.min>0&&p.qty<=p.min)],
+       ["متوفر",list.filter(p=>!(p.min>0&&p.qty<=p.min))]]
+        .filter(g=>g[1].length)
+        .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="list">${g.map(stockRow).join("")}</div>`).join("")
+    : `<div class="list">${list.map(stockRow).join("")}</div>`;
   return `<h2 class="page-title">المخزون</h2>
   <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة</p>
   <div class="search">${icon("search")}<input id="stockSearch" type="search" placeholder="ابحث باسم المادة" value="${esc(filters.stockQ)}" aria-label="بحث المخزون"></div>
   <div class="chips">${["الكل","ناقص","نفد","متوفر"].map(c=>`<button class="chip ${filters.stockChip===c?"on":""}" data-chip-stock="${c}">${c}</button>`).join("")}</div>
-  ${list.length?`<div class="list">${list.map(p=>{
-    const [txt,cls,barCls,pct]=stockState(p);
-    return `<div class="row" style="align-items:flex-start">
-      <button class="grow" data-product="${p.id}" style="border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px;min-width:0">
-        <span class="name">${esc(p.name)}</span>
-        <span class="meta" style="display:block">الحد الأدنى ${p.min}${p.price?" · "+money(p.price)+" د.ع":""}</span>
-        <span class="pills"><span class="pill ${cls}">${txt}</span></span>
-        <span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>
-      </button>
-      <span class="qty-ctl">
-        <button data-qty-minus="${p.id}" aria-label="إنقاص ${esc(p.name)}">−</button>
-        <span class="q">${p.qty}</span>
-        <button data-qty-plus="${p.id}" aria-label="زيادة ${esc(p.name)}">+</button>
-        <button data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}" style="font-size:15px;width:52px">+5</button>
-      </span>
-    </div>`;}).join("")}</div>`
+  ${list.length?body
     : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث.":"مخزونك فارغ. أضف أول منتج حتى تنبهك النواقص.","إضافة منتج","new-product")}`;
 }
 function bindScreen(){
@@ -600,6 +711,7 @@ function bindScreen(){
   });
   $$("[data-order]").forEach(b=>b.onclick=()=>openOrderDetail(b.dataset.order));
   $$("[data-customer]").forEach(b=>b.onclick=()=>openCustomerDetail(b.dataset.customer));
+  $$("[data-pay-customer]").forEach(b=>b.onclick=()=>openPaymentForm(b.dataset.payCustomer));
   $$("[data-product]").forEach(b=>b.onclick=()=>openProductForm(b.dataset.product));
   $$("[data-action]").forEach(b=>b.onclick=()=>actions[b.dataset.action]?.());
   $$("[data-chip-orders]").forEach(b=>b.onclick=()=>{filters.orders=b.dataset.chipOrders;render();});
@@ -661,7 +773,7 @@ function resolveCustomer(selectEl, nameEl){
   if(!name) return null;
   const existing=state.customers.find(c=>c.name===name);
   if(existing) return existing;
-  const c={id:uid(),name,note:"",entries:[]}; state.customers.push(c); return c;
+  const c={id:uid(),name,note:"",phone:"",entries:[]}; state.customers.push(c); return c;
 }
 function wireCustomerPicker(prefix){
   const sel=$("#"+prefix+"Cust"), wrap=$("#"+prefix+"NewWrap");
@@ -732,7 +844,7 @@ function resolvePickedCustomer(picker,prefix){
   const name=cleanStr($("#"+prefix+"NewName")?.value,60);
   if(!name) return null;
   return state.customers.find(c=>c.name===name) ||
-    (()=>{ const c={id:uid(),name,note:"",entries:[]}; state.customers.push(c); return c; })();
+    (()=>{ const c={id:uid(),name,note:"",phone:"",entries:[]}; state.customers.push(c); return c; })();
 }
 const actions={
   "new-order":()=>openOrderForm(),
@@ -938,43 +1050,67 @@ function openOrderDetail(id){
 /* ---------- الديون والدفعات ---------- */
 function openCustomerDetail(id){
   const c=findCustomer(id); if(!c) return;
-  const b=balance(c);
-  const entries=[...c.entries].sort((a,b2)=>b2.date.localeCompare(a.date));
+  const info=debtInfo(c), b=info.bal;
+  const asc=c.entries.map((e,i)=>({...e,_i:i}))
+    .sort((a,b2)=>a.date.localeCompare(b2.date)||a._i-b2._i);
+  let run=0; const runMap={};
+  for(const e of asc){ run+=e.type==="debt"?e.amount:-e.amount; runMap[e.id]=run; }
+  const entries=[...asc].reverse();
+  const wa=waNumber(c.phone);
+  const waMsg=encodeURIComponent(`السلام عليكم ${c.name}، وياك ${state.shopName}. حبيت أذكّرك بالمبلغ المتبقي ${money(b)} دينار. شكرًا إلك.`);
   openSheet(`${sheetHead(esc(c.name), c.note?esc(c.note):"سجل الدين والدفعات")}
   <div class="total-box"><span class="lbl">المتبقي عليه</span>
     <span class="val">${b>0?money(b)+" د.ع":"مسدد"}</span></div>
-  <div class="btn-row" style="margin-bottom:16px">
-    <button class="btn btn-primary" id="custPay">تسجيل دفعة</button>
-    <button class="btn btn-ghost" id="custDebt">إضافة دين</button>
-  </div>
+  ${info.debt>0?`<div class="balance-box" style="margin-top:0">
+    <div class="line"><span>أصل الدين</span><b>${money(info.debt)} د.ع</b></div>
+    <div class="line"><span>المسدد</span><b>${money(info.pay)} د.ع</b></div>
+    ${info.pct!==null?`<div class="pay-prog" style="margin-top:8px"><span class="bar"><i style="width:${info.pct}%"></i></span>
+      <small>سدد ${info.pct}٪</small></div>`:""}
+    <div class="hint">${info.lastPay?`آخر دفعة ${agoText(daysAgo(info.lastPay))} · ${fmtDate(info.lastPay)}`:"بدون دفعات بعد"}</div>
+  </div>`:""}
+  ${b>0?(wa
+    ? `<a class="btn btn-wa btn-block" id="custWa" href="https://wa.me/${wa}?text=${waMsg}" target="_blank" rel="noopener" style="margin-bottom:14px">تذكير واتساب بالمبلغ</a>`
+    : `<button class="btn btn-wa btn-block" id="custWaAdd" style="margin-bottom:14px">تذكير واتساب — أضف رقم الزبون</button>`):""}
   ${entries.length?`<div class="list ledger">${entries.map(e=>`
     <div class="row"><span class="grow">
       <span class="name" style="font-size:16px">${e.type==="debt"?"دين":"دفعة"}${e.note?" — "+esc(e.note):""}</span>
       <span class="meta" style="display:block">${fmtDate(e.date)}</span></span>
-      <span class="entry-amt ${e.type==="debt"?"plus":"minus"}">${e.type==="debt"?"+":"−"}${money(e.amount)}</span>
+      <span class="entry-side">
+        <span class="entry-amt ${e.type==="debt"?"plus":"minus"}">${e.type==="debt"?"+":"−"}${money(e.amount)}</span>
+        <span class="run-bal">${runMap[e.id]>0?"الباقي "+money(runMap[e.id]):"مسدد"}</span>
+      </span>
     </div>`).join("")}</div>`
     : emptyState("debts","لا حركات بعد لهذا الزبون.","","")}
   <details class="more" style="margin-top:16px"><summary>المزيد</summary>
     <div class="btn-row">
-      <button class="btn btn-ghost" id="editCust">تعديل الاسم</button>
+      <button class="btn btn-ghost" id="editCust">تعديل الزبون</button>
       <button class="btn btn-danger" id="deleteCust">حذف الزبون</button>
     </div>
-  </details>`);
+  </details>
+  <div class="sticky-actions"><div class="btn-row">
+    <button class="btn btn-primary" id="custPay">تسجيل دفعة</button>
+    <button class="btn btn-ghost" id="custDebt">إضافة دين</button>
+  </div></div>`);
   $("#custPay").onclick=()=>openPaymentForm(id);
   $("#custDebt").onclick=()=>openDebtForm(id);
-  $("#editCust").onclick=()=>{
+  const editCust=(focusPhone=false)=>{
     openSheet(`${sheetHead("تعديل الزبون")}
     <form id="custForm"><div class="field"><label for="cName">الاسم</label>
       <input id="cName" value="${esc(c.name)}"></div>
+      <div class="field"><label for="cPhone">رقم الهاتف (اختياري — لتذكير واتساب)</label>
+      <input id="cPhone" type="tel" inputmode="tel" dir="ltr" style="text-align:left" value="${esc(c.phone||"")}" placeholder="07xxxxxxxxx"></div>
       <div class="field"><label for="cNote">ملاحظة (اختياري)</label>
       <input id="cNote" value="${esc(c.note)}" placeholder="مثال: زبون دائم"></div>
       <button class="btn btn-primary btn-block" type="submit">حفظ</button></form>`);
+    if(focusPhone) setTimeout(()=>$("#cPhone")?.focus(),380);
     $("#custForm").onsubmit=e=>{ e.preventDefault();
       const name=cleanStr($("#cName").value,60); if(!name){toast("اكتب الاسم");return;}
-      c.name=name; c.note=cleanStr($("#cNote").value,160);
+      c.name=name; c.note=cleanStr($("#cNote").value,160); c.phone=cleanPhone($("#cPhone").value);
       state.orders.forEach(o=>{ if(o.customerId===c.id) o.customerName=name; });
       save(); render(); openCustomerDetail(id); toast("انحفظ"); };
   };
+  $("#editCust").onclick=()=>editCust(false);
+  const waAdd=$("#custWaAdd"); if(waAdd) waAdd.onclick=()=>editCust(true);
   $("#deleteCust").onclick=()=>{
     snapshot();
     state.customers=state.customers.filter(x=>x.id!==id);
