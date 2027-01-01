@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v20.2-whatsapp">
+<meta name="daftar-version" content="v20.3-keyboard">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -608,10 +608,14 @@ html[data-theme="dark"] .set-row:active{background:#1D332A}
 #view.enter .flat-list{animation:rise .32s cubic-bezier(.2,0,0,1) both}
 @media(prefers-reduced-motion:reduce){#view.enter .flat-list{animation:none}}
 
-/* v11.1: بنية ورقة flex — تأكيد خارج التمرير، وoverlays-content مع تعويض visualViewport واحد */
-:root{--kb:0px;--vv-h:100dvh}
+/* v20.3: بنية ورقة flex، ومع الكيبورد تصير الورقة نفسها بحجم المنفذ المرئي وموضعه
+   (top=offsetTop وheight=visualViewport.height) لا تعويض bottom وحده الذي فشل
+   على هاتف أحمد الحقيقي حين انكمش innerHeight مع الكيبورد فصار التعويض صفرًا */
+:root{--kb:0px;--vv-h:100dvh;--vv-top:0px}
 .sheet{display:flex;flex-direction:column;overflow:hidden;padding:0;
   bottom:var(--kb);max-height:min(92dvh,calc(var(--vv-h) - 8px))}
+body.kb-open .sheet{top:var(--vv-top);bottom:auto;
+  height:var(--vv-h);max-height:var(--vv-h);border-radius:0}
 .sheet-top{position:relative;flex:0 0 auto;margin:0}
 #sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
   padding:2px 18px 20px;scroll-padding-top:12px;scroll-padding-bottom:16px}
@@ -997,7 +1001,6 @@ html[data-theme="dark"] .prod-chip .cnt{background:#1E5B4A;border-color:#16241e;
 .amt-read{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
 .prod-chip.out{opacity:.55;border-style:dashed}
 .prod-chip.out small{color:var(--red);font-weight:800}
-.home-note{margin:10px 2px 0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6}
 .act-info{text-align:right;background:var(--teal-soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px;line-height:1.7;font-size:14px;font-weight:600}
 .act-info b.price{font-size:19px;color:var(--teal)}
 .act-info ol{margin:8px 0 0;padding-inline-start:20px}
@@ -1050,7 +1053,7 @@ body.kb-open #probText{max-height:30dvh}
 "use strict";
 /* ===== دفتر المحل — طلبات، ديون، مخزون. البيانات على هاتف الزبون فقط. ===== */
 const LS_KEY = "daftar-al-mahal-v1";
-const APP_VERSION = "v20.2";
+const APP_VERSION = "v20.3";
 const BACKUPS_KEY = "daftar-al-mahal-backups-v1";
 const PROTECT_KEY = "daftar-al-mahal-protect-meta";
 const STATUSES = ["جديد","قيد التحضير","جاهز","تم التسليم","ملغي"];
@@ -1698,7 +1701,6 @@ function viewHome(){
       <span class="t-sub">${state.customers.filter(c=>balance(c)>0).length} زبون</span>
     </button>
   </div>
-  <p class="home-note">مبيعات اليوم تشمل البيع على الدين، و«انقبض» هو الكاش المستلم فعلًا. باقي أي طلب ينسجل دينًا على الزبون وحده، بلا حساب مزدوج.</p>
   <div class="tiles">
     <button class="tile soft-open" data-go="orders" data-chip="مفتوحة">
       <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
@@ -2088,10 +2090,14 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
   top.addEventListener("pointercancel",end);
 })();
 
-/* v10.2: تكيّف الورقة مع الكيبورد — الحقل المركّز وزر التأكيد ظاهران معًا بلا تداخل */
+/* v20.3: تكيّف الورقة مع الكيبورد بنيويًا — الورقة نفسها تأخذ موضع المنفذ
+   المرئي وارتفاعه، فيبقى الحقل والزر فوق الكيبورد بأي سلوك متصفح:
+   overlays (innerHeight ثابت)، resizes (innerHeight ينكمش)، أو إزاحة offsetTop.
+   v20.1 فشلت على هاتف أحمد لأن تعويض bottom=innerHeight-vv.height صار صفرًا
+   حين انكمش innerHeight مع الكيبورد، وبقيت الورقة ممتدة خلفه. */
 (function wireKeyboard(){
   const vv=window.visualViewport;
-  let fullH=innerHeight, lastW=innerWidth, timers=[];
+  let fullVisible=vv?vv.height:innerHeight, lastW=innerWidth, timers=[], syncTimers=[];
   function ensureFieldVisible(el){
     if(!el || !document.contains(el)) return;
     const sh=$("#sheet");
@@ -2101,14 +2107,13 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
       return;
     }
     const body=$("#sheetBody"), foot=$("#sheetFoot");
-    /* إحداثيات getBoundingClientRect نسبة للمنفذ المرئي: أسفل الكيبورد هو
-       vv.height نفسه، لا أسفل جسم الورقة الذي قد يمتد خلف الكيبورد (v20.1) */
-    const vvBottom=vv?vv.height:innerHeight;
+    /* حدود الظهور من جسم الورقة وزرها الثابت نفسهما بعد تثبيت الورقة
+       بالمنفذ المرئي، لا من حسابات منفذ قد تختلف باختلاف المتصفح */
     for(let i=0;i<4;i++){
       const fr=el.getBoundingClientRect(), br=body.getBoundingClientRect();
-      let limitBottom=Math.min(br.bottom,vvBottom)-14;
+      let limitBottom=br.bottom-14;
       if(foot && !foot.hidden) limitBottom=Math.min(limitBottom,foot.getBoundingClientRect().top-12);
-      const limitTop=Math.max(br.top,0)+10;
+      const limitTop=br.top+10;
       let delta=0;
       if(fr.height>limitBottom-limitTop) delta=fr.top-limitTop; /* حقل طويل: بدايته ظاهرة */
       else if(fr.bottom>limitBottom) delta=fr.bottom-limitBottom;
@@ -2121,25 +2126,31 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
     timers.forEach(clearTimeout); timers=[];
     const el=document.activeElement;
     if(!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-    [60,200,400,700].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
+    [0,60,200,400,700,1000].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
   }
   function syncViewport(){
-    if(innerWidth!==lastW){ lastW=innerWidth; fullH=innerHeight; }
+    if(innerWidth!==lastW){ lastW=innerWidth; fullVisible=vv?vv.height:innerHeight; }
     const h=vv?vv.height:innerHeight;
-    if(h>fullH) fullH=h;
-    /* v20.1: لا تطرح offsetTop — بأندرويد يزيح المتصفح المنفذ المرئي بمقدار
-       الكيبورد نفسه فيصير التعويض صفرًا وتبقى الورقة خلف الكيبورد */
-    const kb=vv?Math.max(0,Math.round(innerHeight-vv.height)):0;
+    const top=vv?(vv.offsetTop||0):0;
+    if(h>fullVisible) fullVisible=h;
+    /* الكيبورد مفتوح إذا انكمش المرئي عن كامل ارتفاعه، مهما فعل innerHeight */
+    const kbOpen=(fullVisible-h)>80;
     const root=document.documentElement.style;
     root.setProperty("--vv-h",Math.round(h)+"px");
-    root.setProperty("--kb",kb+"px");
-    document.body.classList.toggle("kb-open", kb>80 || (fullH-h)>120);
+    root.setProperty("--vv-top",Math.round(top)+"px");
+    root.setProperty("--kb","0px");
+    document.body.classList.toggle("kb-open", kbOpen);
     scheduleEnsure();
+  }
+  function scheduleSync(){
+    syncTimers.forEach(clearTimeout); syncTimers=[];
+    [0,60,150,300,500,800].forEach(ms=>syncTimers.push(setTimeout(syncViewport,ms)));
   }
   if(vv){ vv.addEventListener("resize",syncViewport); vv.addEventListener("scroll",syncViewport); }
   window.addEventListener("resize",syncViewport);
+  window.addEventListener("orientationchange",scheduleSync);
   document.addEventListener("focusin",e=>{
-    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) scheduleEnsure();
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) scheduleSync();
   });
   document.addEventListener("focusout",()=>setTimeout(syncViewport,80));
   syncViewport();
