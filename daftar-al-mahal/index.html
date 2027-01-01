@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v12.1-revert">
+<meta name="daftar-version" content="v13-activation-ui">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -616,6 +616,96 @@ html[data-theme="dark"] .set-row:active{background:#1D332A}
 #sheetFoot .sticky-confirm{position:static;padding:0;margin:0;background:none}
 #spotHole{border:0;box-shadow:0 0 0 9999px rgba(3,10,8,.87)}
 html[data-theme="dark"] #spotHole{box-shadow:0 0 0 9999px rgba(0,0,0,.92)}
+
+/* v13: نافذة تفعيل المفتاح — بطاقة نجاح + تذكرة، بألواننا */
+.lic-btn{width:100%;display:flex;align-items:center;gap:13px;text-align:right;border:0;border-radius:22px;
+  padding:16px;margin-bottom:6px;color:#fff;background:linear-gradient(160deg,#1D4E40,#12332B);
+  box-shadow:0 12px 26px rgba(23,63,53,.24)}
+.lic-btn .lic-ico{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(246,212,136,.16);border:1.5px solid rgba(246,212,136,.45);color:#F6D488}
+.lic-btn .lic-ico svg{width:27px;height:27px}
+.lic-btn .grow{flex:1;min-width:0}
+.lic-btn b{display:block;font-size:17.5px;font-weight:800;line-height:1.35}
+.lic-btn small{display:block;color:rgba(255,255,255,.76);font-weight:600;font-size:13px;line-height:1.55}
+.lic-btn .row-chev{color:rgba(255,255,255,.8)}
+.lic-btn.active{background:var(--green-bg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.lic-btn.active .lic-ico{background:var(--card);border-color:var(--line);color:var(--green)}
+.lic-btn.active small{color:var(--muted)}
+.lic-btn.active .row-chev{color:var(--muted)}
+.act-ticket{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px 20px 18px;
+  box-shadow:0 14px 34px rgba(28,43,38,.10);text-align:center;perspective:700px}
+html[data-theme="dark"] .act-ticket{box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.act-badge{width:78px;height:78px;margin:0 auto 14px;border-radius:50%;position:relative;
+  display:flex;align-items:center;justify-content:center;color:#F6D488;
+  background:radial-gradient(circle at 32% 28%,#2A6B57,#173F35 62%,#0F2C24);
+  box-shadow:0 12px 26px rgba(23,63,53,.32),inset 0 2px 5px rgba(255,255,255,.28),inset 0 -6px 12px rgba(0,0,0,.28)}
+.act-badge svg{width:36px;height:36px}
+.act-title{margin:0 0 5px;font-size:21px;font-weight:800;line-height:1.35}
+.act-sub{margin:0 auto 16px;color:var(--muted);font-weight:600;font-size:14px;line-height:1.65;max-width:320px}
+.act-ticket .field{text-align:right;margin-bottom:6px}
+.act-ticket .code-input{min-height:64px;font-size:19px;letter-spacing:3px;border-radius:16px;
+  background:var(--bg);border:1.5px dashed #CBBD97}
+html[data-theme="dark"] .act-ticket .code-input{border-color:#5A4E2E}
+.act-ticket .code-input:focus{border-style:solid;border-color:var(--teal-2)}
+.act-rows{text-align:right;margin-top:12px}
+.act-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 2px;
+  border-bottom:1px solid var(--line);font-size:14px}
+.act-row:last-child{border-bottom:0}
+.act-row span{color:var(--muted);font-weight:600;flex:0 0 auto}
+.act-row b{font-weight:700;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-row b.ok{color:var(--green)}
+.act-perf{position:relative;border-top:2px dashed var(--line);margin:18px -20px 0}
+.act-perf::before,.act-perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--line)}
+.act-perf::before{left:-12px}
+.act-perf::after{right:-12px}
+.act-barcode{height:42px;width:min(230px,72%);margin:16px auto 5px;opacity:.82;border-radius:3px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 11px,var(--ink) 11px 14px,transparent 14px 17px,var(--ink) 17px 18px,transparent 18px 23px)}
+.act-barcode-cap{font-size:11px;font-weight:700;letter-spacing:4px;color:var(--muted)}
+.act-badge.checking{animation:actPulse 1s ease-in-out infinite}
+.act-badge.checking::after{content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:3px solid var(--line);border-top-color:var(--gold);animation:actSpin .8s linear infinite}
+@keyframes actSpin{to{transform:rotate(360deg)}}
+@keyframes actPulse{50%{transform:scale(1.05)}}
+.act-badge.success{background:radial-gradient(circle at 32% 28%,#4CC38A,#237A52 60%,#14532D);
+  color:#fff;animation:actPop .65s cubic-bezier(.32,1.45,.5,1) both;transform-style:preserve-3d}
+.act-badge.success::before{content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:2.5px solid rgba(35,122,82,.55);animation:actRing .9s ease-out .15s both}
+@keyframes actPop{0%{transform:scale(.3) rotateX(72deg);opacity:0}
+  58%{transform:scale(1.14) rotateX(-9deg);opacity:1}100%{transform:scale(1) rotateX(0);opacity:1}}
+@keyframes actRing{from{transform:scale(.72);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.act-check{width:42px;height:42px}
+.act-check path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:40;stroke-dashoffset:40;animation:actDraw .45s ease-out .28s forwards}
+@keyframes actDraw{to{stroke-dashoffset:0}}
+.act-confetti{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.act-confetti i{position:absolute;top:52px;left:50%;width:8px;height:13px;border-radius:2px;background:var(--c);
+  opacity:0;animation:actBurst .95s cubic-bezier(.2,.8,.4,1) .18s forwards}
+@keyframes actBurst{0%{transform:translate(0,0) rotate(0);opacity:1}
+  100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.act-ticket{position:relative}
+@keyframes actShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.act-ticket .code-input.shake{animation:actShake .42s ease both;border-color:var(--red)}
+@media(prefers-reduced-motion:reduce){
+  .act-badge.checking,.act-badge.success,.act-badge.success::before{animation:none}
+  .act-check path{animation:none;stroke-dashoffset:0}
+  .act-confetti{display:none}
+  .act-ticket .code-input.shake{animation:none}
+}
+
+/* v13 إصلاحات فحص: شريط خطأ مخفي فعلًا، ورقة أقصر، قصاصات أوضح */
+#actErr[hidden]{display:none!important}
+.act-ticket{padding:20px 20px 15px}
+.act-badge{width:68px;height:68px;margin-bottom:11px}
+.act-sub{margin-bottom:13px}
+.act-row{padding:8px 2px}
+.act-perf{margin-top:14px}
+.act-barcode{height:34px;margin-top:13px}
+.act-ticket .lic-usage{margin:10px 0 2px}
+.act-ticket .lic-usage div{padding:7px 10px;font-size:12.5px;white-space:nowrap}
+.act-confetti i{width:9px;height:14px;animation-duration:1.15s}
+#sheetFoot .btn:disabled{opacity:.62;box-shadow:none}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -2484,7 +2574,7 @@ async function checkLicense(user){
     const doc=await cloud.db.collection("licenses").doc(user.uid).get();
     if(cloud.user?.uid!==user.uid) return;
     if(doc.exists){
-      license={status:"active",uid:user.uid}; cacheLicense(user.uid,true);
+      license={status:"active",uid:user.uid,activatedAt:doc.data()?.activatedAt?.toDate?.()||null}; cacheLicense(user.uid,true);
       refreshLicenseCard(); cloudReconcile(user);
     }else{
       license={status:"trial",uid:user.uid}; cacheLicense(user.uid,false);
@@ -2505,20 +2595,17 @@ function trialUsageHTML(){
 }
 function refreshLicenseCard(){
   const el=$("#licCard"); if(!el) return;
+  const btn=(cls,title,sub)=>`<button type="button" class="lic-btn ${cls}" id="licActivate">
+    <span class="lic-ico">${icon("key")}</span>
+    <span class="grow"><b>${title}</b><small>${sub}</small></span>
+    <span class="row-chev">${icon("chev")}</span></button>`;
   if(isAdmin()){
-    el.innerHTML=`<div class="acct-card"><h3>حساب المشرف ✓</h3>
-      <p class="acct-sub">وصول كامل بدون كود، وتوليد أكواد التفعيل من القسم اللي تحت.</p></div>`;
-    return;
+    el.innerHTML=btn("active","حساب المشرف ✓","وصول كامل بدون كود — دوس تشوف تفاصيل التفعيل");
+  }else if(isActive()){
+    el.innerHTML=btn("active","دفتري مفعّل ✓",esc(cloud.user?.email||"كل شيء مفتوح والمزامنة شغالة"));
+  }else{
+    el.innerHTML=btn("","تفعيل دفتري","عندك مفتاح تفعيل؟ دوس هنا وافتح كل شيء والمزامنة");
   }
-  if(isActive()){
-    el.innerHTML=`<div class="acct-card"><h3>دفترك مفعّل ✓</h3>
-      <p class="acct-sub">كل شيء مفتوح: بدون حدود، والمزامنة السحابية والاستيراد وتذكير واتساب شغالة.</p></div>`;
-    return;
-  }
-  el.innerHTML=`<div class="acct-card"><h3>النسخة التجريبية</h3>
-    <p class="acct-sub">جرّب دفترك بحدود بسيطة على بياناتك الحقيقية. التفعيل يفتح كل شيء والمزامنة، وبياناتك تبقى.</p>
-    ${state.demo?"":trialUsageHTML()}
-    <button class="btn btn-primary btn-block" id="licActivate">${icon("key")}تفعيل دفتري بكود</button></div>`;
   $("#licActivate").onclick=()=>openActivationSheet();
 }
 const waAskHref = () => "https://wa.me/9647847116685?text="+
@@ -2528,65 +2615,127 @@ function normalizeCode(v){
   if(/^DM[A-Z2-9]{12}$/.test(raw)) return "DM-"+raw.slice(2,6)+"-"+raw.slice(6,10)+"-"+raw.slice(10,14);
   return String(v||"").trim().toUpperCase().replace(/\s+/g,"");
 }
+const actRow=(k,v,cls="")=>`<div class="act-row"><span>${k}</span><b class="${cls}">${v}</b></div>`;
+const actPerf=()=>`<div class="act-perf" aria-hidden="true"></div>
+  <div class="act-barcode" aria-hidden="true"></div>
+  <div class="act-barcode-cap" dir="ltr">DAFTAR AL-MAHAL</div>`;
+const actDateTxt=d=>d?d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long",year:"numeric"})+" · "+
+  d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}):"—";
+let actAutoTimer=null;
 function openActivationSheet(reason=""){
   actReason=reason;
-  if(isActive()){
-    openSheet(`${sheetHead("دفترك مفعّل ✓","كل شيء مفتوح والمزامنة شغالة. بالتوفيق بمحلك.")}
-      <button class="btn btn-primary btn-block" id="actDone">تمام</button>`);
-    $("#actDone").onclick=()=>closeSheet();
-    return;
-  }
+  clearTimeout(actAutoTimer);
   const signed=!!cloud.user;
-  openSheet(`${sheetHead("تفعيل دفتر المحل",
-      reason||"كود واحد يرتبط بحسابك ويفتح دفترك كاملًا: بدون حدود، مع المزامنة على أي هاتف.")}
-    <div id="actSheetMark"></div>
-    ${state.demo?"":trialUsageHTML()}
-    ${signed?`
-    <form id="actForm" novalidate>
-      <div class="field"><label for="actCode">كود التفعيل</label>
-        <input id="actCode" class="code-input" dir="ltr" autocomplete="off" autocapitalize="characters"
-          spellcheck="false" placeholder="DM-XXXX-XXXX-XXXX"></div>
-      <div class="acct-status err" id="actErr" hidden><i></i><span></span></div>
-      <div class="sticky-confirm">
-        <button class="btn btn-primary btn-block" type="submit" id="actSubmit">تفعيل دفتري</button>
+  const email=esc(cloud.user?.email||"");
+  const renderActive=(justNow=false)=>{
+    const confetti=justNow?`<div class="act-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>{
+      const ang=(i/18)*Math.PI*2, dist=86+((i*37)%56);
+      const x=Math.round(Math.cos(ang)*dist), y=Math.round(Math.sin(ang)*dist*.72-26);
+      const cols=["#237A52","#C9A227","#4CC38A","#E3C565"];
+      return `<i style="--x:${x}px;--y:${y}px;--r:${(i*67)%340}deg;--c:${cols[i%4]}"></i>`;}).join("")}</div>`:"";
+    openSheet(`<div id="actSheetMark"></div>
+      <div class="act-ticket">${confetti}
+        <div class="act-badge success" aria-hidden="true">
+          <svg class="act-check" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 6.8"/></svg></div>
+        <h2 class="act-title" id="sheetTitle">${justNow?"صار دفترك مفعّلًا ✓":"دفترك مفعّل ✓"}</h2>
+        <p class="act-sub">كل شيء مفتوح هسه: بدون حدود، والمزامنة والاستيراد وتذكير واتساب شغالة. بالتوفيق بمحلك.</p>
+        <div class="act-rows">
+          ${actRow("الحساب",email||"—")}
+          ${actRow("تاريخ التفعيل",actDateTxt(license.activatedAt))}
+          ${actRow("الحالة","مفعّل ✓","ok")}
+          ${actRow("المزامنة","شغالة","ok")}
+        </div>
+        ${actPerf()}
       </div>
-    </form>
-    <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>
-    ${BRAND_SIGN}<p class="hint" style="margin-top:10px">الكود يشتغل مرة واحدة ويرتبط بحساب ${esc(cloud.user.email||"")} — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا.</p>`
-    :`
-    <p class="sub">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع دفترك على أي هاتف.</p>
-    <button class="btn g-btn btn-block" id="actSignIn">${G_ICON}تسجيل الدخول بـ Google</button>
-    <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>
-    ${BRAND_SIGN}`}`);
-  const si=$("#actSignIn"); if(si) si.onclick=cloudSignIn;
-  const form=$("#actForm");
-  if(form) form.onsubmit=async e=>{
-    e.preventDefault();
-    const code=normalizeCode($("#actCode").value);
-    const errBox=$("#actErr"), errTxt=$("#actErr span");
-    const showErr=m=>{ errTxt.textContent=m; errBox.hidden=false; };
-    errBox.hidden=true;
-    if(!/^DM-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){
-      showErr("الكود ناقص أو مكتوب غلط — تأكد منه مثل ما وصلك."); return;
-    }
-    if(!cloud.ready || !navigator.onLine){ showErr("التفعيل يحتاج إنترنت — تحقق من الاتصال وحاول مجددًا."); return; }
-    const btn=$("#actSubmit"); btn.disabled=true; btn.textContent="جارٍ التفعيل…";
-    try{
-      await claimCode(code);
-      license={status:"active",uid:cloud.user.uid}; cacheLicense(cloud.user.uid,true);
-      cloud.reconciledUid=null;
-      closeSheet(); render(); refreshLicenseCard(); refreshAcctCard();
-      toast("صار دفترك مفعّلًا ✓ كل شيء مفتوح");
-      cloudReconcile(cloud.user);
-    }catch(err){
-      btn.disabled=false; btn.textContent="تفعيل دفتري";
-      const c=err?.code||"";
-      showErr(c==="code-not-found" ? "هذا الكود غير موجود — تأكد من الحروف والأرقام."
-        : c==="code-used" ? "هذا الكود مستعمل قبل ومرتبط بحساب ثاني. إذا اشتريته أنت، راسلنا واتساب."
-        : c==="permission-denied" ? "خدمة التفعيل تُجهَّز حاليًا من جهتنا — جرّب بعد قليل أو راسلنا واتساب."
-        : "ما كمل التفعيل — تحقق من الإنترنت وحاول مجددًا.");
+      <div class="sticky-confirm"><button class="btn btn-primary btn-block" type="button" id="actDone">تمام</button></div>
+      ${BRAND_SIGN}`);
+    const myToken=sheetToken;
+    $("#actDone").onclick=()=>{ clearTimeout(actAutoTimer); closeSheet(); };
+    if(justNow && !reducedMotion()){
+      clearTimeout(actAutoTimer);
+      actAutoTimer=setTimeout(()=>{ if(sheetOpen && sheetToken===myToken) closeSheet(); },3400);
     }
   };
+  if(isActive()){ renderActive(false); return; }
+  const renderBefore=(codeVal="",errMsg="")=>{
+    openSheet(`<div id="actSheetMark"></div>
+      <div class="act-ticket">
+        <div class="act-badge" aria-hidden="true">${icon("key")}</div>
+        <h2 class="act-title" id="sheetTitle">فعّل دفترك بالمفتاح</h2>
+        <p class="act-sub">${esc(reason||"كود واحد يرتبط بحسابك ويفتح دفترك كاملًا، وبياناتك تبقى مثل ما هي.")}</p>
+        ${signed?`
+        <form id="actForm" novalidate>
+          <div class="field"><label for="actCode">مفتاح التفعيل</label>
+            <input id="actCode" class="code-input" dir="ltr" autocomplete="off" autocapitalize="characters"
+              spellcheck="false" placeholder="DM-XXXX-XXXX-XXXX" value="${esc(codeVal)}"></div>
+          <div class="acct-status err" id="actErr" ${errMsg?"":"hidden"}><i></i><span>${esc(errMsg)}</span></div>
+          <div class="sticky-confirm">
+            <button class="btn btn-primary btn-block" type="submit" id="actSubmit">${icon("key")}فعّل دفتري</button>
+          </div>
+        </form>`:""}
+        ${state.demo?"":trialUsageHTML()}
+        <div class="act-rows">
+          ${signed?actRow("الحساب",email):actRow("الحساب","سجل بـ Google أولًا")}
+          ${actRow("الحالة","نسخة تجريبية")}
+          ${actRow("المزامنة","تنفتح بعد التفعيل")}
+        </div>
+        ${actPerf()}
+      </div>
+      ${signed?"":`<p class="sub" style="margin-top:14px">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع دفترك على أي هاتف.</p>
+      <div class="sticky-confirm"><button class="btn g-btn btn-block" type="button" id="actSignIn">${G_ICON}تسجيل الدخول بـ Google</button></div>`}
+      <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>
+      ${BRAND_SIGN}
+      <p class="hint" style="margin-top:10px">المفتاح يشتغل مرة واحدة ويرتبط بحسابك — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا.</p>`);
+    const si=$("#actSignIn"); if(si) si.onclick=cloudSignIn;
+    const form=$("#actForm");
+    if(form) form.onsubmit=async e=>{
+      e.preventDefault();
+      const raw=$("#actCode").value, code=normalizeCode(raw);
+      const fail=m=>{
+        renderBefore(raw,m);
+        const inp=$("#actCode");
+        if(inp){ inp.classList.add("shake"); inp.focus({preventScroll:true});
+          setTimeout(()=>inp.classList.remove("shake"),480); }
+      };
+      if(!/^DM-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){
+        fail("المفتاح ناقص أو مكتوب غلط — تأكد منه مثل ما وصلك."); return;
+      }
+      if(!cloud.ready || !navigator.onLine){
+        fail("التفعيل يحتاج إنترنت — تحقق من الاتصال وحاول مجددًا."); return;
+      }
+      /* أثناء التفعيل */
+      openSheet(`<div id="actSheetMark"></div>
+        <div class="act-ticket">
+          <div class="act-badge checking" aria-hidden="true">${icon("key")}</div>
+          <h2 class="act-title" id="sheetTitle">دا نتحقق من المفتاح...</h2>
+          <p class="act-sub">لحظة وحدة، لا تغلق النافذة.</p>
+          <div class="act-rows">
+            ${actRow("الحساب",email)}
+            ${actRow("المفتاح",`<span dir="ltr">${esc(code)}</span>`)}
+            ${actRow("الحالة","دا نتحقق...")}
+          </div>
+          ${actPerf()}
+        </div>
+        <div class="sticky-confirm"><button class="btn btn-primary btn-block" type="button" disabled>دا نتحقق...</button></div>
+        ${BRAND_SIGN}`);
+      try{
+        await claimCode(code);
+        license={status:"active",uid:cloud.user.uid,activatedAt:new Date()};
+        cacheLicense(cloud.user.uid,true);
+        cloud.reconciledUid=null;
+        render(); refreshLicenseCard(); refreshAcctCard();
+        renderActive(true);
+        cloudReconcile(cloud.user);
+      }catch(err){
+        const c=err?.code||"";
+        fail(c==="code-not-found" ? "هذا المفتاح غير موجود — تأكد من الحروف والأرقام."
+          : c==="code-used" ? "هذا المفتاح مستعمل قبل ومرتبط بحساب ثاني. إذا اشتريته أنت، راسلنا واتساب."
+          : c==="permission-denied" ? "خدمة التفعيل تُجهَّز حاليًا من جهتنا — جرّب بعد قليل أو راسلنا واتساب."
+          : "ما كمل التفعيل — تحقق من الإنترنت وحاول مجددًا.");
+      }
+    };
+  };
+  renderBefore();
 }
 async function claimCode(code){
   const user=cloud.user;
