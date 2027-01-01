@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v14-invoice">
+<meta name="daftar-version" content="v14.1-preview">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -640,6 +640,10 @@ html[data-theme="dark"] .act-ticket{box-shadow:0 14px 34px rgba(0,0,0,.42)}
   background:radial-gradient(circle at 32% 28%,#2A6B57,#173F35 62%,#0F2C24);
   box-shadow:0 12px 26px rgba(23,63,53,.32),inset 0 2px 5px rgba(255,255,255,.28),inset 0 -6px 12px rgba(0,0,0,.28)}
 .act-badge svg{width:36px;height:36px}
+.act-preview-badge{display:inline-flex;align-items:center;gap:6px;margin:0 auto 12px;padding:5px 13px;
+  border-radius:999px;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.55);
+  color:var(--gold-ink,#8A6D14);font-size:12.5px;font-weight:800}
+html[data-theme="dark"] .act-preview-badge{color:#F6D488}
 .act-title{margin:0 0 5px;font-size:21px;font-weight:800;line-height:1.35}
 .act-sub{margin:0 auto 16px;color:var(--muted);font-weight:600;font-size:14px;line-height:1.65;max-width:320px}
 .act-ticket .field{text-align:right;margin-bottom:6px}
@@ -884,6 +888,7 @@ const ICONS = {
   swipe:'<path d="M5 6l5 6-5 6M12 6l5 6-5 6"/>',
   printer:'<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13h10v7H7z"/><path d="M17.2 11h.1"/>',
   receipt:'<path d="M6.5 3.5h11V20l-1.8-1.4-1.9 1.4-1.8-1.4L9.2 20l-1.9-1.4L5.5 20z"/><path d="M9 8h6M9 11.8h6"/>',
+  eye:'<path d="M2.8 12S6 5.2 12 5.2 21.2 12 21.2 12 18 18.8 12 18.8 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="3.2"/>',
   chev:'<path d="M9 5l7 7-7 7"/>'
 };
 const icon = (name, size) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${size?` width="${size}" height="${size}"`:""}>${ICONS[name]||""}</svg>`;
@@ -2857,9 +2862,13 @@ const actPerf=()=>`<div class="act-perf" aria-hidden="true"></div>
   <div class="act-barcode-cap" dir="ltr">DAFTAR AL-MAHAL</div>`;
 const actDateTxt=d=>d?d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long",year:"numeric"})+" · "+
   d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}):"—";
-let actAutoTimer=null;
-function openActivationSheet(reason=""){
+let actAutoTimer=null, actPreview=false;
+function openActivationSheet(reason="",preview=false){
+  /* معاينة المشرف: محاكاة محلية فقط، لا تستهلك كودًا ولا تكتب شيئًا */
+  preview=!!preview && isAdmin();
+  actPreview=preview;
   actReason=reason;
+  const pvBadge=preview?`<div><span class="act-preview-badge">${icon("eye",15)}معاينة المشرف — لا كود يُستهلك</span></div>`:"";
   clearTimeout(actAutoTimer);
   const signed=!!cloud.user;
   const email=esc(cloud.user?.email||"");
@@ -2871,14 +2880,14 @@ function openActivationSheet(reason=""){
       const dot=i%2===0, sz=dot?9+((i*7)%6):10;
       return `<i style="--x:${x}px;--y:${y}px;--r:${(i*67)%340}deg;--c:${cols[i%6]};width:${sz}px;height:${dot?sz:sz+6}px;border-radius:${dot?"50%":"2px"}"></i>`;}).join("")}</div>`:"";
     openSheet(`<div id="actSheetMark"></div>
-      <div class="act-ticket">${confetti}
+      <div class="act-ticket">${pvBadge}${confetti}
         <div class="act-badge success" aria-hidden="true">
           <svg class="act-check" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 6.8"/></svg></div>
         <h2 class="act-title" id="sheetTitle">${justNow?"صار دفترك مفعّلًا":"دفترك مفعّل"}</h2>
         <p class="act-sub">كل شيء مفتوح هسه: بدون حدود، والمزامنة والاستيراد وتذكير واتساب شغالة. بالتوفيق بمحلك.</p>
         <div class="act-rows">
           ${actRow("الحساب",email||"—")}
-          ${actRow("تاريخ التفعيل",actDateTxt(license.activatedAt))}
+          ${actRow("تاريخ التفعيل",actDateTxt(preview?new Date():license.activatedAt))}
           ${actRow("الحالة",checkIco(15)+" مفعّل","ok")}
           ${actRow("المزامنة","شغالة","ok")}
         </div>
@@ -2893,10 +2902,10 @@ function openActivationSheet(reason=""){
       actAutoTimer=setTimeout(()=>{ if(sheetOpen && sheetToken===myToken) closeSheet(); },3400);
     }
   };
-  if(isActive()){ renderActive(false); return; }
+  if(isActive() && !preview){ renderActive(false); return; }
   const renderBefore=(codeVal="",errMsg="")=>{
     openSheet(`<div id="actSheetMark"></div>
-      <div class="act-ticket">
+      <div class="act-ticket">${pvBadge}
         ${errMsg?`<div class="act-badge error" aria-hidden="true"><svg class="act-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></div>`
           :`<div class="act-badge" aria-hidden="true">${icon("key")}</div>`}
         <h2 class="act-title" id="sheetTitle">فعّل دفترك بالمفتاح</h2>
@@ -2911,7 +2920,7 @@ function openActivationSheet(reason=""){
             <button class="btn btn-primary btn-block" type="submit" id="actSubmit">${icon("key")}فعّل دفتري</button>
           </div>
         </form>`:""}
-        ${state.demo?"":trialUsageHTML()}
+        ${state.demo||preview?"":trialUsageHTML()}
         <div class="act-rows">
           ${signed?actRow("الحساب",email):actRow("الحساب","سجل بـ Google أولًا")}
           ${actRow("الحالة","نسخة تجريبية")}
@@ -2921,9 +2930,9 @@ function openActivationSheet(reason=""){
       </div>
       ${signed?"":`<p class="sub" style="margin-top:14px">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع دفترك على أي هاتف.</p>
       <div class="sticky-confirm"><button class="btn g-btn btn-block" type="button" id="actSignIn">${G_ICON}تسجيل الدخول بـ Google</button></div>`}
-      <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>
+      ${preview?"":`<a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>`}
       ${BRAND_SIGN}
-      <p class="hint" style="margin-top:10px">المفتاح يشتغل مرة واحدة ويرتبط بحسابك — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا.</p>`);
+      <p class="hint" style="margin-top:10px">${preview?"للتجربة: اكتب أي كود حتى تشوف النجاح، واكتب «خطأ» حتى تشوف حالة المفتاح الخاطئ. ما ينكتب أي شيء ولا يُستهلك كود حقيقي.":"المفتاح يشتغل مرة واحدة ويرتبط بحسابك — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا."}</p>`);
     const si=$("#actSignIn"); if(si) si.onclick=cloudSignIn;
     const form=$("#actForm");
     if(form) form.onsubmit=async e=>{
@@ -2935,15 +2944,19 @@ function openActivationSheet(reason=""){
         if(inp){ inp.classList.add("shake"); inp.focus({preventScroll:true});
           setTimeout(()=>inp.classList.remove("shake"),480); }
       };
-      if(!/^DM-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){
+      if(preview){
+        if(!raw.trim() || /خطأ|error|wrong/i.test(raw)){
+          fail("هذا المفتاح غير موجود — تأكد من الحروف والأرقام."); return;
+        }
+      }else if(!/^DM-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){
         fail("المفتاح ناقص أو مكتوب غلط — تأكد منه مثل ما وصلك."); return;
       }
-      if(!cloud.ready || !navigator.onLine){
+      if(!preview && (!cloud.ready || !navigator.onLine)){
         fail("التفعيل يحتاج إنترنت — تحقق من الاتصال وحاول مجددًا."); return;
       }
       /* أثناء التفعيل */
       openSheet(`<div id="actSheetMark"></div>
-        <div class="act-ticket">
+        <div class="act-ticket">${pvBadge}
           <div class="act-badge checking" aria-hidden="true"><svg class="act-load" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></div>
           <h2 class="act-title" id="sheetTitle">دا نتحقق من المفتاح...</h2>
           <p class="act-sub">لحظة وحدة، لا تغلق النافذة.</p>
@@ -2957,6 +2970,11 @@ function openActivationSheet(reason=""){
         <div class="sticky-confirm"><button class="btn btn-primary btn-block" type="button" disabled>دا نتحقق...</button></div>
         ${BRAND_SIGN}`);
       try{
+        if(preview){
+          await new Promise(r=>setTimeout(r,1300));
+          renderActive(true);
+          return;
+        }
         await claimCode(code);
         license={status:"active",uid:cloud.user.uid,activatedAt:new Date()};
         cacheLicense(cloud.user.uid,true);
@@ -3005,6 +3023,8 @@ async function refreshAdminCard(){
       <p class="acct-sub">كل كود يشتغل مرة واحدة ويرتبط بأول حساب يفعّله. ولّد كودًا بعد ما يصلك الدفع ودزه للزبون.</p>
       <div id="adminCodeShow"></div>
       <button class="btn btn-primary btn-block" id="adminGen">${icon("key")}إنشاء كود تفعيل</button>
+      <button class="btn btn-soft btn-block" id="adminPreview" style="margin-top:8px">${icon("eye")}معاينة نافذة التفعيل</button>
+      <p class="hint" style="margin-top:6px">المعاينة محاكاة محلية بحسابك فقط — تجرب النافذة بحالاتها بدون حساب جديد وبدون استهلاك أي كود.</p>
       <div id="adminCodeList" style="margin-top:8px"><p class="hint">جارٍ تحميل أحدث الأكواد…</p></div>
     </div>`;
   $("#adminGen").onclick=async()=>{
@@ -3027,6 +3047,7 @@ async function refreshAdminCard(){
         : "تعذر إنشاء الكود — تحقق من الإنترنت");
     }finally{ btn.disabled=false; btn.innerHTML=icon("key")+"إنشاء كود تفعيل"; }
   };
+  $("#adminPreview").onclick=()=>openActivationSheet("",true);
   paintAdminCodes();
 }
 async function paintAdminCodes(){
@@ -3052,7 +3073,7 @@ function initCloud(){
     cloud.auth.onAuthStateChanged(user=>{
       cloud.user=user; cloud.signError="";
       if(user){ refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
-        if($("#actSheetMark")) openActivationSheet(actReason);
+        if($("#actSheetMark")) openActivationSheet(actReason,actPreview);
         checkLicense(user); }
       else{ cloud.reconciledUid=null; cloud.pending=null; cloud.blocked=null; cloud.status="idle";
         license={status:"trial",uid:null};
