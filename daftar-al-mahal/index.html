@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v22.1-search">
+<meta name="daftar-version" content="v22.2-order">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -2544,12 +2544,12 @@ const actions={
 function openQuickAdd(){
   openSheet(`${sheetHead("شنو تريد تسجل؟")}
   <div class="quick">
-    <button class="q-main" data-q="new-order"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("orders")}</span>
-      <span><b>طلب جديد</b><small>بيع بأصناف لزبون — توصيل أو استلام</small></span></button>
+    <button class="q-main" data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("debts")}</span>
+      <span><b>إضافة دين</b><small>مبلغ على الحساب، بلا طلب مفصّل</small></span></button>
     <button class="q-main" data-q="new-payment"><span class="q-ico" style="background:var(--green-bg);color:var(--green)">${icon("cash")}</span>
       <span><b>تسجيل دفعة</b><small>زبون سدّد جزءًا أو كل دينه</small></span></button>
-    <button class="q-sub" data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("debts")}</span>
-      <span><b>إضافة دين</b><small>مبلغ على الحساب، بلا طلب مفصّل</small></span></button>
+    <button class="q-sub" data-q="new-order"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("orders")}</span>
+      <span><b>طلب جديد</b><small>بيع بأصناف لزبون — توصيل أو استلام</small></span></button>
     <button class="q-sub" data-q="new-product"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("box")}</span>
       <span><b>إضافة منتج / مخزون</b><small>مادة بالمخزون أو زيادة كميتها</small></span></button>
   </div>`);
