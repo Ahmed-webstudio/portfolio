@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v18.1-polish">
+<meta name="daftar-version" content="v18.2-polish">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -974,6 +974,18 @@ nav button span{white-space:nowrap}
   .profile-card .logo{width:56px;height:56px;flex-basis:56px}
   .profile-card .p-txt b{font-size:17px}
 }
+
+/* v18.2: خيارا + الكبيران بألوان متناسقة وحجم أوسع، شارة كمية كاملة، +/− أصغر وأثقل */
+.quick button.q-main{background:var(--card);border:1px solid var(--line);min-height:104px;padding:20px 18px}
+.quick button.q-main .q-ico{width:64px;height:64px;flex-basis:64px;border-radius:20px}
+.quick button.q-main .q-ico svg{width:32px;height:32px}
+.prod-chip{overflow:visible}
+.prod-chip .prod-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.prod-chip .cnt{top:-10px;inset-inline-end:-8px;z-index:2;min-width:30px;height:30px;padding:0 8px;border:2px solid var(--card);box-shadow:0 3px 10px rgba(28,43,38,.22);line-height:1}
+html[data-theme="dark"] .prod-chip .cnt{background:#1E5B4A;border-color:#16241e;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.stepper button,.qty-ctl button{width:46px;height:46px;border-radius:50%}
+.stepper button svg,.qty-ctl button svg{width:17px;height:17px;stroke-width:3}
+.stepper input{height:46px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1959,7 +1971,7 @@ function openOrderForm(existingId=""){
     <div class="field"><label>الأصناف — المس للإضافة</label>
       ${items.length?`<div class="prod-grid" id="prodGrid">
         ${items.map(it=>`<button type="button" class="prod-chip" data-prod="${esc(it.name)}" data-price="${it.price}">
-          ${esc(it.name)}<small>${it.price?money(it.price)+" د.ع":"بدون سعر"}${it.inStock?" · بالمخزون "+it.qty:""}</small>
+          <span class="prod-name">${esc(it.name)}</span><small>${it.price?money(it.price)+" د.ع":"بدون سعر"}${it.inStock?" · بالمخزون "+it.qty:""}</small>
           <span class="cnt" hidden>1</span></button>`).join("")}
       </div>`:`<p class="hint" style="margin:0 0 12px">لا أصناف محفوظة بعد — أضف أول صنف من «صنف آخر» وسيظهر هنا للمس.</p>`}
       <div id="cartRows"></div>
