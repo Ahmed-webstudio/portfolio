@@ -753,14 +753,6 @@ html[data-theme="dark"] .inv-ticket{box-shadow:0 14px 34px rgba(0,0,0,.42)}
   #printArea .inv-ticket{box-shadow:none;border:1px solid #ccc}
   #printArea .inv-total{background:#eef6f1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-#themeFab{position:fixed;top:calc(76px + env(safe-area-inset-top,0px));left:16px;z-index:130;
-  width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);
-  color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:0 10px 26px rgba(0,0,0,.28);transition:transform .18s cubic-bezier(.2,0,0,1),opacity .25s}
-#themeFab[hidden]{display:none}
-#themeFab svg{width:25px;height:25px}
-#themeFab:active{transform:scale(.94)}
-html[data-theme="dark"] #themeFab{color:#F6D488}
 #spotCard{transition:top .55s cubic-bezier(.2,0,0,1),left .55s cubic-bezier(.2,0,0,1)}
 #spotHole{transition:top .55s cubic-bezier(.2,0,0,1),left .55s cubic-bezier(.2,0,0,1),
   width .55s cubic-bezier(.2,0,0,1),height .55s cubic-bezier(.2,0,0,1),border-radius .55s cubic-bezier(.2,0,0,1)}
@@ -773,7 +765,6 @@ html[data-theme="dark"] #themeFab{color:#F6D488}
   #spotCard .s-inner{transition:opacity .15s ease-out}
   #spotCard.s-leaving .s-inner{transform:none}
   #spotCard.s-entering .s-inner{animation:none}
-  #themeFab{transition:opacity .15s}
 }
 
 /* v14 مجموعة أنيميشن واحدة بروح Task complete: دائرة ملونة، رمز أبيض عريض مستدير، ظهور مرن */
@@ -1019,7 +1010,6 @@ html[data-theme="dark"] .prod-chip .cnt{background:#1E5B4A;border-color:#16241e;
 <div id="choiceOverlay" hidden></div>
 <section id="choiceSheet" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" hidden></section>
 <div id="spot" hidden><div id="spotHole" aria-hidden="true"></div><div id="spotCard" role="dialog" aria-modal="true" aria-label="جولة تعريفية"></div></div>
-<button id="themeFab" type="button" hidden aria-label="تبديل المظهر النهاري والليلي"></button>
 <div id="toast" role="status"></div>
 <div id="printArea" aria-hidden="true"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -2679,16 +2669,8 @@ const STARTERS = {
   "غيره":[["منتج أول",10000],["منتج ثاني",15000],["خدمة",20000]]
 };
 const tour = { step:0, done:false, backup:null, sandbox:false, type:"مواد غذائية" };
-function paintThemeFab(){
-  const b=$("#themeFab"); if(!b) return;
-  const dark=state.theme==="dark";
-  b.innerHTML=icon(dark?"sun":"moon",25);
-  b.setAttribute("aria-label",dark?"التبديل إلى المظهر النهاري":"التبديل إلى المظهر الليلي");
-}
-function showThemeFab(on){ const b=$("#themeFab"); if(b){ b.hidden=!on; if(on) paintThemeFab(); } }
 function applyTheme(){
   document.documentElement.dataset.theme = state.theme==="dark" ? "dark" : "light";
-  paintThemeFab();
   const m=document.querySelector('meta[name="theme-color"]');
   if(m) m.content = state.theme==="dark" ? "#101A16" : "#FAF6EE";
 }
@@ -2708,7 +2690,6 @@ const SPOT_STEPS=[
 const spot={active:false, idx:0, historyPushed:false};
 function startSpotlight(){
   spot.active=true; spot.idx=0;
-  showThemeFab(true);
   document.body.style.overflow="hidden";
   const el=$("#spot"); el.hidden=false;
   requestAnimationFrame(()=>el.classList.add("show"));
@@ -2772,7 +2753,6 @@ function spotPlace(instant=false){
 function endSpotlight(fromPop){
   if(!spot.active) return;
   spot.active=false; spotSeq++;
-  showThemeFab(false);
   const el=$("#spot");
   el.classList.remove("show");
   setTimeout(()=>{ if(!spot.active) el.hidden=true; }, reducedMotion()?170:320);
@@ -2823,7 +2803,6 @@ function applyStarters(type){
 }
 function welcomeSheet(){
   tour.step=0;
-  showThemeFab(true);
   const name = state.shopName.replace(/\s*\(مثال\)\s*$/,"") || "محل النور";
   tour.type = STARTERS[state.businessType] ? state.businessType : "مواد غذائية";
   openSheet(`
@@ -2853,7 +2832,6 @@ function welcomeSheet(){
 }
 function finishSheet(){
   tour.step=4;
-  showThemeFab(false);
   if(tour.sandbox){
     openSheet(`${sheetHead("صار دفترك جاهز","هذه كانت بيانات مثال — بياناتك الحقيقية ما انلمست.")}
       <button class="btn btn-primary btn-block" id="tourBack" style="min-height:60px">رجوع لبياناتي</button>`);
@@ -2872,7 +2850,6 @@ function finishSheet(){
 }
 function finishTour(choice){
   tour.step=0;
-  showThemeFab(false);
   if(choice==="sandbox" || (choice==="skip" && tour.sandbox)){
     const backup=tour.backup;
     tour.sandbox=false; tourSandbox=false; tour.backup=null;
@@ -3421,16 +3398,6 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 else initCloud();
 
 /* ---------- بدء ---------- */
-$("#themeFab").onclick=()=>{
-  state.theme = state.theme==="dark" ? "light" : "dark";
-  applyTheme();
-  if(tourSandbox && tour.backup){
-    try{ const bk=JSON.parse(tour.backup); bk.theme=state.theme; tour.backup=JSON.stringify(bk); }catch(e){}
-  }
-  save(); render();
-  if(spot.active) requestAnimationFrame(()=>spotPlace(true));
-  paintThemeFab();
-};
 $("#settingsBtn").innerHTML=icon("gear");
 $("#settingsBtn").onclick=openSettings;
 applyTheme();
