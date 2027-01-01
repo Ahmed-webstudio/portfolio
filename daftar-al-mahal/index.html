@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v17-wallet-icon">
+<meta name="daftar-version" content="v18-easy">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -900,6 +900,31 @@ nav .fab:active:not(:disabled){transform:translateY(-12px) scale(.96)}
 .inv-head b{line-height:1.6;padding-block:2px}
 .sec-head h2{line-height:1.6;padding-block:1px}
 .summary-card h2,.lic-btn b{line-height:1.55}
+
+/* v18 سهولة تصميم */
+.quick button.q-main{min-height:96px;border:1.5px solid var(--teal);background:var(--teal-soft)}
+.quick button.q-main b{font-size:20px}
+.quick button.q-main .q-ico{width:62px;height:62px;flex-basis:62px;border-radius:20px}
+.quick button.q-sub{min-height:66px;height:66px;padding:8px 16px;box-shadow:none}
+.quick button.q-sub b{font-size:16px}
+.quick button.q-sub small{display:none}
+.quick button.q-sub .q-ico{width:40px;height:40px;flex-basis:40px;border-radius:13px}
+.quick button.q-sub .q-ico svg{width:22px;height:22px}
+.flat-list .amount b{font-size:18.5px;font-weight:900}
+.stock-end .q{font-size:22px;font-weight:900}
+.pay-quick{min-height:48px;padding:0 18px;font-size:15px}
+.add5{min-height:48px;min-width:54px;font-size:16px}
+.stepper button{width:52px;height:52px;font-size:26px}
+.stepper input{height:52px}
+.chip{min-height:48px}
+.amt-read{font-size:13.5px;color:var(--muted);font-weight:700;margin-top:7px;min-height:20px}
+.amt-read b{color:var(--teal);font-variant-numeric:tabular-nums}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.suggest:empty{display:none}
+.suggest button{min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px dashed var(--teal);background:var(--card);color:var(--teal);font-weight:800;font-size:14.5px}
+.entry-del{width:44px;height:44px;flex:0 0 44px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:12px}
+.entry-del svg{width:19px;height:19px}
+.entry-del:active{color:var(--red);background:var(--red-bg,#fdecec)}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -949,6 +974,25 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const uid = () => "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const money = v => Math.round(num(v)).toLocaleString("en-US");
+const moneyRead = v => { const n=Math.round(num(v)); if(n<=0) return "";
+  const k=n/1000; const kTxt = n>=1000 ? " · "+(Number.isInteger(k)?k:k.toFixed(1))+" ألف" : "";
+  return `المبلغ: <b>${money(n)} دينار</b>${kTxt} — تأكد من الأصفار`; };
+function wireAmtRead(inputId, readId){
+  const inp=$(inputId), out=$(readId); if(!inp||!out) return;
+  const paint=()=>{ out.innerHTML=moneyRead(inp.value); };
+  inp.addEventListener("input",paint); paint();
+}
+function wireSuggest(inputId, boxId, itemsFn, onPick){
+  const inp=$(inputId), box=$(boxId); if(!inp||!box) return;
+  const paint=()=>{
+    const q=cleanStr(inp.value,60);
+    if(!q){ box.innerHTML=""; return; }
+    const hits=itemsFn().filter(x=>x.name.includes(q)&&x.name!==q).slice(0,5);
+    box.innerHTML=hits.map((x,i)=>`<button type="button" data-sug="${i}">${esc(x.name)}${x.sub?` <small>${esc(x.sub)}</small>`:""}</button>`).join("");
+    $$("[data-sug]",box).forEach(b=>b.onclick=()=>{ onPick(hits[num(b.dataset.sug)]); box.innerHTML=""; });
+  };
+  inp.addEventListener("input",paint);
+}
 const todayISO = (d=new Date()) => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fmtDate = iso => {
   if(!iso) return "";
@@ -1287,7 +1331,7 @@ function viewOrders(){
           .filter(g=>g[1].length)
           .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="flat-list">${g.map(o=>orderRow(o,t==="قبل ذلك")).join("")}</div>`).join("")
       : `<div class="flat-list">${list.map(o=>orderRow(o,true)).join("")}</div>`)
-    : emptyState("orders", q||filters.orders!=="الكل" ? "ما لكينا طلبات بهذا البحث." : "ما عندك طلبات بعد.","طلب جديد","new-order")}`;
+    : emptyState("orders", q||filters.orders!=="الكل" ? "ما لكينا طلبات بهذا البحث. جرّب اسمًا أقصر، أو سجل طلبًا جديدًا." : "ما عندك طلبات بعد. اضغط طلب جديد وسجل أول بيع بضغطة وحدة.","طلب جديد","new-order")}`;
 }
 function debtRow(c){
   const info=debtInfo(c), [pillTxt,pillCls]=debtPill(info);
@@ -1321,7 +1365,7 @@ function viewDebts(){
   else if(filters.debtChip==="مسددين") list=list.filter(x=>x.info.bal<=0);
   const q=filters.debtQ.trim();
   if(q) list=list.filter(x=>x.c.name.includes(q));
-  const emptyTxt = q ? "ما لكينا زبون بهذا الاسم."
+  const emptyTxt = q ? "ما لكينا زبون بهذا الاسم. جرّب اسمًا أقصر، أو أضف دينًا لزبون جديد."
     : filters.debtChip==="متأخر" ? "لا ديون قديمة أكثر من 30 يومًا. أحسنت."
     : filters.debtChip==="مسددين" ? "لا زبائن مسددين بعد."
     : filters.debtChip!=="الكل" ? "لا زبائن عليهم دين."
@@ -1381,7 +1425,7 @@ function viewStock(){
   <div class="search">${icon("search")}<input id="stockSearch" type="search" placeholder="ابحث باسم المادة" value="${esc(filters.stockQ)}" aria-label="بحث المخزون"></div>
   <div class="chips">${["الكل","ناقص","نفد","متوفر"].map(c=>`<button class="chip ${filters.stockChip===c?"on":""}" data-chip-stock="${c}">${c}</button>`).join("")}</div>
   ${list.length?body
-    : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث.":"مخزونك فارغ. أضف أول منتج حتى تنبهك النواقص.","إضافة منتج","new-product")}`;
+    : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث. جرّب اسمًا أقصر، أو أضف المادة.":"مخزونك فارغ. أضف أول منتج حتى تنبهك النواقص.","إضافة منتج","new-product")}`;
 }
 
 /* v9: شريط التجريبي يُخفى بالسحب يمينًا ويرجع بعد 3 أيام */
@@ -1779,7 +1823,7 @@ function customerPickerHTML(prefix,{selected="",allowNew=true,onlyDebt=false}={}
       ${allowNew?`<button type="button" class="pick-chip alt" data-cust="__new">+ زبون جديد</button>`:""}
       ${list.length>top.length?`<button type="button" class="pick-chip alt" data-cust="__all">كل الزبائن…</button>`:""}
     </div>
-    <div id="${prefix}NewWrap" style="display:none"><input id="${prefix}NewName" placeholder="اسم الزبون الجديد" aria-label="اسم الزبون الجديد"></div>
+    <div id="${prefix}NewWrap" style="display:none"><input id="${prefix}NewName" placeholder="اسم الزبون الجديد" aria-label="اسم الزبون الجديد"><div class="suggest" id="${prefix}Sug"></div></div>
     <div id="${prefix}AllWrap" style="display:none"><button type="button" class="choice-field" id="${prefix}AllBtn" aria-label="كل الزبائن">
       <span id="${prefix}AllLbl">اختر زبونًا…</span><span class="row-chev">${icon("chev")}</span>
     </button></div>
@@ -1811,6 +1855,9 @@ function wireCustomerChips(prefix,initial=""){
     else { value=v; $("#"+prefix+"AllWrap").style.display="none"; }
     paint(); onChange(value);
   });
+  wireSuggest("#"+prefix+"NewName","#"+prefix+"Sug",
+    ()=>frequentCustomers().map(c=>({name:c.name,sub:balance(c)>0?"عليه "+money(balance(c)):"",id:c.id})),
+    hit=>{ value=hit.id; $("#"+prefix+"NewWrap").style.display="none"; paint(); onChange(value); });
   const allBtn=$("#"+prefix+"AllBtn");
   if(allBtn) allBtn.onclick=pickAll;
   let onChange=()=>{};
@@ -1834,13 +1881,13 @@ const actions={
 function openQuickAdd(){
   openSheet(`${sheetHead("شنو تريد تسجل؟")}
   <div class="quick">
-    <button data-q="new-order"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("orders")}</span>
+    <button class="q-main" data-q="new-order"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("orders")}</span>
       <span><b>طلب جديد</b><small>بيع بأصناف لزبون — توصيل أو استلام</small></span></button>
-    <button data-q="new-payment"><span class="q-ico" style="background:var(--green-bg);color:var(--green)">${icon("cash")}</span>
+    <button class="q-main" data-q="new-payment"><span class="q-ico" style="background:var(--green-bg);color:var(--green)">${icon("cash")}</span>
       <span><b>تسجيل دفعة</b><small>زبون سدّد جزءًا أو كل دينه</small></span></button>
-    <button data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("debts")}</span>
+    <button class="q-sub" data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("debts")}</span>
       <span><b>إضافة دين</b><small>مبلغ على الحساب، بلا طلب مفصّل</small></span></button>
-    <button data-q="new-product"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("box")}</span>
+    <button class="q-sub" data-q="new-product"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("box")}</span>
       <span><b>إضافة منتج / مخزون</b><small>مادة بالمخزون أو زيادة كميتها</small></span></button>
   </div>`);
   $$("[data-q]").forEach(b=>b.onclick=()=>actions[b.dataset.q]());
@@ -1872,6 +1919,8 @@ function openOrderForm(existingId=""){
           <input id="mQty" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="الكمية">
           <input id="mPrice" type="number" inputmode="numeric" min="0" step="any" placeholder="السعر" aria-label="السعر">
         </div>
+        <div class="suggest" id="mSug"></div>
+        <div class="amt-read" id="mPriceRead"></div>
         <button type="button" class="btn btn-soft btn-block" id="mAdd">إضافة الصنف</button>
       </details>
     </div>
@@ -1889,6 +1938,8 @@ function openOrderForm(existingId=""){
     <div class="field" id="oPaidWrap" style="display:${payMode==="part"?"":"none"}">
       <label for="oPaid">المبلغ المدفوع الآن (د.ع)</label>
       <input id="oPaid" type="number" inputmode="numeric" min="0" step="any" value="${o&&payMode==="part"?o.paid:""}">
+      <div class="amt-chips" id="oPaidChips" style="margin-top:10px">${[5000,10000,25000,50000].map(v=>`<button type="button" class="pick-chip" data-paid-chip="${v}">${money(v)}</button>`).join("")}</div>
+      <div class="amt-read" id="oPaidRead"></div>
     </div>
     <div class="hint" id="oRemainHint" style="margin-bottom:10px"></div>
     <details class="more" data-more="تفاصيل إضافية|تفاصيل أقل" ${o&&(o.note||o.status!=="جديد")?"open":""}><summary>تفاصيل إضافية</summary>
@@ -1962,6 +2013,13 @@ function openOrderForm(existingId=""){
     if(payMode==="part") $("#oPaid").focus();
     paint(); });
   $("#oPaid").oninput=paint;
+  wireAmtRead("#oPaid","#oPaidRead"); wireAmtRead("#mPrice","#mPriceRead");
+  $$("[data-paid-chip]").forEach(b=>b.onclick=()=>{ $("#oPaid").value=b.dataset.paidChip;
+    $("#oPaid").dispatchEvent(new Event("input")); paint(); });
+  wireSuggest("#mName","#mSug",
+    ()=>frequentItems().map(it=>({name:it.name,sub:it.price?money(it.price)+" د.ع":"",price:it.price})),
+    hit=>{ $("#mName").value=hit.name; if(hit.price){ $("#mPrice").value=hit.price;
+      $("#mPrice").dispatchEvent(new Event("input")); } });
   paint();
   $("#orderForm").onsubmit=e=>{
     e.preventDefault();
@@ -2074,8 +2132,9 @@ function openCustomerDetail(id){
         <span class="entry-amt ${e.type==="debt"?"plus":"minus"}">${e.type==="debt"?"+":"−"}${money(e.amount)}</span>
         <span class="run-bal">${runMap[e.id]>0?"الباقي "+money(runMap[e.id]):checkIco(13)+" مسدد"}</span>
       </span>
+      <button class="entry-del" data-del-entry="${e.id}" aria-label="حذف هذه الحركة">${icon("trash")}</button>
     </div>`).join("")}</div>`
-    : emptyState("debts","لا حركات بعد لهذا الزبون.","","")}
+    : emptyState("debts","لا حركات بعد لهذا الزبون. سجل أول دين أو دفعة من الأزرار جوه.","","")}
   <details class="more" data-more="المزيد|أقل" style="margin-top:16px"><summary>المزيد</summary>
     <button class="btn btn-ghost btn-block" id="editCust">تعديل الزبون</button>
     <button class="btn btn-danger-outline btn-block" id="deleteCust" style="margin-top:18px">حذف الزبون وسجله</button>
@@ -2084,6 +2143,19 @@ function openCustomerDetail(id){
     <button class="btn btn-primary" id="custPay">تسجيل دفعة</button>
     <button class="btn btn-ghost" id="custDebt">إضافة دين</button>
   </div></div>`);
+  $$("[data-del-entry]").forEach(b=>b.onclick=()=>{
+    const e=c.entries.find(x=>x.id===b.dataset.delEntry); if(!e) return;
+    if(e.orderId && e.type==="debt"){ toast("هذا باقي طلب — عدّله من الطلب نفسه"); return; }
+    snapshot();
+    if(e.orderId && e.type==="payment"){
+      const ord=state.orders.find(o=>o.id===e.orderId);
+      if(ord){ ord.paid=Math.max(0,ord.paid-e.amount); }
+    }
+    c.entries=c.entries.filter(x=>x.id!==e.id);
+    if(e.orderId){ const ord=state.orders.find(o=>o.id===e.orderId); if(ord) syncOrderDebt(ord); }
+    save(); render(); openCustomerDetail(id);
+    toast(e.type==="debt"?"تم حذف الدين":"تم حذف الدفعة",true);
+  });
   $("#custInvoice").onclick=()=>openCustomerInvoice(id);
   $("#custPay").onclick=()=>openPaymentForm(id);
   $("#custDebt").onclick=()=>openDebtForm(id);
@@ -2230,6 +2302,7 @@ function openMoneyForm(type,customerId="",orderId=""){
       <div id="amtCustomWrap" style="display:none">
         <input id="amtCustom" type="number" inputmode="numeric" min="0" step="any"
           placeholder="اكتب المبلغ (د.ع)" aria-label="مبلغ آخر" style="width:100%;min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);padding:12px 15px;font-weight:700;color:var(--ink)">
+        <div class="amt-read" id="amtRead"></div>
       </div>
     </div>
     <div class="balance-box" id="moneyPreview"></div>
@@ -2259,7 +2332,7 @@ function openMoneyForm(type,customerId="",orderId=""){
       opts.push(["full","المبلغ كامل",full]);
       if(full>=2000) opts.push(["half","نصفه",Math.round(full/2)]);
     }
-    [10000,25000,50000].forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
+    [5000,10000,25000,50000].forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
     if(!isPay) opts.push(["fixed100000","100,000",100000]);
     opts.push(["custom","مبلغ آخر…",0]);
     if(amountMode==="full") amount=full;
@@ -2288,6 +2361,7 @@ function openMoneyForm(type,customerId="",orderId=""){
   };
   picker.onChange(()=>{ if(isPay && !order) amountMode="full"; paint(); });
   $("#amtCustom").oninput=()=>{ amount=cleanMoney($("#amtCustom").value); paint(); };
+  wireAmtRead("#amtCustom","#amtRead");
   paint();
   $("#moneyForm").onsubmit=e=>{
     e.preventDefault();
@@ -2303,7 +2377,7 @@ function openMoneyForm(type,customerId="",orderId=""){
     if(order){ order.paid=Math.min(order.total,order.paid+amount); syncOrderDebt(order); }
     save(); closeSheet(); if(!isPay) screen="debts"; render();
     toast(isPay?`تم تسجيل دفعة ${money(amount)} — المتبقي ${money(Math.max(balance(c),0))} د.ع`
-               :`تم تسجيل دين ${money(amount)} على ${c.name}`, isPay);
+               :`تم تسجيل دين ${money(amount)} على ${c.name}`, true);
   };
 }
 function openPaymentForm(customerId="",orderId=""){ openMoneyForm("payment",customerId,orderId); }
@@ -2318,10 +2392,12 @@ function openProductForm(id=""){
     p?"المس +5 أو +10 إذا وصلتك كمية جديدة.":"الاسم والسعر يكفيان، والباقي جاهز.")}
   <form id="prodForm" novalidate>
     <div class="field"><label for="prName">اسم المادة</label>
-      <input id="prName" placeholder="مثال: زيت طبخ 1 لتر" value="${p?esc(p.name):""}"></div>
+      <input id="prName" placeholder="مثال: زيت طبخ 1 لتر" value="${p?esc(p.name):""}"><div class="suggest" id="prSug"></div></div>
     <div class="field"><label for="prPrice">سعر البيع (د.ع)</label>
       <input id="prPrice" type="number" inputmode="numeric" min="0" step="any"
-        placeholder="مثال: 5000" value="${p&&p.price?p.price:""}"></div>
+        placeholder="مثال: 5000" value="${p&&p.price?p.price:""}">
+      <div class="amt-chips" id="prPriceChips" style="margin-top:10px">${[1000,5000,10000,15000,25000].map(v=>`<button type="button" class="pick-chip" data-price-chip="${v}">${money(v)}</button>`).join("")}</div>
+      <div class="amt-read" id="prPriceRead"></div></div>
     ${p?`<div class="field"><label>إضافة مخزون جديد</label>
       <div class="amt-chips" id="addChips">
         ${[5,10,25].map(v=>`<button type="button" class="pick-chip" data-add="${v}">+${v}</button>`).join("")}
@@ -2359,6 +2435,14 @@ function openProductForm(id=""){
   </form>`);
   const step=(inputId,delta)=>{ const el=$(inputId);
     el.value=Math.max(0,Math.round(num(el.value))+delta); };
+  wireAmtRead("#prPrice","#prPriceRead");
+  $$("[data-price-chip]").forEach(b=>b.onclick=()=>{ $("#prPrice").value=b.dataset.priceChip;
+    $("#prPrice").dispatchEvent(new Event("input")); });
+  wireSuggest("#prName","#prSug",
+    ()=>state.products.filter(x=>!p||x.id!==p.id).map(x=>({name:x.name,sub:money(x.price)+" د.ع",price:x.price,category:x.category})),
+    hit=>{ $("#prName").value=hit.name; $("#prPrice").value=hit.price;
+      $("#prPrice").dispatchEvent(new Event("input"));
+      const cat=$("#prCat"); if(cat&&hit.category) cat.value=hit.category; });
   $("#qtyInc").onclick=()=>step("#prQty",1); $("#qtyDec").onclick=()=>step("#prQty",-1);
   $("#minInc").onclick=()=>step("#prMin",1); $("#minDec").onclick=()=>step("#prMin",-1);
   if(p){
