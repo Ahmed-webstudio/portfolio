@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v20.3-keyboard">
+<meta name="daftar-version" content="v21-learns">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -910,6 +910,7 @@ nav .fab:active:not(:disabled){transform:translateY(-12px) scale(.96)}
 .quick button.q-sub .q-ico svg{width:22px;height:22px}
 .flat-list .amount b{font-size:18.5px;font-weight:900}
 .stock-end .q{font-size:22px;font-weight:900}
+.add5.set-qty{width:auto;padding:0 14px;white-space:nowrap;font-size:13.5px}
 .pay-quick{min-height:48px;padding:0 18px;font-size:15px}
 .add5{min-height:48px;min-width:54px;font-size:16px}
 .stepper button{width:52px;height:52px;font-size:26px}
@@ -1053,7 +1054,7 @@ body.kb-open #probText{max-height:30dvh}
 "use strict";
 /* ===== دفتر المحل — طلبات، ديون، مخزون. البيانات على هاتف الزبون فقط. ===== */
 const LS_KEY = "daftar-al-mahal-v1";
-const APP_VERSION = "v20.3";
+const APP_VERSION = "v21";
 const BACKUPS_KEY = "daftar-al-mahal-backups-v1";
 const PROTECT_KEY = "daftar-al-mahal-protect-meta";
 const STATUSES = ["جديد","قيد التحضير","جاهز","تم التسليم","ملغي"];
@@ -1184,6 +1185,8 @@ function sanitize(raw){
     st.products.push({ id:id(p?.id), name, category:cleanStr(p?.category,40),
       qty:Math.min(Math.max(Math.round(num(p?.qty)),0),999999),
       min:Math.min(Math.max(Math.round(num(p?.min)),0),999999),
+      /* v21: learned = صنف تعلّمه الدفتر من البيع، كميته غير مضبوطة بعد فلا هو نافد ولا يدخل تنبيهات النفاد */
+      learned:!!p?.learned,
       price:cleanMoney(p?.price) });
   }
   return st;
@@ -1363,7 +1366,7 @@ function diffAudit(prev,next){
   }
   const pp=byId(prev.products), np=byId(next.products);
   for(const pr of next.products||[]) if(!pp.has(pr.id))
-    push(`أضاف مادة: ${pr.name} (كمية ${pr.qty}، سعر ${money(pr.price)} د.ع)`);
+    push(pr.learned?`تعلّم صنفًا من البيع: ${pr.name} (سعر ${money(pr.price)} د.ع، كمية غير مضبوطة)`:`أضاف مادة: ${pr.name} (كمية ${pr.qty}، سعر ${money(pr.price)} د.ع)`);
   for(const pr of prev.products||[]) if(!np.has(pr.id))
     push(`حذف مادة: ${pr.name} (كانت كميتها ${pr.qty})`);
   for(const pr of next.products||[]){ const x=pp.get(pr.id); if(!x) continue;
@@ -1549,7 +1552,7 @@ const todayCollected = () => {
   return Math.max(0, initialPaid-linked+paymentsToday);
 };
 const totalDebt = () => state.customers.reduce((s,c)=>s+Math.max(balance(c),0),0);
-const lowStock = () => state.products.filter(p=>p.min>0 && p.qty<=p.min);
+const lowStock = () => state.products.filter(p=>!p.learned && p.min>0 && p.qty<=p.min);
 const findCustomer = id => state.customers.find(c=>c.id===id);
 const initials = name => (cleanStr(name).split(/\s+/).slice(0,2).map(w=>w[0]).join("") || "ز");
 /* v4: عمر الدين من آخر دفعة، وإن ما دفع فمن أقدم دين */
@@ -1799,7 +1802,8 @@ function viewDebts(){
     : emptyState("debts", emptyTxt, "إضافة دين","new-debt")}`;
 }
 function stockState(p){
-  if(p.qty===0 && p.min>0) return ["نفد","p-out","out",0];
+  if(p.learned) return ["كمية غير مضبوطة","p-ok","",0];
+  if(p.qty===0) return ["نفد","p-out","out",0];
   if(p.min>0 && p.qty<=p.min) return ["قارب يخلص","p-low","low",Math.max(8,Math.round(p.qty/Math.max(p.min*2,1)*100))];
   return ["متوفر","p-ok","",Math.min(100,Math.round(p.qty/Math.max(p.min*2,1)*100))];
 }
@@ -1811,34 +1815,36 @@ function stockRow(p){
       <button class="stock-main" data-product="${p.id}" aria-label="فتح ${esc(p.name)}">
         <span class="avatar stock-ava">${esc(initials(p.name))}</span>
         <span class="grow"><span class="name">${esc(p.name)}</span>
-          <span class="meta">${[p.price?money(p.price)+" د.ع":"", p.min?"ينبهك عند "+p.min:""].filter(Boolean).join(" · ")}</span></span>
+          <span class="meta">${[p.price?money(p.price)+" د.ع":"", p.learned?"":(p.min?"ينبهك عند "+p.min:"")].filter(Boolean).join(" · ")}</span></span>
       </button>
-      <span class="stock-end"><span class="q ${qCls}">${p.qty}</span><span class="q-sub">${txt}</span></span>
-      <button class="add5" data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}">+5</button>
+      ${p.learned?`<button class="add5 set-qty" data-product="${p.id}" aria-label="ضبط كمية ${esc(p.name)}">اضبط الكمية</button>`
+        :`<span class="stock-end"><span class="q ${qCls}">${p.qty}</span><span class="q-sub">${txt}</span></span>
+      <button class="add5" data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}">+5</button>`}
     </div>
-    <span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>
+    ${p.learned?"":`<span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>`}
   </div>`;
 }
 function viewStock(){
   let list=[...state.products].sort((a,b)=>(a.qty-a.min)-(b.qty-b.min));
-  if(filters.stockChip==="ناقص") list=list.filter(p=>p.min>0 && p.qty<=p.min);
-  if(filters.stockChip==="نفد") list=list.filter(p=>p.qty===0);
-  if(filters.stockChip==="متوفر") list=list.filter(p=>p.qty>p.min || p.min===0);
+  if(filters.stockChip==="ناقص") list=list.filter(p=>!p.learned && p.min>0 && p.qty<=p.min);
+  if(filters.stockChip==="نفد") list=list.filter(p=>!p.learned && p.qty===0);
+  if(filters.stockChip==="متوفر") list=list.filter(p=>p.learned || p.qty>p.min);
   const q=filters.stockQ.trim();
   if(q) list=list.filter(p=>p.name.includes(q)||p.category.includes(q));
   const grouped = filters.stockChip==="الكل" && !q;
   const body = grouped
-    ? [["يحتاج إضافة",list.filter(p=>p.min>0&&p.qty<=p.min)],
-       ["متوفر",list.filter(p=>!(p.min>0&&p.qty<=p.min))]]
+    ? [["يحتاج إضافة",list.filter(p=>!p.learned&&p.min>0&&p.qty<=p.min)],
+       ["كمية غير مضبوطة — انحفظت من البيع",list.filter(p=>p.learned)],
+       ["متوفر",list.filter(p=>!p.learned&&!(p.min>0&&p.qty<=p.min))]]
         .filter(g=>g[1].length)
         .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="flat-list">${g.map(stockRow).join("")}</div>`).join("")
     : `<div class="flat-list">${list.map(stockRow).join("")}</div>`;
   return `<h2 class="page-title">المخزون</h2>
-  <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة</p>
+  <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة${state.products.some(p=>p.learned)?` · ${state.products.filter(p=>p.learned).length} كميتها غير مضبوطة`:""}</p>
   ${searchHTML("stockSearch","stockQ","ابحث باسم المادة","بحث المخزون")}
   <div class="chips">${["الكل","ناقص","نفد","متوفر"].map(c=>`<button class="chip ${filters.stockChip===c?"on":""}" data-chip-stock="${c}">${c}</button>`).join("")}</div>
   ${list.length?body
-    : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث. جرّب اسمًا أقصر، أو أضف المادة.":"مخزونك فارغ. أضف أول منتج حتى تنبهك النواقص.","إضافة منتج","new-product")}`;
+    : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث. جرّب اسمًا أقصر، أو أضف المادة.":"مخزونك فارغ، وما يحتاج تدخل كل منتجاتك: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة.","إضافة منتج","new-product")}`;
 }
 
 /* v9: شريط التجريبي يُخفى بالسحب يمينًا ويرجع بعد 3 أيام */
@@ -1935,7 +1941,9 @@ function bindScreen(){
 }
 function adjustQty(id,delta){
   const p=state.products.find(x=>x.id===id); if(!p) return;
-  p.qty=Math.max(0,p.qty+delta); save(); render();
+  p.qty=Math.max(0,p.qty+delta);
+  if(p.learned && p.qty>0) p.learned=false; /* استلام بضاعة = ضبط كمية، يصير متتبعًا */
+  save(); render();
 }
 
 /* ---------- الورقة السفلية والتنبيهات ----------
@@ -2285,12 +2293,38 @@ function frequentCustomers(list=state.customers){
 }
 function frequentItems(){
   const map=new Map();
-  state.products.forEach(p=>map.set(p.name,{name:p.name,price:p.price,qty:p.qty,n:0,last:"",inStock:true}));
+  state.products.forEach(p=>map.set(p.name,{name:p.name,price:p.price,qty:p.qty,n:0,last:"",inStock:true,learned:!!p.learned}));
   [...state.orders].sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>o.items.forEach(it=>{
-    const x=map.get(it.name)||{name:it.name,price:it.price,n:0,last:"",inStock:false};
-    x.n++; x.last=o.date; if(!x.inStock) x.price=it.price; map.set(it.name,x);
+    const x=map.get(it.name)||{name:it.name,price:it.price,n:0,last:"",inStock:false,learned:false};
+    x.n+=num(it.qty)||1; x.last=o.date; if(!x.inStock) x.price=it.price; map.set(it.name,x);
   }));
-  return [...map.values()].sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,12);
+  /* v21: المحفوظة بالمخزون أولًا، وبداخلها الأكثر بيعًا */
+  return [...map.values()].sort((a,b)=>(b.inStock-a.inStock)||b.n-a.n||b.last.localeCompare(a.last)).slice(0,12);
+}
+/* v21: الدفتر يتعلم من البيع — صنف جديد بالطلب ينحفظ بالمخزون «كمية غير مضبوطة»:
+   لا صفر نافد ولا مخزون وهمي، ينباع عاديًا، وصاحب المحل يضبط كميته متى ما راد فيصير متتبعًا. */
+function learnItemsFromOrder(orderItems){
+  const learnedNames=[]; let skippedTrial=false;
+  for(const it of orderItems){
+    const hit=state.products.find(x=>normName(x.name)===normName(it.name));
+    if(hit){ if(hit.learned && it.price>0) hit.price=it.price; continue; }
+    if(!state.demo && !isActive() && state.products.length>=TRIAL_LIMITS.products){ skippedTrial=true; continue; }
+    state.products.push({id:uid(),name:it.name,category:"",qty:0,min:0,price:it.price,learned:true});
+    learnedNames.push(it.name);
+  }
+  return {learnedNames,skippedTrial};
+}
+/* v21: بيع المتتبع ينقص كميته؛ تعديل الطلب يعدّل بالفرق، وحذفه/إلغاؤه يرجّع الكمية */
+function applyStockDelta(prevItems,nextItems){
+  const tally=items=>{ const m=new Map();
+    for(const it of items||[]) m.set(normName(it.name),(m.get(normName(it.name))||0)+(num(it.qty)||0));
+    return m; };
+  const a=tally(prevItems), b=tally(nextItems);
+  for(const key of new Set([...a.keys(),...b.keys()])){
+    const p=state.products.find(x=>normName(x.name)===key);
+    if(!p || p.learned) continue;
+    p.qty=Math.max(0,Math.round((p.qty+(a.get(key)||0)-(b.get(key)||0))*100)/100);
+  }
 }
 /* منتقي زبون باللمس: شرائح الأكثر استعمالًا، والجديد/الكل عند الحاجة فقط */
 function customerPickerHTML(prefix,{selected="",allowNew=true,onlyDebt=false}={}){
@@ -2388,10 +2422,10 @@ function openOrderForm(existingId=""){
     ${customerPickerHTML("o",{selected:defaultCust})}
     <div class="field"><label>الأصناف — المس للإضافة</label>
       ${items.length?`<div class="prod-grid" id="prodGrid">
-        ${items.map(it=>`<button type="button" class="prod-chip ${it.inStock&&it.qty<=0?"out":""}" data-prod="${esc(it.name)}" data-price="${it.price}" data-stock="${it.inStock?it.qty:""}" data-out="${it.inStock&&it.qty<=0?1:0}">
-          <span class="prod-name">${esc(it.name)}</span><small>${it.price?money(it.price)+" د.ع":"بدون سعر"}${it.inStock?(it.qty<=0?" · نفد من المخزون":" · بالمخزون "+it.qty):""}</small>
-          <span class="cnt" hidden>1</span></button>`).join("")}
-      </div>`:`<p class="hint" style="margin:0 0 12px">لا أصناف محفوظة بعد — أضف أول صنف من «صنف آخر» وسيظهر هنا للمس.</p>`}
+        ${items.map(it=>{const trackedOut=it.inStock&&!it.learned&&it.qty<=0;return `<button type="button" class="prod-chip ${trackedOut?"out":""}" data-prod="${esc(it.name)}" data-price="${it.price}" data-stock="${it.inStock&&!it.learned?it.qty:""}" data-out="${trackedOut?1:0}">
+          <span class="prod-name">${esc(it.name)}</span><small>${it.price?money(it.price)+" د.ع":"بدون سعر"}${it.inStock?(it.learned?" · ينضاف من البيع":(it.qty<=0?" · نفد من المخزون":" · بالمخزون "+it.qty)):""}</small><span class="cnt" hidden>1</span></button>`;}).join("")}
+
+      </div>`:`<p class="hint" style="margin:0 0 12px">لا أصناف محفوظة بعد — ما يحتاج تدخل منتجاتك كلها: اكتب الصنف من «صنف آخر» وينحفظ وحده من تسجل الطلب، والمرة الجاية تلگاه هنا جاهزًا للمس.</p>`}
       <div id="cartRows"></div>
       <details class="more" id="manualItem" data-more="+ صنف آخر (كتابة)|إخفاء الصنف اليدوي"><summary>+ صنف آخر (كتابة)</summary>
         <div class="item-row" style="grid-template-columns:1fr 74px 104px">
@@ -2401,6 +2435,7 @@ function openOrderForm(existingId=""){
         </div>
         <div class="suggest" id="mSug"></div>
         <div class="amt-read" id="mPriceRead"></div>
+        <p class="hint" style="margin:8px 0">صنف جديد؟ اكتبه هنا وينحفظ بالمخزون وحده من تسجل الطلب — كميته تضبطها بعدين متى ما تريد.</p>
         <button type="button" class="btn btn-soft btn-block" id="mAdd">إضافة الصنف</button>
       </details>
     </div>
@@ -2461,7 +2496,9 @@ function openOrderForm(existingId=""){
           <span class="q">${it.qty}</span>
           <button type="button" data-inc="${esc(it.name)}" aria-label="زيادة ${esc(it.name)}">${icon("plus",18)}</button>
         </span></div>`).join("");
-    $$("#cartRows [data-inc]").forEach(b=>b.onclick=()=>{ cart.get(b.dataset.inc).qty++; paint(); });
+    $$("#cartRows [data-inc]").forEach(b=>b.onclick=()=>{ const it=cart.get(b.dataset.inc);
+      if(it.qty+1>availFor(it.name)){ toastErr(`«${it.name}» الموجود ${availFor(it.name)} بس — ما تگدر تبيع فوق الموجود`); return; }
+      it.qty++; paint(); });
     $$("#cartRows [data-dec]").forEach(b=>b.onclick=()=>{
       const it=cart.get(b.dataset.dec); it.qty--;
       if(it.qty<=0) cart.delete(it.name); paint(); });
@@ -2476,9 +2513,15 @@ function openOrderForm(existingId=""){
         :"الطلب مدفوع بالكامل — لا دين") : "";
   };
   picker.onChange(()=>paint());
+  const availFor=name=>{ const p=state.products.find(x=>normName(x.name)===normName(name));
+    if(!p || p.learned) return Infinity;
+    const reserved=o?o.items.filter(i=>normName(i.name)===normName(name)).reduce((s,i)=>s+i.qty,0):0;
+    return p.qty+reserved; };
   $$("#prodGrid .prod-chip").forEach(b=>b.onclick=()=>{
     if(b.dataset.stock!=="" && num(b.dataset.stock)<=0 && !cart.has(b.dataset.prod)){
       toastErr(`«${b.dataset.prod}» نفد من المخزون — زيد كميته من المخزون أولًا حتى تبيعه`); return; }
+    if((cart.get(b.dataset.prod)?.qty||0)+1>availFor(b.dataset.prod)){
+      toastErr(`«${b.dataset.prod}» الموجود ${availFor(b.dataset.prod)} بس — ما تگدر تبيع فوق الموجود`); return; }
     const name=b.dataset.prod, price=cleanMoney(b.dataset.price);
     const it=cart.get(name);
     if(it) it.qty++; else cart.set(name,{name,qty:1,price});
@@ -2489,8 +2532,10 @@ function openOrderForm(existingId=""){
     if(!name){ toastErr("اكتب اسم الصنف"); $("#mName").focus(); return; }
     const qty=Math.max(num($("#mQty").value)||1,0.01), price=cleanMoney($("#mPrice").value);
     const stockHit=state.products.find(x=>normName(x.name)===normName(name));
-    if(stockHit && stockHit.qty<=0 && !cart.has(name)){
+    if(stockHit && !stockHit.learned && stockHit.qty<=0 && !cart.has(name)){
       toastErr(`«${stockHit.name}» نفد من المخزون — زيد كميته من المخزون أولًا حتى تبيعه`); return; }
+    if((cart.get(name)?.qty||0)+qty>availFor(name)){
+      toastErr(`«${name}» الموجود ${availFor(name)} بس — ما تگدر تبيع فوق الموجود`); return; }
     const it=cart.get(name);
     if(it){ it.qty+=qty; it.price=price||it.price; } else cart.set(name,{name,qty,price});
     $("#mName").value=""; $("#mQty").value=1; $("#mPrice").value="";
@@ -2530,13 +2575,23 @@ function openOrderForm(existingId=""){
     const data={ customerId:cust.id, customerName:cust.name, items:orderItems, total:t,
       paid:Math.min(paidNow(),t), kind, status:$("#oStatus").value,
       date:cleanDate($("#oDate").value), note:cleanStr($("#oNote").value,200) };
+    const prevItems=o?o.items.map(i=>({...i})):[];
+    const prevStatus=o?o.status:null;
     let order;
     if(o){ Object.assign(o,data); order=o; }
     else { order={id:uid(),seq:Math.max(0,...state.orders.map(x=>x.seq||0))+1,...data}; state.orders.push(order); }
     state.prefs={kind,pay:payMode};
+    const {learnedNames,skippedTrial}=learnItemsFromOrder(orderItems);
+    applyStockDelta(prevStatus==="ملغي"?[]:prevItems, order.status==="ملغي"?[]:orderItems);
     syncOrderDebt(order);
     save(); closeSheet(); screen="orders"; filters.orders="الكل"; render();
-    toast(o?"تم حفظ التعديل":"تم تسجيل الطلب — "+money(t)+" د.ع");
+    if(learnedNames.length===1)
+      toast(`تم تسجيل الطلب — انحفظ «${learnedNames[0]}» بالمخزون، المرة الجاية تلگاه جاهز`);
+    else if(learnedNames.length>1)
+      toast(`تم تسجيل الطلب — انحفظت ${learnedNames.length} أصناف بالمخزون، المرة الجاية تلگاها جاهزة`);
+    else if(skippedTrial)
+      toast("تم تسجيل الطلب — الصنف الجديد ما انحفظ لأنك وصلت حد مواد النسخة التجريبية");
+    else toast(o?"تم حفظ التعديل":"تم تسجيل الطلب — "+money(t)+" د.ع");
   };
   $("#orderForm").onsubmit=e=>{ e.preventDefault();
     if(checkDupCustomer(picker,"o",doOrderSubmit)) return;
@@ -2581,7 +2636,10 @@ function openOrderDetail(id){
     <button class="btn btn-ghost btn-block" id="editOrder">تعديل الطلب</button>
     <button class="btn btn-danger-outline btn-block" id="deleteOrder" style="margin-top:18px">حذف الطلب</button>
   </details>`,{view:"order:"+id,restore:returning,back:null,reopen:()=>openOrderDetail(id)});
-  const setStatus=s=>{ o.status=s; syncOrderDebt(o); save(); render(); openOrderDetail(id); };
+  const setStatus=s=>{ const was=o.status; o.status=s;
+    if(was!=="ملغي"&&s==="ملغي") applyStockDelta(o.items,[]);
+    if(was==="ملغي"&&s!=="ملغي") applyStockDelta([],o.items);
+    syncOrderDebt(o); save(); render(); openOrderDetail(id); };
   if(next) $("#nextStatus").onclick=()=>setStatus(next);
   $$("[data-status]").forEach(b=>b.onclick=()=>setStatus(b.dataset.status));
   $("#orderInvoice").onclick=()=>openOrderInvoice(id);
@@ -2590,6 +2648,7 @@ function openOrderDetail(id){
   $("#editOrder").onclick=()=>openOrderForm(id);
   $("#deleteOrder").onclick=()=>confirmDelete("تحذف هذا الطلب؟","ينحذف الطلب وباقيه من دين الزبون.",()=>{
     snapshot();
+    if(o.status!=="ملغي") applyStockDelta(o.items,[]);
     const cust=findCustomer(o.customerId);
     if(cust) cust.entries=cust.entries.filter(e=>e.orderId!==o.id);
     state.orders=state.orders.filter(x=>x.id!==id);
@@ -2920,7 +2979,7 @@ function openProductForm(id=""){
   if(!p && !guardAdd("products")) return;
   let qty=p?p.qty:0, min=p?p.min:3, add=0;
   openSheet(`${sheetHead(p?"تعديل المنتج":"إضافة منتج / مخزون",
-    p?"المس +5 أو +10 إذا وصلتك كمية جديدة، أو صحح الكمية الحالية مباشرة.":"الاسم والسعر يكفيان — الكمية تبدأ صفرًا حتى تكتب الموجود فعلًا.")}
+    p?(p.learned?"هذا الصنف انحفظ من البيع وكميته غير مضبوطة. اكتب الموجود عندك هسه ويصير متتبعًا: كل بيع ينقصه وينبهك قبل ما يخلص.":"المس +5 أو +10 إذا وصلتك كمية جديدة، أو صحح الكمية الحالية مباشرة."):"الاسم والسعر يكفيان — وما يحتاج تدخل منتجاتك كلها، الباقي ينضاف وحده من تبيعه أول مرة.")}
   <form id="prodForm" novalidate>
     <div class="field"><label for="prName">اسم المادة</label>
       <input id="prName" placeholder="مثال: زيت طبخ 1 لتر" value="${p?esc(p.name):""}"><div class="suggest" id="prSug"></div></div>
@@ -2980,7 +3039,9 @@ function openProductForm(id=""){
     const paintAdd=()=>{
       $$("#addChips [data-add]").forEach(b=>b.classList.toggle("on",
         b.dataset.add!=="custom" && add===num(b.dataset.add) && add>0));
-      $("#addHint").textContent = add>0
+      $("#addHint").textContent = p.learned
+        ? (add>0?`تنضبط الكمية على ${add} عند الحفظ ويصير الصنف متتبعًا`:"الكمية غير مضبوطة بعد — اكتب الموجود أو المس +5")
+        : add>0
         ? `الكمية الحالية ${p.qty} + ${add} = ${p.qty+add} عند الحفظ`
         : `الكمية الحالية ${p.qty}`;
       $("#prSubmit").textContent = add>0?`حفظ وإضافة ${add}`:"حفظ";
@@ -3007,7 +3068,7 @@ function openProductForm(id=""){
     const dup=state.products.find(x=>normName(x.name)===normName(name)&&(!p||x.id!==p.id));
     if(dup){
       openChoice({title:"هذه المادة موجودة أصلًا",
-        sub:`«${dup.name}» بالمخزون كميتها ${dup.qty} وسعرها ${money(dup.price)} د.ع. بطاقة ثانية بنفس الاسم تخربط المخزون.`,
+        sub:`«${dup.name}» بالمخزون ${dup.learned?"كميتها غير مضبوطة بعد":"كميتها "+dup.qty} وسعرها ${money(dup.price)} د.ع. بطاقة ثانية بنفس الاسم تخربط المخزون.`,
         current:"", options:[
           {value:"open",label:"افتح الموجودة وزيد مخزونها",sub:"تعديلها أو إضافة كمية عليها",icon:"box"},
           {value:"rename",label:"غيّر الاسم",sub:"إذا هي مادة مختلفة فعلًا",icon:"edit"},
@@ -3020,11 +3081,12 @@ function openProductForm(id=""){
     }
     const data={ name, qty:Math.max(0,Math.round(num($("#prQty").value))),
       min:Math.max(0,Math.round(num($("#prMin").value))),
-      price, category:cleanStr($("#prCat").value,40) };
+      price, category:cleanStr($("#prCat").value,40),
+      learned: p&&p.learned ? !(Math.max(0,Math.round(num($("#prQty").value)))+add>0 || Math.max(0,Math.round(num($("#prMin").value)))>0) : false };
     if(p){ data.qty+=add; Object.assign(p,data); }
     else { if(!guardAdd("products")) return; state.products.push({id:uid(),...data}); }
     save(); closeSheet(); screen="stock"; render();
-    toast(p?(add>0?`تمت إضافة ${add} — صارت الكمية ${p.qty}`:"تم حفظ المنتج"):"تمت إضافة المادة إلى المخزون");
+    toast(p?(add>0?`تمت إضافة ${add} — صارت الكمية ${p.qty}`:(!p.learned&&data.qty>0?"انضبطت الكمية — صار الصنف متتبعًا وينقص مع كل بيع":"تم حفظ المنتج")):"تمت إضافة المادة إلى المخزون");
   };
   const del=$("#deleteProd");
   if(del) del.onclick=()=>confirmDelete("تحذف هذه المادة؟","تنحذف من المخزون، وطلباتك القديمة تبقى مثل ما هي.",()=>{ snapshot();
@@ -3202,7 +3264,7 @@ const SPOT_STEPS=[
   {screen:"debts", sel:'[data-nav="debts"]', title:"منو عليه شكد؟",
    text:"هنا تشوف كل زبون شكد عليه وشكد سدّد. من يجيك ويدفع، سجلها دفعة وينقص الباقي وحده. وتگدر تذكّره واتساب إذا عندك رقمه."},
   {screen:"stock", sel:'[data-nav="stock"]', title:"بضاعتك ومخزونك",
-   text:"هنا كميات بضاعتك. إذا مادة قربت تخلص، التطبيق ينبهك حتى تجيب غيرها قبل ما تنفد."},
+   text:"هنا بضاعتك. ما يحتاج تدخلها كلها: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة. وإذا ضبطت كمية مادة، ينبهك قبل ما تخلص."},
   {screen:"home", sel:"#settingsBtn", title:"إعداداتك وحسابك",
    text:"هنا حسابك حتى دفترك ينحفظ ويرجع لك على أي هاتف، ويا التفعيل والنسخة الاحتياطية. ما تحتاجها كل يوم، بس مهمة."}
 ];
@@ -3327,7 +3389,7 @@ function welcomeSheet(){
   openSheet(`
     <div class="welcome-ico" aria-hidden="true">د</div>
     <h2 id="sheetTitle">دفتر محلك: طلبات وديون ومخزون بلمسات</h2>
-    <p class="sub">جولة قصيرة بالإضاءة تعرّفك على الأساسيات، وتقدر تتخطاها.</p>
+    <p class="sub">جولة قصيرة بالإضاءة تعرّفك على الأساسيات، وتقدر تتخطاها. وما يحتاج تدخل منتجاتك كلها: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة.</p>
     <div class="field"><label for="wName">اسم محلك</label>
       <input id="wName" value="${esc(name)}" placeholder="مثال: محل النور"></div>
     <div class="field"><label>شنو تبيع؟</label>
@@ -3360,7 +3422,7 @@ function finishSheet(){
   openSheet(`${sheetHead("صار دفترك جاهز","عرفت الأساسيات. شنو تفضل هسه؟")}
     <div class="quick">
       <button id="finMine"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("home")}</span>
-        <span><b>ابدأ ببياناتي</b><small>يمسح المثال ويبقي اسم محلك وأصنافك</small></span></button>
+        <span><b>ابدأ ببياناتي</b><small>يمسح المثال ويبقي اسم محلك وأصنافك، والباقي ينضاف من البيع</small></span></button>
       <button id="finDemo"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("box")}</span>
         <span><b>أبقي المثال للتجربة</b><small>تدرّب عليه، وامسحه متى ما تريد</small></span></button>
     </div>`);
@@ -3380,7 +3442,7 @@ function finishTour(choice){
   if(choice==="mine"){
     snapshot();
     const starters=(STARTERS[state.businessType]||[]).map(([name,price])=>
-      ({id:uid(),name,category:state.businessType,qty:0,min:0,price}));
+      ({id:uid(),name,category:state.businessType,qty:0,min:0,price,learned:true}));
     state=sanitize({shopName:state.shopName,demo:false,theme:state.theme,
       businessType:state.businessType,customers:[],orders:[],products:starters});
     state.onboarded=true; save(); closeSheet(); screen="home"; render();
