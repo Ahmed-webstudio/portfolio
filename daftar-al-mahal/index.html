@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.3-green">
+<meta name="daftar-version" content="v25.4-share">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -63,7 +63,8 @@ main{padding:0 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom,0px))}
 /* header */
 header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;align-items:center;gap:12px}
 .logo{overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
-.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.brand-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--muted);font-weight:700;font-size:13px}.brand-sign i{width:26px;height:26px;border-radius:8px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px}
+.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.share-info{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:20px;padding:10px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.share-info svg{width:18px;height:18px;color:var(--teal-2,#173F35);flex:0 0 auto}.share-info:active{transform:scale(.98)}
+.brand-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--muted);font-weight:700;font-size:13px}.brand-sign i{width:26px;height:26px;border-radius:8px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px}
 .logo{width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:var(--shadow)}
 .head-txt{flex:1;min-width:0}
 .head-txt .hello{font-size:13px;color:var(--muted);font-weight:600}
@@ -1249,6 +1250,7 @@ const ICONS = {
   eye:'<path d="M2.8 12S6 5.2 12 5.2 21.2 12 21.2 12 18 18.8 12 18.8 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="3.2"/>',
   edit:'<path d="M15.8 4.6a2.3 2.3 0 0 1 3.6 3.6L8 19.6 3.8 20.8 5 16.6z"/><path d="M13.8 6.6l3.6 3.6"/>',
   x:'<path d="M7 7l10 10M17 7L7 17"/>',
+  share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/>',
   chev:'<path d="M9 5l7 7-7 7"/>'
 };
 const icon = (name, size) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${size?` width="${size}" height="${size}"`:""}>${ICONS[name]||""}</svg>`;
@@ -3430,6 +3432,7 @@ function openSettings(){
     <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
     <div id="signOutCard"></div>
   </div>
+  <button class="share-info" id="shareApp" type="button">${icon("share")}<span>عجبك دفتر المحل؟ شاركه مع أصدقائك</span></button>
   ${BRAND_SIGN}`,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#profileEdit").onclick=()=>openShopEdit();
@@ -3460,6 +3463,13 @@ function openSettings(){
   const impBtn=$("#importBtn");
   if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة احتياطية<small>ينفتح بعد التفعيل</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
+  $("#shareApp").onclick=async()=>{
+    const url="https://ahmed-webstudio.github.io/portfolio/daftar-al-mahal/";
+    const text="جرّب دفتر المحل: ديونك وطلباتك ومخزونك بهاتفك";
+    if(navigator.share){ try{ await navigator.share({title:"دفتر المحل",text,url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+    try{ await navigator.clipboard.writeText(text+"\n"+url); toast("تم نسخ رابط التجربة — شاركه مع أصدقائك"); }
+    catch(e){ toastErr("ما گدرنا ننسخ الرابط"); }
+  };
   $("#loadDemo").onclick=()=>{ snapshotBackup("قبل تحميل المثال",state,true); snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>confirmDelete("تمسح كل البيانات؟","ينمسح كل شيء من هذا الهاتف. صدّر نسخة احتياطية قبلها إذا تريد ترجع.",()=>{ snapshot();
     snapshotBackup("قبل مسح كل البيانات",state,true);
