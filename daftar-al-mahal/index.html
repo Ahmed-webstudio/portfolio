@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v10.1-orders-meta">
+<meta name="daftar-version" content="v10.2-keyboard">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -577,6 +577,14 @@ html[data-theme="dark"] .set-row:active{background:#1D332A}
 .ledger.flat-list>.row{min-height:58px}
 #view.enter .flat-list{animation:rise .32s cubic-bezier(.2,0,0,1) both}
 @media(prefers-reduced-motion:reduce){#view.enter .flat-list{animation:none}}
+
+/* v10.2: الكيبورد لا يغطي الحقل ولا زر التأكيد + تعتيم جولة أغمق */
+:root{--kb:0px;--vv-h:100dvh}
+.sheet{bottom:var(--kb);max-height:min(92dvh,calc(var(--vv-h) - 8px));
+  scroll-padding-top:64px;scroll-padding-bottom:136px}
+body.kb-open .sheet{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#spotHole{border:0;box-shadow:0 0 0 9999px rgba(3,10,8,.87)}
+html[data-theme="dark"] #spotHole{box-shadow:0 0 0 9999px rgba(0,0,0,.92)}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1222,6 +1230,57 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
   };
   top.addEventListener("pointerup",end);
   top.addEventListener("pointercancel",end);
+})();
+
+/* v10.2: تكيّف الورقة مع الكيبورد — الحقل المركّز وزر التأكيد ظاهران معًا بلا تداخل */
+(function wireKeyboard(){
+  const vv=window.visualViewport;
+  let fullH=innerHeight, lastW=innerWidth, timers=[];
+  function ensureFieldVisible(el){
+    if(!el || !document.contains(el)) return;
+    const sh=$("#sheet");
+    if(!sheetOpen || !sh.contains(el)){
+      if(document.body.classList.contains("kb-open"))
+        el.scrollIntoView({block:"center",behavior:"auto"});
+      return;
+    }
+    for(let i=0;i<3;i++){
+      const fr=el.getBoundingClientRect(), sr=sh.getBoundingClientRect();
+      const confirm=sh.querySelector(".sticky-confirm");
+      const cr=confirm?confirm.getBoundingClientRect():null;
+      const limitBottom=(cr?cr.top:sr.bottom)-14;
+      const limitTop=sr.top+58;
+      let delta=0;
+      if(fr.bottom>limitBottom) delta=fr.bottom-limitBottom;
+      else if(fr.top<limitTop) delta=fr.top-limitTop;
+      if(!delta) break;
+      sh.scrollTop+=delta;
+    }
+  }
+  function scheduleEnsure(){
+    timers.forEach(clearTimeout); timers=[];
+    const el=document.activeElement;
+    if(!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+    [60,320].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
+  }
+  function syncViewport(){
+    if(innerWidth!==lastW){ lastW=innerWidth; fullH=innerHeight; }
+    const h=vv?vv.height:innerHeight;
+    if(h>fullH) fullH=h;
+    const kb=vv?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;
+    const root=document.documentElement.style;
+    root.setProperty("--vv-h",Math.round(h)+"px");
+    root.setProperty("--kb",kb+"px");
+    document.body.classList.toggle("kb-open", kb>80 || (fullH-h)>120);
+    scheduleEnsure();
+  }
+  if(vv){ vv.addEventListener("resize",syncViewport); vv.addEventListener("scroll",syncViewport); }
+  window.addEventListener("resize",syncViewport);
+  document.addEventListener("focusin",e=>{
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) scheduleEnsure();
+  });
+  document.addEventListener("focusout",()=>setTimeout(syncViewport,80));
+  syncViewport();
 })();
 /* التوسيع والطي: النص يتبدل، شيفرون يدور، ارتفاع ناعم، aria-expanded صادق */
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
@@ -1954,15 +2013,15 @@ function applyTheme(){
 }
 /* ---------- v8: جولة الإضاءة — تعتيم كامل وفتحة مضيئة حول العنصر ---------- */
 const SPOT_STEPS=[
-  {screen:"home", sel:"#fabBtn", round:true, title:"هذا الزر بدايتك",
+  {screen:"home", sel:"#fabBtn", round:true, title:"هذا الزر هو بدايتك",
    text:"من هنا تسجل كل شي: طلب جديد يعني بيع بأصناف، ودين يعني مبلغ على حساب الزبون، ودفعة يعني الزبون سدّد لك. اختار اللي تريده وخلاص."},
-  {screen:"orders", sel:'[data-nav="orders"]', title:"طلباتك هنا",
+  {screen:"orders", sel:'[data-nav="orders"]', title:"طلباتك تلگاها هنا",
    text:"كل طلب يمشي خطوة خطوة: جديد، يتحضّر، جاهز، وبعدين تم التسليم. وإذا الزبون ما دفع كل المبلغ، الباقي يصير دين عليه وحده، ما تحتاج تكتبه."},
-  {screen:"debts", sel:'[data-nav="debts"]', title:"منو عليه كم؟",
+  {screen:"debts", sel:'[data-nav="debts"]', title:"منو عليه شكد؟",
    text:"هنا تشوف كل زبون شكد عليه وشكد سدّد. من يجيك ويدفع، سجلها دفعة وينقص الباقي وحده. وتگدر تذكّره واتساب إذا عندك رقمه."},
-  {screen:"stock", sel:'[data-nav="stock"]', title:"مواد محلك",
+  {screen:"stock", sel:'[data-nav="stock"]', title:"بضاعتك ومخزونك",
    text:"هنا كميات بضاعتك. إذا مادة قربت تخلص، التطبيق ينبهك حتى تجيب غيرها قبل ما تنفد."},
-  {screen:"home", sel:"#settingsBtn", title:"الإعدادات",
+  {screen:"home", sel:"#settingsBtn", title:"إعداداتك وحسابك",
    text:"هنا حسابك حتى دفترك ينحفظ ويرجع لك على أي هاتف، ويا التفعيل والنسخة الاحتياطية. ما تحتاجها كل يوم، بس مهمة."}
 ];
 const spot={active:false, idx:0, historyPushed:false};
