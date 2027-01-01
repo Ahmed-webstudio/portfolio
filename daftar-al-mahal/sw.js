@@ -1,4 +1,4 @@
-const CACHE = "daftar-al-mahal-v20.1";
+const CACHE = "daftar-al-mahal-v20.2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon.svg"];
 self.addEventListener("install", e => {
