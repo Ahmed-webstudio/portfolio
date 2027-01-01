@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.4-share">
+<meta name="daftar-version" content="v25.5-fixes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -63,7 +63,7 @@ main{padding:0 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom,0px))}
 /* header */
 header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;align-items:center;gap:12px}
 .logo{overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
-.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.share-info{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:20px;padding:10px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.share-info svg{width:18px;height:18px;color:var(--teal-2,#173F35);flex:0 0 auto}.share-info:active{transform:scale(.98)}
+.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.share-info{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;width:100%;margin-top:20px;padding:10px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.share-info svg{width:18px;height:18px;color:var(--teal-2,#173F35);flex:0 0 auto}.share-info:active{transform:scale(.98)}
 .brand-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--muted);font-weight:700;font-size:13px}.brand-sign i{width:26px;height:26px;border-radius:8px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px}
 .logo{width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:var(--shadow)}
 .head-txt{flex:1;min-width:0}
@@ -1071,7 +1071,13 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12
 
 /* v20.1: حقل طويل فوق الكيبورد وزر ثابت، بلا قص */
 #probText{min-height:104px;max-height:36dvh}
-body.kb-open #probText{max-height:30dvh}
+body.kb-open #probText{min-height:72px;height:104px;max-height:24dvh}
+/* v25.5: نافذة «عندي مشكلة» قصيرة — مساحتا 42dvh العامتان كانتا تدفعان
+   العنوان نحو الكيبورد وتخفيان الحقل وتسببان القفز بفيديو أحمد.
+   هنا لا مساحات ولا تمرير جسم: العنوان والحقل والأزرار كلها بالمنفذ المرئي. */
+body.kb-open #sheetBody:has(#probForm)::before,
+body.kb-open #sheetBody:has(#probForm)::after{height:0}
+#sheetBody:has(#probForm){overflow:hidden}
 #sheetFoot .foot-stack{display:grid;gap:10px}
 #sheetFoot .foot-stack .btn{min-height:56px}
 /* v22: اقتصاص الشعار */
@@ -2413,7 +2419,7 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
         const fr=el.getBoundingClientRect();
         const alignKey=(el.id||el.name||"")+"|"+r.top+"|"+r.height+"|"+Math.round(limit);
         if(alignKey===lastAlignKey){ rafId=requestAnimationFrame(frame); return; }
-        let delta=fr.bottom-limit;
+        let delta=el.id==="probText"?0:fr.bottom-limit; /* v25.5: حقل المشكلة ثابت بلا تمرير/قفز */
         /* لا تدفع أعلى الحقل خارج الجسم */
         if(fr.top-delta<br.top+8) delta=fr.top-(br.top+8);
         if(Math.abs(delta)>1){
@@ -3428,7 +3434,6 @@ function openSettings(){
     <button class="set-row" id="importBtn" type="button"><span class="s-ico">${icon("upload")}</span><span class="grow" id="importLbl">استيراد نسخة احتياطية<small>اختر نفس الملف اللي صدّرته حتى يرجع دفترك</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
   <div class="flat-list set-group danger-group" style="margin-top:24px">
-    <button class="set-row" id="loadDemo" type="button"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل بياناتك الحالية</small></span><span class="row-chev">${icon("chev")}</span></button>
     <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
     <div id="signOutCard"></div>
   </div>
@@ -3470,7 +3475,6 @@ function openSettings(){
     try{ await navigator.clipboard.writeText(text+"\n"+url); toast("تم نسخ رابط التجربة — شاركه مع أصدقائك"); }
     catch(e){ toastErr("ما گدرنا ننسخ الرابط"); }
   };
-  $("#loadDemo").onclick=()=>{ snapshotBackup("قبل تحميل المثال",state,true); snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>confirmDelete("تمسح كل البيانات؟","ينمسح كل شيء من هذا الهاتف. صدّر نسخة احتياطية قبلها إذا تريد ترجع.",()=>{ snapshot();
     snapshotBackup("قبل مسح كل البيانات",state,true);
     auditLabelOnce="مسح كل البيانات (والنسخة السابقة محفوظة للاسترجاع)";
