@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v22-tour-crop">
+<meta name="daftar-version" content="v22.1-search">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1101,6 +1101,60 @@ const moneyRead = v => { const n=Math.round(num(v)); if(n<=0) return "";
 const fmtDateFull = iso => { if(!iso) return ""; const [Y,M,D]=iso.split("-"); return D+"/"+M+"/"+Y; };
 const normName = v => cleanStr(v,80).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"")
   .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ");
+
+/* v22.1: بحث ذكي — يفهم الفصحى والعراقي وخطأ حرف واحد */
+const normSearch = v => String(v??"").toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/[ئى]/g,"ي").replace(/ة/g,"ه")
+  .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660))
+  .replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x6F0))
+  .replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+const SYN_GROUPS=[["زبون","عميل","مشتري"],["دين","قرض","سلفه","سلف"],["دفعه","تسديد","سدد","سداد","دفع"],
+ ["طلب","اوردر","طلبية","طلبيه"],["مخزون","بضاعه","مواد","بضاعة"],["منتج","صنف","ماده","سلعه"],
+ ["توصيل","ديليفري"],["استلام","استلم"],["باقي","متبقي","متبقى"],["مسدد","خالص","مسدده","مدفوع"],
+ ["جديد","جديده"],["جاهز","جاهزه"],["نافد","نفد","خالصه"],["ناقص","قليل"]];
+const SYN={}; for(const g of SYN_GROUPS){ const ng=g.map(normSearch); for(const w of ng) SYN[w]=ng; }
+function edit1(a,b){ /* حذف/زيادة/تبديل/قلب حرفين متجاورين = خطأ واحد */
+  if(a===b) return true;
+  const la=a.length, lb=b.length;
+  if(Math.abs(la-lb)>1) return false;
+  if(la===lb){ let d=[]; for(let i=0;i<la;i++) if(a[i]!==b[i]) d.push(i);
+    if(d.length===1) return true;
+    return d.length===2 && d[1]===d[0]+1 && a[d[0]]===b[d[1]] && a[d[1]]===b[d[0]]; }
+  const [sh,lo]=la<lb?[a,b]:[b,a]; let i=0,j=0,skipped=false;
+  while(i<sh.length && j<lo.length){
+    if(sh[i]===lo[j]){ i++; j++; }
+    else if(!skipped){ skipped=true; j++; }
+    else return false;
+  }
+  return true;
+}
+function tokenMatch(qTok, hayToks, fuzzyToks){
+  const alts=SYN[qTok]||[qTok];
+  for(const alt of alts) for(const h of hayToks){
+    if(h===alt || h.startsWith(alt) || (alt.length>=3 && h.includes(alt))) return true;
+    const bare=h.startsWith("ال")&&h.length>4?h.slice(2):h;
+    if(bare.startsWith(alt)) return true;
+  }
+  if(qTok.length<3) return false;
+  for(const h of (fuzzyToks||hayToks)){
+    const bare=h.startsWith("ال")&&h.length>4?h.slice(2):h;
+    for(const cand of [h,bare]){
+      if(cand.length<3) continue;
+      if(edit1(qTok,cand) && (qTok.length>=4 || qTok[0]===cand[0])) return true;
+      /* خطأ حرف ببداية كلمة أطول: قارن بجزء بنفس الطول */
+      if(cand.length>qTok.length && qTok.length>=4 && edit1(qTok,cand.slice(0,qTok.length))) return true;
+    }
+  }
+  return false;
+}
+function smartMatch(query, parts, fuzzyParts){
+  const q=normSearch(query); if(!q) return true;
+  const hayToks=normSearch((parts||[]).filter(Boolean).join(" ")).split(" ").filter(Boolean);
+  if(!hayToks.length) return false;
+  const fuzzyToks=fuzzyParts?normSearch(fuzzyParts.filter(Boolean).join(" ")).split(" ").filter(Boolean):hayToks;
+  return q.split(" ").every(t=>tokenMatch(t,hayToks,fuzzyToks));
+}
 function wireAmtRead(inputId, readId){
   const inp=$(inputId), out=$(readId); if(!inp||!out) return;
   const paint=()=>{ out.innerHTML=moneyRead(inp.value); };
@@ -1111,7 +1165,7 @@ function wireSuggest(inputId, boxId, itemsFn, onPick){
   const paint=()=>{
     const q=cleanStr(inp.value,60);
     if(!q){ box.innerHTML=""; return; }
-    const hits=itemsFn().filter(x=>x.name.includes(q)&&x.name!==q).slice(0,5);
+    const hits=itemsFn().filter(x=>smartMatch(q,[x.name,x.sub],[x.name])&&normSearch(x.name)!==normSearch(q)).slice(0,5);
     box.innerHTML=hits.map((x,i)=>`<button type="button" data-sug="${i}">${esc(x.name)}${x.sub?` <small>${esc(x.sub)}</small>`:""}</button>`).join("");
     $$("[data-sug]",box).forEach(b=>b.onclick=()=>{ onPick(hits[num(b.dataset.sug)]); box.innerHTML=""; });
   };
@@ -1802,7 +1856,7 @@ function viewOrders(){
   else if(filters.orders==="مفتوحة") list=list.filter(o=>!["تم التسليم","ملغي"].includes(o.status));
   else if(filters.orders!=="الكل") list=list.filter(o=>o.status===filters.orders);
   const q = filters.orderQ.trim();
-  if(q) list=list.filter(o=>o.customerName.includes(q)||o.items.some(i=>i.name.includes(q)));
+  if(q) list=list.filter(o=>smartMatch(q,["طلب اوردر",o.customerName,o.status,o.kind,o.note,o.total,o.paid,orderRemaining(o)>0?"باقي دين":"مسدد خالص",...o.items.map(i=>i.name)],[o.customerName,...o.items.map(i=>i.name)]));
   return `<h2 class="page-title">الطلبات</h2>
   <p class="page-sub">${openOrders().length} طلب مفتوح · مبيعات اليوم ${money(todaySales())} د.ع</p>
   ${searchHTML("orderSearch","orderQ","ابحث باسم الزبون أو الصنف","بحث الطلبات")}
@@ -1847,7 +1901,7 @@ function viewDebts(){
   else if(filters.debtChip==="الأقدم") list=debtors.slice().sort((a,b)=>b.info.age-a.info.age||b.info.bal-a.info.bal);
   else if(filters.debtChip==="مسددين") list=list.filter(x=>x.info.bal<=0);
   const q=filters.debtQ.trim();
-  if(q) list=list.filter(x=>x.c.name.includes(q));
+  if(q) list=list.filter(x=>smartMatch(q,[x.c.name,x.c.phone,x.info.bal>0?"دين باقي زبون":"مسدد خالص زبون",x.info.bal],[x.c.name]));
   const emptyTxt = q ? "ما لكينا زبون بهذا الاسم. جرّب اسمًا أقصر، أو أضف دينًا لزبون جديد."
     : filters.debtChip==="متأخر" ? "لا ديون قديمة أكثر من 30 يومًا. أحسنت."
     : filters.debtChip==="مسددين" ? "لا زبائن مسددين بعد."
@@ -1897,7 +1951,7 @@ function viewStock(){
   if(filters.stockChip==="نفد") list=list.filter(p=>!p.learned && p.qty===0);
   if(filters.stockChip==="متوفر") list=list.filter(p=>p.learned || p.qty>p.min);
   const q=filters.stockQ.trim();
-  if(q) list=list.filter(p=>p.name.includes(q)||p.category.includes(q));
+  if(q) list=list.filter(p=>smartMatch(q,[p.name,p.category,p.price,p.qty,"منتج مخزون",(!p.learned&&p.qty===0)?"نفد":(!p.learned&&p.min>0&&p.qty<=p.min)?"ناقص قارب يخلص":"متوفر"],[p.name,p.category]));
   const grouped = filters.stockChip==="الكل" && !q;
   const body = grouped
     ? [["يحتاج إضافة",list.filter(p=>!p.learned&&p.min>0&&p.qty<=p.min)],
