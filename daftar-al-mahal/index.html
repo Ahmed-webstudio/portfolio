@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v20-protection">
+<meta name="daftar-version" content="v20.1-fixes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1001,6 +1001,12 @@ html[data-theme="dark"] .prod-chip .cnt{background:#1E5B4A;border-color:#16241e;
 .amt-credit{color:var(--green)!important}
 .bar-hide{background:transparent!important;color:var(--amber)!important;min-width:44px;padding:0 6px!important}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;background:var(--card);color:var(--ink);resize:vertical}
+
+/* v20.1: حقل طويل فوق الكيبورد وزر ثابت، بلا قص */
+#probText{min-height:104px;max-height:36dvh}
+body.kb-open #probText{max-height:30dvh}
+#sheetFoot .foot-stack{display:grid;gap:10px}
+#sheetFoot .foot-stack .btn{min-height:56px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1041,7 +1047,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12
 "use strict";
 /* ===== دفتر المحل — طلبات، ديون، مخزون. البيانات على هاتف الزبون فقط. ===== */
 const LS_KEY = "daftar-al-mahal-v1";
-const APP_VERSION = "v20";
+const APP_VERSION = "v20.1";
 const BACKUPS_KEY = "daftar-al-mahal-backups-v1";
 const PROTECT_KEY = "daftar-al-mahal-protect-meta";
 const STATUSES = ["جديد","قيد التحضير","جاهز","تم التسليم","ملغي"];
@@ -1437,7 +1443,8 @@ function showIntegritySheet(issues){
     <p class="hint">الإصلاح الآمن يربط الطلب بزبونه إن كان الاسم واضحًا، ويطابق باقي الطلب مع حركة دينه، ويصفّر مخزونًا سالبًا. أي شي يغيّر مبلغًا ما يتصلح إلا بقرارك أو باسترجاع نسخة.</p>
     ${hasSafe?`<button class="btn btn-primary btn-block" id="intFix" style="margin-top:14px">إصلاح الآمن فقط</button>`:""}
     <button class="btn btn-ghost btn-block" id="intRestore" style="margin-top:10px">استرجاع نسخة سابقة</button>
-    <button class="btn btn-ghost btn-block" id="intIgnore" style="margin-top:10px">تجاهل الآن</button>`);
+    <button class="btn btn-ghost btn-block" id="intIgnore" style="margin-top:10px">تجاهل الآن</button>`,
+    {back:sheetViewKey==="settings"?()=>openSettings():null});
   const fx=$("#intFix"); if(fx) fx.onclick=()=>{ safeIntegrityFix(); closeSheet();
     toast("تم الإصلاح الآمن — وانسجل بسجل الحركات"); };
   $("#intRestore").onclick=()=>openBackups();
@@ -1454,7 +1461,7 @@ function openBackups(){
       </div>`).join("")}</div>`
     :emptyState("download","ما عندك نسخ تلقائية بعد. تنولد وحدها من تبدأ ببياناتك الحقيقية.","","")}
     <p class="hint">هاي النسخ على الهاتف نفسه — إذا ضاع الهاتف راحت وياه. دفترك السحابي بحسابك، وتصدير ملف من الإعدادات نسخة ثالثة عندك.</p>
-    <button class="btn btn-ghost btn-block" id="bkBack" style="margin-top:14px">رجوع للإعدادات</button>`);
+    <button class="btn btn-ghost btn-block" id="bkBack" style="margin-top:14px">رجوع للإعدادات</button>`,{back:sheetViewKey==="settings"?()=>openSettings():null});
   $$("[data-restore]").forEach(btn=>btn.onclick=()=>{
     const b=readBackups().find(x=>x.id===btn.dataset.restore); if(!b) return;
     openChoice({title:"تسترجع هاي النسخة؟",
@@ -1488,15 +1495,18 @@ function openAudit(custId=""){
       <div class="row"><span class="grow"><span class="name" style="font-size:15px;font-weight:700;white-space:normal;line-height:1.55">${esc(a.text)}</span>
       <span class="meta" style="display:block">${fmtSavedAt(a.at)}</span></span></div>`).join("")}</div>`
     :emptyState("receipt","ما عندك حركات مسجلة بعد. من تسجل أول دين أو طلب يبين هنا.","","")}
-    <button class="btn btn-ghost btn-block" id="auditBack" style="margin-top:14px">رجوع</button>`);
+    <button class="btn btn-ghost btn-block" id="auditBack" style="margin-top:14px">رجوع</button>`,
+    {back:()=>cust?openCustomerDetail(custId):openSettings()});
   $("#auditBack").onclick=()=>cust?openCustomerDetail(custId):openSettings();
 }
 function openProblem(){
   openSheet(`${sheetHead("عندي مشكلة","اكتب شنو صار، وينفتح واتساب برسالة جاهزة. ما نرسل أي شي من دفترك — بس رقم النسخة ووقت الرسالة وكلامك.")}
     <form id="probForm"><div class="field"><label for="probText">شنو المشكلة؟</label>
-      <textarea id="probText" rows="4" placeholder="مثال: سجلت دفعة وما نقص الدين"></textarea></div>
-    <button class="btn btn-primary btn-block" type="submit">${icon("whatsapp")} إرسال واتساب</button></form>
-    <button class="btn btn-ghost btn-block" id="probBack" style="margin-top:10px">رجوع للإعدادات</button>`);
+      <textarea id="probText" rows="3" placeholder="مثال: سجلت دفعة وما نقص الدين"></textarea></div>
+    <div class="sticky-confirm foot-stack">
+      <button class="btn btn-primary btn-block" type="submit">${icon("whatsapp")} إرسال واتساب</button>
+      <button class="btn btn-ghost btn-block" id="probBack" type="button">رجوع للإعدادات</button>
+    </div></form>`,{back:()=>openSettings()});
   $("#probForm").onsubmit=e=>{ e.preventDefault();
     const txt=cleanStr($("#probText").value,500)||"عندي مشكلة بالدفتر";
     const msg=encodeURIComponent(`السلام عليكم، عندي مشكلة بتطبيق دفتر المحل (${APP_VERSION}) — ${fmtSavedAt(Date.now())}\n${txt}`);
@@ -1925,11 +1935,20 @@ function adjustQty(id,delta){
 /* ---------- الورقة السفلية والتنبيهات ----------
    إغلاق بأربع طرق: ✕، سحب بالإصبع من الأعلى، الضغط على الخلفية الضبابية، زر رجوع الهاتف. */
 let lastFocus=null, sheetOpen=false, sheetToken=0, sheetBack=null;
+let sheetViewKey=null; const sheetScrollMemory={}, sheetViewOpeners={};
 let sheetHistoryPushed=false, suppressPopCount=0;
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-function openSheet(html){
+function openSheet(html,opts={}){
   const sh=$("#sheet"), wasOpen=sheetOpen && !sh.hidden;
   if(!wasOpen) lastFocus=document.activeElement;
+  /* v20.1: حفظ موضع تمرير القائمة الحالية قبل فتح نافذة فرعية فوقها */
+  if(wasOpen && sheetViewKey) sheetScrollMemory[sheetViewKey]=$("#sheetBody").scrollTop;
+  /* أي نافذة فرعية ترجع لقائمتها: X/سحب/خلفية/زر رجوع يعيد فتحها بموضعها */
+  if("back" in opts) sheetBack=opts.back;
+  else if(wasOpen && sheetViewKey && sheetViewOpeners[sheetViewKey]) sheetBack=sheetViewOpeners[sheetViewKey];
+  else if(!wasOpen) sheetBack=null; /* وإلا يبقى رجوع النافذة السابقة للفرعية الثانية */
+  sheetViewKey=opts.view||null;
+  if(opts.view && opts.reopen) sheetViewOpeners[opts.view]=opts.reopen;
   $("#sheetBody").innerHTML=html;
   const foot=$("#sheetFoot"); foot.innerHTML=""; foot.hidden=true;
   const confirm=$("#sheetBody .sticky-confirm");
@@ -1940,7 +1959,14 @@ function openSheet(html){
     foot.appendChild(confirm); foot.hidden=false;
   }
   enhanceMore($("#sheetBody"));
-  $("#sheetBody").scrollTop=0;
+  const restoreTop=(opts.restore && opts.view)?(sheetScrollMemory[opts.view]||0):0;
+  const applyRestore=()=>{ if(sheetViewKey!==opts.view) return;
+    const b=$("#sheetBody"); b.scrollTop=restoreTop;
+    /* إن كان الموضع داخل «المزيد» المطوية، افتحها حتى يرجع لمكانه بالضبط */
+    if(b.scrollTop<restoreTop-2) $$("details.more",b).forEach(d=>setMore(d,true,false));
+    b.scrollTop=restoreTop; };
+  applyRestore();
+  if(restoreTop) requestAnimationFrame(applyRestore);
   sh.classList.remove("closing","dragging");
   sh.style.transform=""; $("#overlay").style.opacity="";
   sheetOpen=true; sheetToken++;
@@ -1961,7 +1987,7 @@ function closeSheetUser(opts={}){
 function closeSheet(opts={}){
   const sh=$("#sheet");
   if(!sheetOpen) return;
-  sheetBack=null;
+  sheetBack=null; sheetViewKey=null;
   sheetOpen=false;
   const token=++sheetToken;
   sh.classList.remove("open","dragging"); sh.classList.add("closing");
@@ -2070,14 +2096,20 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
         el.scrollIntoView({block:"center",behavior:"auto"});
       return;
     }
-    const body=$("#sheetBody");
-    for(let i=0;i<3;i++){
+    const body=$("#sheetBody"), foot=$("#sheetFoot");
+    /* إحداثيات getBoundingClientRect نسبة للمنفذ المرئي: أسفل الكيبورد هو
+       vv.height نفسه، لا أسفل جسم الورقة الذي قد يمتد خلف الكيبورد (v20.1) */
+    const vvBottom=vv?vv.height:innerHeight;
+    for(let i=0;i<4;i++){
       const fr=el.getBoundingClientRect(), br=body.getBoundingClientRect();
-      const limitBottom=br.bottom-14, limitTop=br.top+10;
+      let limitBottom=Math.min(br.bottom,vvBottom)-14;
+      if(foot && !foot.hidden) limitBottom=Math.min(limitBottom,foot.getBoundingClientRect().top-12);
+      const limitTop=Math.max(br.top,0)+10;
       let delta=0;
-      if(fr.bottom>limitBottom) delta=fr.bottom-limitBottom;
+      if(fr.height>limitBottom-limitTop) delta=fr.top-limitTop; /* حقل طويل: بدايته ظاهرة */
+      else if(fr.bottom>limitBottom) delta=fr.bottom-limitBottom;
       else if(fr.top<limitTop) delta=fr.top-limitTop;
-      if(!delta) break;
+      if(Math.abs(delta)<1) break;
       body.scrollTop+=delta;
     }
   }
@@ -2085,13 +2117,15 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
     timers.forEach(clearTimeout); timers=[];
     const el=document.activeElement;
     if(!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-    [60,320].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
+    [60,200,400,700].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
   }
   function syncViewport(){
     if(innerWidth!==lastW){ lastW=innerWidth; fullH=innerHeight; }
     const h=vv?vv.height:innerHeight;
     if(h>fullH) fullH=h;
-    const kb=vv?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;
+    /* v20.1: لا تطرح offsetTop — بأندرويد يزيح المتصفح المنفذ المرئي بمقدار
+       الكيبورد نفسه فيصير التعويض صفرًا وتبقى الورقة خلف الكيبورد */
+    const kb=vv?Math.max(0,Math.round(innerHeight-vv.height)):0;
     const root=document.documentElement.style;
     root.setProperty("--vv-h",Math.round(h)+"px");
     root.setProperty("--kb",kb+"px");
@@ -2510,6 +2544,7 @@ function syncOrderDebt(order){
 }
 function openOrderDetail(id){
   const o=state.orders.find(x=>x.id===id); if(!o) return;
+  const returning=sheetOpen;
   const [payTxt,payCls]=payState(o);
   const next={"جديد":"قيد التحضير","قيد التحضير":"جاهز","جاهز":"تم التسليم"}[o.status];
   openSheet(`${sheetHead(esc(o.customerName), `${o.kind} · ${fmtDate(o.date)}${o.note?" · "+esc(o.note):""}`)}
@@ -2530,7 +2565,7 @@ function openOrderDetail(id){
       <div class="status-grid">${STATUSES.map(s=>`<button data-status="${s}" class="${o.status===s?"on":""}">${s}</button>`).join("")}</div></div>
     <button class="btn btn-ghost btn-block" id="editOrder">تعديل الطلب</button>
     <button class="btn btn-danger-outline btn-block" id="deleteOrder" style="margin-top:18px">حذف الطلب</button>
-  </details>`);
+  </details>`,{view:"order:"+id,restore:returning,back:null,reopen:()=>openOrderDetail(id)});
   const setStatus=s=>{ o.status=s; syncOrderDebt(o); save(); render(); openOrderDetail(id); };
   if(next) $("#nextStatus").onclick=()=>setStatus(next);
   $$("[data-status]").forEach(b=>b.onclick=()=>setStatus(b.dataset.status));
@@ -2550,6 +2585,7 @@ function openOrderDetail(id){
 /* ---------- الديون والدفعات ---------- */
 function openCustomerDetail(id){
   const c=findCustomer(id); if(!c) return;
+  const returning=sheetOpen;
   const info=debtInfo(c), b=info.bal;
   const asc=c.entries.map((e,i)=>({...e,_i:i}))
     .sort((a,b2)=>a.date.localeCompare(b2.date)||a._i-b2._i);
@@ -2594,7 +2630,7 @@ function openCustomerDetail(id){
   <div class="sticky-actions"><div class="btn-row">
     <button class="btn btn-primary" id="custPay">تسجيل دفعة</button>
     <button class="btn btn-ghost" id="custDebt">إضافة دين</button>
-  </div></div>`);
+  </div></div>`,{view:"customer:"+id,restore:returning,back:null,reopen:()=>openCustomerDetail(id)});
   $$("[data-del-entry]").forEach(b=>b.onclick=()=>{
     const e=c.entries.find(x=>x.id===b.dataset.delEntry); if(!e) return;
     if(e.orderId && e.type==="debt"){ toastErr("هذا باقي طلب — عدّله من الطلب نفسه"); return; }
@@ -2619,7 +2655,8 @@ function openCustomerDetail(id){
       <input id="cPhone" type="tel" inputmode="tel" dir="ltr" style="text-align:left" value="${esc(c.phone||"")}" placeholder="07xxxxxxxxx"></div>
       <div class="field"><label for="cNote">ملاحظة (اختياري)</label>
       <input id="cNote" value="${esc(c.note)}" placeholder="مثال: زبون دائم"></div>
-      <button class="btn btn-primary btn-block" type="submit">حفظ</button></form>`);
+      <div class="sticky-confirm"><button class="btn btn-primary btn-block" type="submit">حفظ</button></div></form>`,
+    {back:()=>openCustomerDetail(id)});
     if(focusPhone) setTimeout(()=>$("#cPhone")?.focus(),380);
     $("#custForm").onsubmit=e=>{ e.preventDefault();
       const name=cleanStr($("#cName").value,60); if(!name){toastErr("اكتب الاسم");return;}
@@ -2995,6 +3032,7 @@ function profileSubText(){
 }
 function updateProfileSub(){ const el=$("#profileSub"); if(el) el.textContent=profileSubText(); }
 function openSettings(){
+  const returning=sheetOpen;
   openSheet(`${sheetHead("الإعدادات")}
   <div class="profile-card">
     <div class="logo" aria-hidden="true">${logoHTML()}</div>
@@ -3029,7 +3067,7 @@ function openSettings(){
     <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
     <div id="signOutCard"></div>
   </div>
-  ${BRAND_SIGN}`);
+  ${BRAND_SIGN}`,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#profileEdit").onclick=()=>openShopEdit();
   $("#themeRow").onclick=()=>openChoice({
@@ -3077,7 +3115,7 @@ function openShopEdit(){
       <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
     <div class="field"><label for="shopPhone">هاتف المحل (اختياري — يظهر بالفواتير)</label>
       <input id="shopPhone" type="tel" inputmode="tel" dir="ltr" style="text-align:left" value="${esc(state.shopPhone||"")}" placeholder="07xxxxxxxxx"></div>
-    <button class="btn btn-primary btn-block" type="submit">حفظ</button>
+    <div class="sticky-confirm"><button class="btn btn-primary btn-block" type="submit">حفظ</button></div>
   </form>
   <div class="sec-head"><h2>شعار المحل</h2></div>
   <div class="flat-list set-group">
@@ -3085,7 +3123,7 @@ function openShopEdit(){
     <button class="set-row danger" id="logoDelete" type="button" ${state.logo?"":"hidden"}><span class="s-ico">${icon("trash")}</span><span class="grow">حذف الشعار<small>يرجع حرف اسم المحل</small></span></button>
   </div>
   <input type="file" id="logoFile" accept="image/*" hidden>
-  <button class="btn btn-ghost btn-block" id="shopEditBack" type="button" style="margin-top:16px">رجوع للإعدادات</button>`);
+  <button class="btn btn-ghost btn-block" id="shopEditBack" type="button" style="margin-top:16px">رجوع للإعدادات</button>`,{back:()=>openSettings()});
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
     state.shopPhone=cleanPhone($("#shopPhone").value);
