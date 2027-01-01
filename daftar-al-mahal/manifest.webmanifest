@@ -1,5 +1,5 @@
 {
- "background_color": "#f6f1e7",
+ "background_color": "#FAF6EE",
  "description": "طلبات وديون زبائن ومخزون على هاتف صاحب المحل، بدون إنترنت.",
  "dir": "rtl",
  "display": "standalone",
@@ -34,5 +34,5 @@
  "scope": "./",
  "short_name": "دفتر المحل",
  "start_url": "./index.html",
- "theme_color": "#0e4f47"
+ "theme_color": "#173F35"
 }

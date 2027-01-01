@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
-<meta name="theme-color" content="#0e4f47">
+<meta name="theme-color" content="#173F35">
 <meta name="daftar-version" content="v9-polish">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -19,13 +19,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --teal:#0e4f47; --teal-2:#14655a; --teal-soft:#e2efe9;
-  --gold:#c99a3c; --gold-soft:#f7ecd2;
-  --bg:#f6f1e7; --card:#fffdf8; --ink:#173b37; --muted:#5c6f68;
-  --line:#e7dfcf; --amber:#a86e14; --amber-bg:#fdf0d3;
+  --teal:#173F35; --teal-2:#21584A; --teal-soft:#E7EFE9;
+  --gold:#C9A227; --gold-soft:#F6EED6;
+  --bg:#FAF6EE; --card:#FFFFFF; --ink:#1C2B26; --muted:#6B7A72;
+  --line:#E7DFCE; --amber:#9A6A12; --amber-bg:#FBF0D7;
   --red:#b3372c; --red-bg:#fbe7e3; --green:#237a52; --green-bg:#e1f2e7;
   --blue:#2b5ea7; --blue-bg:#e3ecf8;
-  --r:20px; --shadow:0 4px 16px rgba(23,59,55,.05);
+  --r:20px; --shadow:0 4px 16px rgba(28,43,38,.05);
   --nav-h:74px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,13 +39,15 @@ body{
 input,textarea,select{-webkit-user-select:text;user-select:text;font-family:inherit;font-size:16px}
 button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
 button:active{transform:scale(.975)}
-:focus-visible{outline:3px solid rgba(201,154,60,.55);outline-offset:2px}
+:focus-visible{outline:3px solid rgba(201,162,39,.55);outline-offset:2px}
 #app{max-width:540px;margin:0 auto;min-height:100dvh;position:relative;background:var(--bg)}
-@media(min-width:620px){#app{box-shadow:0 0 60px rgba(23,59,55,.14)}}
+@media(min-width:620px){#app{box-shadow:0 0 60px rgba(28,43,38,.12)}}
 main{padding:0 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom,0px))}
 /* header */
 header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;align-items:center;gap:12px}
-.logo{width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:linear-gradient(145deg,var(--teal-2),var(--teal));color:#f2c96d;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:var(--shadow)}
+.logo{overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.brand-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--muted);font-weight:700;font-size:13px}.brand-sign i{width:26px;height:26px;border-radius:8px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px}
+.logo{width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:var(--shadow)}
 .head-txt{flex:1;min-width:0}
 .head-txt .hello{font-size:13px;color:var(--muted);font-weight:600}
 .head-txt h1{margin:0;font-size:22px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,8 +69,9 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .tile .t-label svg{width:19px;height:19px}
 .tile .t-num{font-size:30px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
 .tile .t-sub{font-size:13px;font-weight:700;color:var(--muted)}
-.tile.dark{background:linear-gradient(150deg,var(--teal-2),var(--teal));border-color:var(--teal);color:#fff}
-.tile.dark .t-label{color:#bcd8cf}.tile.dark .t-num{color:#f6d488}.tile.dark .t-sub{color:#d7e8e1}
+.tile.dark{background:var(--card);border-color:var(--line);color:var(--ink)}
+.tile.dark .t-label{color:var(--muted)}.tile.dark .t-label svg{color:var(--gold)}
+.tile.dark .t-num{color:var(--teal)}.tile.dark .t-sub{color:var(--muted)}
 .tile.warn .t-num{color:var(--amber)} .tile.danger .t-num{color:var(--red)}
 /* rows / cards */
 .list{display:flex;flex-direction:column;gap:10px}
@@ -109,8 +112,8 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .empty p{margin:0 0 16px;font-weight:700;color:var(--muted)}
 /* buttons */
 .btn{border:0;border-radius:16px;min-height:54px;padding:0 22px;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn-primary{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(14,79,71,.25)}
-.btn-gold{background:var(--gold);color:#fff}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(23,63,53,.22)}
+.btn-gold{background:var(--gold);color:#241C05}
 .btn-soft{background:var(--teal-soft);color:var(--teal)}
 .btn-ghost{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
 .btn-danger{background:var(--red-bg);color:var(--red)}
@@ -118,13 +121,13 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
 .add-btn{width:100%;min-height:56px;border-radius:var(--r);border:1.5px dashed #cbbd97;background:#fbf6ea;color:var(--teal);font-weight:900;font-size:16px;margin-bottom:14px}
 /* bottom nav */
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;background:rgba(255,253,248,.97);border-top:1px solid var(--line);display:flex;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:40}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;background:rgba(250,246,238,.97);border-top:1px solid var(--line);display:flex;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:40}
 nav button{flex:1;border:0;background:none;color:var(--muted);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;border-radius:16px}
 nav button svg{width:25px;height:25px}
 nav button.on{color:var(--teal)}
 nav button.on svg{stroke-width:2.4}
 nav .fab-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav .fab{width:60px;height:60px;border-radius:50%;border:4px solid var(--bg);background:linear-gradient(150deg,var(--teal-2),var(--teal));color:#f6d488;font-size:32px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:-30px;box-shadow:0 10px 24px rgba(14,79,71,.35);flex:0 0 auto;min-height:60px}
+nav .fab{width:60px;height:60px;border-radius:50%;border:4px solid var(--bg);background:#173F35;color:#E9CF7A;font-size:32px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:-30px;box-shadow:0 10px 24px rgba(23,63,53,.30);flex:0 0 auto;min-height:60px}
 nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
 /* sheet */
 .overlay{position:fixed;inset:0;background:rgba(18,42,39,.48);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
@@ -152,9 +155,9 @@ nav .fab-label{font-size:13px;font-weight:800;color:var(--teal)}
 .item-row input{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px;font-weight:700;width:100%;color:var(--ink)}
 .item-row .del{width:44px;height:52px;border-radius:14px;border:0;background:var(--red-bg);color:var(--red);font-size:20px;font-weight:900}
 .item-head{display:grid;grid-template-columns:1fr 74px 104px 44px;gap:8px;font-size:13px;font-weight:900;color:var(--muted);margin-bottom:6px;padding:0 2px}
-.total-box{background:var(--teal);color:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;margin:16px 0}
-.total-box .lbl{font-weight:800;color:#bcd8cf}
-.total-box .val{font-size:26px;font-weight:900;color:#f6d488;font-variant-numeric:tabular-nums}
+.total-box{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+.total-box .lbl{font-weight:800;color:var(--muted)}
+.total-box .val{font-size:26px;font-weight:900;color:var(--teal);font-variant-numeric:tabular-nums}
 .balance-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0}
 .balance-box .line{display:flex;justify-content:space-between;font-weight:800;padding:5px 0}
 .balance-box .line b{font-variant-numeric:tabular-nums}
@@ -218,32 +221,32 @@ details.more[open]>summary{margin-bottom:14px}
 .amt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 /* وضع ليلي هادئ — نفس الهوية */
 html[data-theme="dark"]{
-  --teal:#2a9d84; --teal-2:#35b598; --teal-soft:#173d35;
-  --gold:#e0b65c; --gold-soft:#3a2f18;
-  --bg:#0d1a17; --card:#16251f; --ink:#eef5f0; --muted:#a7bcb2;
-  --line:#2a4038; --amber:#f0b84e; --amber-bg:#3a2c12;
-  --red:#ff8a7a; --red-bg:#40201b; --green:#5fd39a; --green-bg:#173a28;
+  --teal:#8FCDB4; --teal-2:#A5DCC4; --teal-soft:#1D332A;
+  --gold:#D9B84A; --gold-soft:#38301A;
+  --bg:#101A16; --card:#18241E; --ink:#EDF3EE; --muted:#A3B3A9;
+  --line:#2A3A31; --amber:#E8BC5E; --amber-bg:#382D15;
+  --red:#FF9A8A; --red-bg:#3D211C; --green:#6FD3A0; --green-bg:#173528;
   --shadow:0 6px 22px rgba(0,0,0,.35);
 }
-html[data-theme="dark"] nav{background:rgba(18,32,27,.97)}
+html[data-theme="dark"] nav{background:rgba(16,26,22,.97)}
 html[data-theme="dark"] .seg{background:#0a1512}
-html[data-theme="dark"] .seg button.on{background:var(--card);color:#7fe0c3}
-html[data-theme="dark"] .add-btn,html[data-theme="dark"] details.more>summary{background:#12211c;border-color:#3a4a3a;color:#7fe0c3}
+html[data-theme="dark"] .seg button.on{background:var(--card);color:#9ADCC2}
+html[data-theme="dark"] .add-btn,html[data-theme="dark"] details.more>summary{background:#12211c;border-color:#3a4a3a;color:#9ADCC2}
 html[data-theme="dark"] .empty{border-color:#33463d}
 html[data-theme="dark"] .demo-bar{border-color:#5a4a22;color:#f0d488}
 html[data-theme="dark"] .alert-card{border-color:#5a4a22;color:#f0d488}
-html[data-theme="dark"] .tile.dark{background:linear-gradient(150deg,#14524d,#0e3d36);border-color:#1d5a4f}
-html[data-theme="dark"] .total-box{background:#0e3d36}
-html[data-theme="dark"] .btn-primary{background:#177a66}
-html[data-theme="dark"] .chip.on,html[data-theme="dark"] .pick-chip.on{background:#177a66;border-color:#177a66}
-html[data-theme="dark"] .status-grid button.on{background:#177a66;border-color:#177a66}
+html[data-theme="dark"] .tile.dark{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .total-box{background:var(--card)}
+html[data-theme="dark"] .btn-primary{background:#1E5B4A}
+html[data-theme="dark"] .chip.on,html[data-theme="dark"] .pick-chip.on{background:#1E5B4A;border-color:#1E5B4A}
+html[data-theme="dark"] .status-grid button.on{background:#1E5B4A;border-color:#1E5B4A}
 html[data-theme="dark"] .search input::placeholder{color:#7d948a}
 html[data-theme="dark"] .grab{background:#33463d}
 html[data-theme="dark"] .stock-bar{background:#24382f}
 html[data-theme="dark"] .p-cancel{background:#26332d;color:#a7bcb2}
-html[data-theme="dark"] .icon-btn{color:#7fe0c3}
-html[data-theme="dark"] .sec-head button{color:#7fe0c3}
-html[data-theme="dark"] .qty-ctl button,html[data-theme="dark"] .stepper button{color:#7fe0c3}
+html[data-theme="dark"] .icon-btn{color:#9ADCC2}
+html[data-theme="dark"] .sec-head button{color:#9ADCC2}
+html[data-theme="dark"] .qty-ctl button,html[data-theme="dark"] .stepper button{color:#9ADCC2}
 html[data-theme="dark"] .stepper button{background:#0a1512}
 /* تأكيد هادئ عند الحفظ + إبراز المجموع */
 #toast .ok{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#2a9d84;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
@@ -262,7 +265,7 @@ html[data-theme="dark"] .stepper button{background:#0a1512}
 #spotCard{position:fixed;left:16px;top:38%;width:min(332px,calc(100vw - 32px));background:var(--card);
   border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.38);padding:16px 18px 14px;
   transition:top .5s cubic-bezier(.2,0,0,1),left .5s cubic-bezier(.2,0,0,1)}
-#spotCard .s-step{font-size:12.5px;font-weight:800;color:var(--gold)}
+#spotCard .s-step{font-size:12.5px;font-weight:800;color:#8F7114}
 #spotCard h3{margin:2px 0 4px;font-size:19px;font-weight:800;line-height:1.35}
 #spotCard p{margin:0 0 12px;font-size:15.5px;font-weight:600;line-height:1.6;color:var(--ink)}
 #spotCard .s-row{display:flex;align-items:center;gap:8px}
@@ -284,14 +287,14 @@ nav .fab svg{width:30px;height:30px;stroke-width:2.3}
 #spotHole{border:0;box-shadow:0 0 0 9999px rgba(9,31,28,.66)}
 
 .type-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.welcome-ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(145deg,var(--teal-2),var(--teal));color:#f2c96d;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;margin-bottom:14px}
+.welcome-ico{width:64px;height:64px;border-radius:20px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;margin-bottom:14px}
 
 /* v4: ديون أهدأ وقوائم أريح — نفس الهوية */
 .list>.row{content-visibility:auto;contain-intrinsic-size:auto 92px}
 .row .name.stock-name{white-space:normal;line-height:1.4}
 .group-title{font-size:14px;font-weight:900;color:var(--muted);margin:12px 2px 8px}
 .p-fresh{background:var(--blue-bg);color:var(--blue)}
-.avatar.av-1{background:var(--gold-soft);color:#8a6414}
+.avatar.av-1{background:var(--gold-soft);color:#7A5E10}
 .avatar.av-2{background:var(--blue-bg);color:var(--blue)}
 .avatar.av-3{background:#f3e4f0;color:#7d4a72}
 .avatar.av-4{background:var(--green-bg);color:var(--green)}
@@ -317,7 +320,7 @@ html[data-theme="dark"]{--blue:#8db8ec;--blue-bg:#1c2f47}
 html[data-theme="dark"] .avatar.av-1{background:#3a2f18;color:#f0d488}
 html[data-theme="dark"] .avatar.av-3{background:#38263a;color:#e3b8dc}
 html[data-theme="dark"] .pay-prog .bar{background:#24382f}
-html[data-theme="dark"] .pay-quick{color:#7fe0c3}
+html[data-theme="dark"] .pay-quick{color:#9ADCC2}
 html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 /* تقليل الحركة: كتلة v6 أسفل الملف */
 
@@ -343,7 +346,7 @@ html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 .choice-card:active{border-color:var(--teal-2)}
 .trial-bar{display:flex;align-items:center;gap:10px;background:var(--amber-bg);border:1px solid #ecd9a8;border-radius:16px;padding:10px 14px;margin-bottom:14px;font-size:14px;font-weight:600;color:var(--amber)}
 .trial-bar span{flex:1}
-.trial-bar button{border:0;background:var(--teal);color:#fff;font-weight:800;border-radius:12px;min-height:48px;padding:0 16px;font-size:14px}
+.trial-bar button{border:0;background:#173F35;color:#fff;font-weight:800;border-radius:12px;min-height:48px;padding:0 16px;font-size:14px}
 html[data-theme="dark"] .trial-bar{border-color:#5a4a22}
 .lic-usage{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .lic-usage div{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:9px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
@@ -464,8 +467,8 @@ details.more>summary .chev{width:20px;height:20px;flex:0 0 20px;color:var(--mute
   transition:transform .3s cubic-bezier(.2,0,0,1)}
 details.more.is-open>summary{background:var(--teal-soft);border:1.5px solid var(--teal-soft);color:var(--teal)}
 details.more.is-open>summary .chev{transform:rotate(180deg);color:var(--teal)}
-html[data-theme="dark"] details.more.is-open>summary{background:#173d35;border-color:#173d35;color:#7fe0c3}
-html[data-theme="dark"] details.more.is-open>summary .chev{color:#7fe0c3}
+html[data-theme="dark"] details.more.is-open>summary{background:#1D332A;border-color:#1D332A;color:#9ADCC2}
+html[data-theme="dark"] details.more.is-open>summary .chev{color:#9ADCC2}
 .more-body{overflow:hidden}
 details.more[open]>summary{margin-bottom:14px}
 /* ظهور القوائم: تتابع خفيف عند تبديل الشاشة فقط، لا عند البحث أو كل render */
@@ -503,7 +506,7 @@ details.more[open]>summary{margin-bottom:14px}
 <body>
 <div id="app">
   <header>
-    <div class="logo" aria-hidden="true">د</div>
+    <div class="logo" id="shopLogo" aria-hidden="true">د</div>
     <div class="head-txt">
       <div class="hello" id="todayLine">دفترك اليومي</div>
       <h1 id="shopTitle">دفتر المحل</h1>
@@ -585,6 +588,7 @@ function sanitize(raw){
                onboarded: raw?.onboarded===false ? false : true,
                theme: raw?.theme==="dark" ? "dark" : "light",
                businessType: cleanStr(raw?.businessType,30),
+               logo: (typeof raw?.logo==="string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(raw.logo) && raw.logo.length<70000) ? raw.logo : "",
                prefs:{ kind:raw?.prefs?.kind==="استلام"?"استلام":"توصيل",
                        pay:["full","part","credit"].includes(raw?.prefs?.pay)?raw.prefs.pay:"full" },
                customers:[], orders:[], products:[] };
@@ -730,6 +734,36 @@ const NAV = [
   ["home","الرئيسية","home"],["orders","الطلبات","orders"],
   ["fab","إضافة","plus"],["debts","الديون","debts"],["stock","المخزون","stock"]
 ];
+
+/* v9: شعار المحل — حرف الاسم افتراضيًا، أو صورة مرفوعة مضغوطة تنتقل مع الدفتر */
+const shopInitial = () => (state.shopName||"د").trim().charAt(0) || "د";
+function logoHTML(){ return state.logo ? `<img src="${state.logo}" alt="">` : esc(shopInitial()); }
+function paintLogo(){ const el=$("#shopLogo"); if(el) el.innerHTML=logoHTML(); }
+const BRAND_SIGN = `<div class="brand-sign" aria-hidden="true"><i>د</i> دفتر المحل</div>`;
+async function processLogoFile(file){
+  if(!file || !file.type.startsWith("image/")){ toast("هذا الملف مو صورة — اختر صورة شعارك"); return; }
+  if(file.size>10*1024*1024){ toast("الصورة كبيرة هواية — اختر صورة أصغر"); return; }
+  try{
+    const url=URL.createObjectURL(file);
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    URL.revokeObjectURL(url);
+    const side=Math.min(img.naturalWidth,img.naturalHeight);
+    if(!side) throw new Error("bad");
+    let dataUrl="";
+    for(const [px,q] of [[160,.82],[128,.75],[96,.7]]){
+      const cv=document.createElement("canvas"); cv.width=cv.height=px;
+      cv.getContext("2d").drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,px,px);
+      dataUrl=cv.toDataURL("image/webp",q);
+      if(!dataUrl.startsWith("data:image/webp")) dataUrl=cv.toDataURL("image/jpeg",q);
+      if(dataUrl.length<60000) break;
+    }
+    if(!dataUrl || dataUrl.length>=70000){ toast("ما گدرنا نصغر الصورة — جرّب صورة ثانية"); return; }
+    state.logo=dataUrl; save(); render();
+    const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
+    const del=$("#logoDelete"); if(del) del.hidden=false;
+    toast("انحفظ شعار محلك ✓");
+  }catch(e){ toast("ما انقرأت الصورة — جرّب صورة ثانية"); }
+}
 function renderNav(){
   $("#bottomNav").innerHTML = NAV.map(([key,label,ico])=>{
     if(key==="fab") return `<div class="fab-wrap"><button class="fab" id="fabBtn" aria-label="إضافة سريعة">${icon("plus")}</button><span class="fab-label">إضافة</span></div>`;
@@ -741,6 +775,7 @@ function renderNav(){
 let lastRenderedScreen=null, homeFresh=false;
 function render(){
   $("#shopTitle").textContent = state.shopName;
+  paintLogo();
   const d = new Date();
   $("#todayLine").textContent = "اليوم " + d.toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"});
   $("#demoBar").innerHTML = state.demo
@@ -1270,7 +1305,7 @@ function openQuickAdd(){
       <span><b>طلب جديد</b><small>بيع بأصناف لزبون — توصيل أو استلام</small></span></button>
     <button data-q="new-payment"><span class="q-ico" style="background:var(--green-bg);color:var(--green)">${icon("cash")}</span>
       <span><b>تسجيل دفعة</b><small>زبون سدّد جزءًا أو كل دينه</small></span></button>
-    <button data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#8a6414">${icon("debts")}</span>
+    <button data-q="new-debt"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("debts")}</span>
       <span><b>إضافة دين</b><small>مبلغ على الحساب، بلا طلب مفصّل</small></span></button>
     <button data-q="new-product"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("box")}</span>
       <span><b>إضافة منتج / مخزون</b><small>مادة بالمخزون أو زيادة كميتها</small></span></button>
@@ -1740,6 +1775,15 @@ function openSettings(){
       <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
     <button class="btn btn-soft btn-block" type="submit">حفظ الاسم</button>
   </form>
+  <div class="logo-edit" style="margin-top:16px">
+    <div class="logo" id="logoPreview" aria-hidden="true">${logoHTML()}</div>
+    <div class="le-txt"><b>شعار المحل</b><small>يظهر يم اسم محلك. بدون صورة يظهر أول حرف من الاسم.</small></div>
+  </div>
+  <div class="btn-row" style="margin-bottom:6px">
+    <button class="btn btn-soft" id="logoUpload" type="button">${icon("upload")}رفع شعار</button>
+    <button class="btn btn-ghost" id="logoDelete" type="button" ${state.logo?"":"hidden"}>${icon("trash")}حذف الشعار</button>
+  </div>
+  <input type="file" id="logoFile" accept="image/*" hidden>
   <div class="sec-head"><h2>المظهر والجولة</h2></div>
   <div class="seg" id="themeSeg" style="margin-bottom:12px">
     <button type="button" data-theme-pick="light" class="${state.theme!=="dark"?"on":""}">${icon("sun")}فاتح</button>
@@ -1755,7 +1799,8 @@ function openSettings(){
   <div class="sec-head" style="margin-top:28px"><h2>البيانات التجريبية والمسح</h2></div>
   <button class="btn btn-ghost btn-block" id="loadDemo">${icon("box")}تحميل مثال للتجربة</button>
   <p class="hint" style="margin:10px 0 0">تحميل المثال أو الاستيراد يستبدل البيانات الحالية — تقدر تتراجع بعدها مباشرة.</p>
-  <button class="btn btn-danger-outline btn-block" id="clearAll" style="margin-top:20px">${icon("trash")}مسح كل البيانات</button>`);
+  <button class="btn btn-danger-outline btn-block" id="clearAll" style="margin-top:20px">${icon("trash")}مسح كل البيانات</button>
+  ${BRAND_SIGN}`);
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
@@ -1764,6 +1809,11 @@ function openSettings(){
     state.theme=b.dataset.themePick; applyTheme(); save();
     $$("#themeSeg [data-theme-pick]").forEach(x=>x.classList.toggle("on",x===b));
   });
+  $("#logoUpload").onclick=()=>$("#logoFile").click();
+  $("#logoFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) processLogoFile(f); };
+  $("#logoDelete").onclick=()=>{ state.logo=""; save(); render();
+    const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
+    $("#logoDelete").hidden=true; toast("رجعنا لحرف اسم المحل"); };
   $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
   const impBtn=$("#importBtn");
@@ -1810,7 +1860,7 @@ const tour = { step:0, done:false, backup:null, sandbox:false, type:"مواد غ
 function applyTheme(){
   document.documentElement.dataset.theme = state.theme==="dark" ? "dark" : "light";
   const m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.content = state.theme==="dark" ? "#0d1a17" : "#0e4f47";
+  if(m) m.content = state.theme==="dark" ? "#101A16" : "#173F35";
 }
 /* ---------- v8: جولة الإضاءة — تعتيم كامل وفتحة مضيئة حول العنصر ---------- */
 const SPOT_STEPS=[
@@ -1965,7 +2015,7 @@ function finishSheet(){
     <div class="quick">
       <button id="finMine"><span class="q-ico" style="background:var(--teal-soft);color:var(--teal)">${icon("home")}</span>
         <span><b>ابدأ ببياناتي</b><small>يمسح المثال ويبقي اسم محلك وأصنافك</small></span></button>
-      <button id="finDemo"><span class="q-ico" style="background:var(--gold-soft);color:#8a6414">${icon("box")}</span>
+      <button id="finDemo"><span class="q-ico" style="background:var(--gold-soft);color:#7A5E10">${icon("box")}</span>
         <span><b>أبقي المثال للتجربة</b><small>تدرّب عليه، وامسحه متى ما تريد</small></span></button>
     </div>`);
   $("#finMine").onclick=()=>finishTour("mine");
@@ -2311,11 +2361,12 @@ function openActivationSheet(reason=""){
       </div>
     </form>
     <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>
-    <p class="hint" style="margin-top:10px">الكود يشتغل مرة واحدة ويرتبط بحساب ${esc(cloud.user.email||"")} — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا.</p>`
+    ${BRAND_SIGN}<p class="hint" style="margin-top:10px">الكود يشتغل مرة واحدة ويرتبط بحساب ${esc(cloud.user.email||"")} — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا.</p>`
     :`
     <p class="sub">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع دفترك على أي هاتف.</p>
     <button class="btn g-btn btn-block" id="actSignIn">${G_ICON}تسجيل الدخول بـ Google</button>
-    <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>`}`);
+    <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>
+    ${BRAND_SIGN}`}`);
   const si=$("#actSignIn"); if(si) si.onclick=cloudSignIn;
   const form=$("#actForm");
   if(form) form.onsubmit=async e=>{
