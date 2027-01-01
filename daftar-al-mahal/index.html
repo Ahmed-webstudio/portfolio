@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v24.8-wrap">
+<meta name="daftar-version" content="v24.9-swipebar">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -976,6 +976,8 @@ nav .fab:active:not(:disabled){transform:translateY(-12px) scale(.96)}
 .stepper button,.qty-ctl button{display:grid;place-items:center;padding:0;line-height:0}
 .stepper button svg,.qty-ctl button svg{width:18px;height:18px;display:block}
 .trial-bar{align-items:center;gap:12px;padding:13px 14px}
+/* v24.9: كل فقرة الشريط قابلة للسحب، حتى الزر والنصوص؛ العمودي يبقى تمريرًا */
+#trialBar,#trialBar *{touch-action:pan-y}
 .trial-bar .tb-txt{flex:1;min-width:0}
 .trial-bar .tb-txt b{display:block;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap}
 .trial-bar .tb-txt span{display:block;font-size:13px;font-weight:600;line-height:1.55;opacity:.88;margin-top:1px;text-wrap:balance}
@@ -2013,34 +2015,47 @@ function trialBarVisible(){
 }
 function bindTrialSwipe(){
   const bar=$("#trialBar"); if(!bar) return;
-  let x0=null, dx=0, t0=0, moved=false;
+  /* v24.9: السحب يبدأ من أي مكان بالفقرة، حتى زر تفعيل والنصوص.
+     النقر بلا سحب يفتح التفعيل، والسحب يلغي النقر حتى لا يفعّل بالغلط،
+     والحركة العمودية تبقى تمرير صفحة. */
+  let x0=null, y0=0, dx=0, t0=0, pid=null, moved=false, dragging=false;
   bar.addEventListener("pointerdown",e=>{
-    if(e.target.closest("button")) return;
-    x0=e.clientX; dx=0; t0=performance.now(); moved=false;
-    bar.style.transition="none";
-    try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+    x0=e.clientX; y0=e.clientY; dx=0; t0=performance.now();
+    pid=e.pointerId; moved=false; dragging=false;
   });
   bar.addEventListener("pointermove",e=>{
-    if(x0===null) return;
-    dx=Math.max(0, e.clientX-x0);
-    if(dx>6) moved=true;
+    if(x0===null || e.pointerId!==pid) return;
+    const raw=e.clientX-x0, dy=e.clientY-y0;
+    if(!dragging){
+      if(raw>8 && raw>Math.abs(dy)*1.2){
+        dragging=true; moved=true;
+        bar.style.transition="none";
+        try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+      }else if(Math.abs(dy)>10 && Math.abs(dy)>Math.max(raw,0)){
+        x0=null; pid=null; return; /* تمرير عمودي: اترك الصفحة تتحرك */
+      }else return;
+    }
+    dx=Math.max(0, raw);
     bar.style.transform=`translateX(${dx}px)`;
     bar.style.opacity=String(Math.max(0, 1-dx/230));
   });
-  const end=()=>{
-    if(x0===null) return;
+  const end=e=>{
+    if(x0===null || (e && e.pointerId!==pid)) return;
     const vel=dx/Math.max(performance.now()-t0,1);
-    x0=null;
-    if(dx>90 || (dx>45 && vel>0.55)){
+    const wasDragging=dragging;
+    x0=null; pid=null; dragging=false;
+    if(wasDragging && (dx>90 || (dx>45 && vel>0.55))){
       bar.style.transition=reducedMotion()?"opacity .15s":"transform .24s ease-out,opacity .24s ease-out";
       bar.style.transform="translateX(112%)"; bar.style.opacity="0";
       try{ localStorage.setItem(TRIAL_HIDE_KEY,String(Date.now())); }catch(err){}
       setTimeout(()=>bar.remove(), reducedMotion()?160:250);
-    }else{
+    }else if(wasDragging){
       bar.style.transition=reducedMotion()?"none":"transform .26s cubic-bezier(.2,0,0,1),opacity .26s";
       bar.style.transform=""; bar.style.opacity="";
     }
     dx=0;
+    /* إن ما وصل نقر بعد السحب، لا تعلّق الحالة على النقرة الجاية */
+    if(moved) setTimeout(()=>{ moved=false; },350);
   };
   bar.addEventListener("pointerup",end);
   bar.addEventListener("pointercancel",end);
