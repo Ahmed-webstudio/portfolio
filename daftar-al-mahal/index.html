@@ -6,10 +6,10 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v16.1-fab">
+<meta name="daftar-version" content="v17-wallet-icon">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1155,7 +1155,7 @@ const NAV = [
 const shopInitial = () => (state.shopName||"د").trim().charAt(0) || "د";
 function logoHTML(){ return state.logo ? `<img src="${state.logo}" alt="">` : esc(shopInitial()); }
 function paintLogo(){ const el=$("#shopLogo"); if(el) el.innerHTML=logoHTML(); }
-const BRAND_SIGN = `<div class="brand-sign" aria-hidden="true"><i>د</i> دفتر المحل</div>`;
+const BRAND_SIGN = `<div class="brand-sign" aria-hidden="true"><i><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><rect x="150" y="104" width="230" height="120" rx="18" fill="#C9A227" transform="rotate(-7 265 164)"/><rect x="92" y="168" width="328" height="238" rx="40" fill="#FAF6EE"/><rect x="338" y="252" width="96" height="70" rx="35" fill="#C9A227"/><circle cx="386" cy="287" r="17" fill="#173F35"/></svg></i> دفتر المحل</div>`;
 async function processLogoFile(file){
   if(!file || !file.type.startsWith("image/")){ toast("هذا الملف مو صورة — اختر صورة شعارك"); return; }
   if(file.size>10*1024*1024){ toast("الصورة كبيرة هواية — اختر صورة أصغر"); return; }
