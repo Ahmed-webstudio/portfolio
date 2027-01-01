@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v9-polish">
+<meta name="daftar-version" content="v10-lists">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -498,6 +498,73 @@ details.more[open]>summary{margin-bottom:14px}
   .overlay,#toast{transition:opacity .15s ease-out}
   details.more>summary .chev{transition:none}
 }
+
+/* v10: قوائم احترافية — صفوف مسطحة بفواصل شعرية (بحث Pinterest البصري) */
+.flat-list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.flat-list>.row{position:relative;background:transparent;border:0;border-radius:0;box-shadow:none;
+  min-height:64px;padding:11px 16px;gap:12px;content-visibility:visible}
+.flat-list>.row:not(:first-child)::after{content:"";position:absolute;top:0;
+  inset-inline-start:72px;inset-inline-end:0;height:1px;background:var(--line)}
+.flat-list>.row:active:not(:disabled){transform:none;background:var(--teal-soft)}
+html[data-theme="dark"] .flat-list>.row:active:not(:disabled){background:#1D332A}
+.flat-list .avatar{width:44px;height:44px;flex:0 0 44px;font-size:17px}
+.flat-list .row .name{font-size:16px;line-height:1.35}
+.flat-list .row .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  -webkit-line-clamp:1;font-size:13px;line-height:1.45}
+.flat-list .amount{min-width:86px;text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.flat-list .amount b{font-size:16.5px;line-height:1.3}
+.flat-list .amount .pill{font-size:11.5px;padding:1px 9px;line-height:1.65}
+.flat-list .amount .pill::before{width:6px;height:6px}
+.flat-list .amount .amt-sub{font-size:12px;color:var(--muted);font-weight:600}
+.group-title{margin:20px 4px 8px;font-size:13.5px;letter-spacing:.1px}
+.group-title:first-of-type{margin-top:6px}
+/* ديون: الرصيد يتلون للمتأخر فقط، تقدم رفيع، دفعة هادئة */
+.flat-list>.row.debt-card{flex-direction:column;align-items:stretch;gap:5px;padding:10px 16px 11px}
+.debt-main{min-height:46px}
+.amt-late{color:var(--red)} .amt-wait{color:var(--amber)} .amt-settled{color:var(--green)}
+.debt-foot{padding-inline-start:56px}
+.pay-prog .bar{height:4px}
+.pay-quick{min-height:44px;padding:0 15px;border-radius:12px;font-size:14px}
+/* مخزون: حرف المادة، كمية ملونة، شريط رفيع، +5 هادئ */
+.stock-ava{border-radius:14px;background:var(--teal-soft);color:var(--teal)}
+.stock-main{border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px;min-width:0;flex:1;display:flex;gap:12px;align-items:center}
+.stock-end{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.stock-end .q{font-size:19px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.q-ok{color:var(--green)} .q-low{color:var(--amber)} .q-out{color:var(--red)}
+.stock-end .q-sub{font-size:11.5px;color:var(--muted);font-weight:600}
+.add5{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--teal-soft);
+  color:var(--teal);font-weight:800;font-size:14.5px;flex:0 0 auto}
+html[data-theme="dark"] .add5{color:#9ADCC2}
+.stock-bar{height:4px;margin-top:7px;background:#eee5d0}
+.flat-list .stock-bar{position:absolute;bottom:0;inset-inline-start:72px;inset-inline-end:16px;margin:0;border-radius:99px 99px 0 0}
+/* تنبيه الرئيسية بنفس لغة الصفوف */
+.alert-row .avatar{background:var(--amber-bg);color:var(--amber)}
+.alert-row .avatar svg{width:23px;height:23px}
+.row-chev{flex:0 0 auto;color:var(--muted);display:flex}
+.row-chev svg{width:20px;height:20px;transform:scaleX(-1)}
+/* فراغ: أيقونة باهتة كبيرة، جملة واحدة، زر واحد */
+.empty{background:transparent;border:0;border-radius:0;padding:42px 22px 30px}
+.empty .e-ico{width:76px;height:76px;border-radius:50%;background:var(--teal-soft);
+  color:var(--teal);opacity:.75;margin-bottom:14px}
+.empty .e-ico svg{width:36px;height:36px}
+.empty p{font-size:15.5px;margin-bottom:18px}
+/* إعدادات: صفوف بفواصل شعرية داخل أقسامها */
+.set-row{width:100%;display:flex;align-items:center;gap:12px;background:transparent;border:0;
+  min-height:58px;padding:10px 16px;text-align:right;color:var(--ink);font-weight:700;font-size:15.5px;position:relative}
+.set-row:not(:first-child)::after{content:"";position:absolute;top:0;inset-inline-start:62px;inset-inline-end:0;height:1px;background:var(--line)}
+.set-row .s-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--teal-soft);
+  color:var(--teal);display:flex;align-items:center;justify-content:center}
+.set-row .s-ico svg{width:19px;height:19px}
+.set-row .grow{flex:1;min-width:0}
+.set-row small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.set-row:active{transform:none;background:var(--teal-soft)}
+html[data-theme="dark"] .set-row:active{background:#1D332A}
+.set-row.danger{color:var(--red)}
+.set-row.danger .s-ico{background:var(--red-bg);color:var(--red)}
+/* سجل حركات الزبون بنفس اللغة */
+.ledger.flat-list>.row{min-height:58px}
+#view.enter .flat-list{animation:rise .32s cubic-bezier(.2,0,0,1) both}
+@media(prefers-reduced-motion:reduce){#view.enter .flat-list{animation:none}}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -573,7 +640,8 @@ const ICONS = {
   trash:'<path d="M4.5 6.5h15M9.5 6V4.6A1.6 1.6 0 0 1 11.1 3h1.8a1.6 1.6 0 0 1 1.6 1.6V6"/><path d="M6.5 6.5l.9 12.1A2 2 0 0 0 9.4 20.5h5.2a2 2 0 0 0 2-1.9l.9-12.1M10 10.5v6M14 10.5v6"/>',
   check:'<path d="M4.5 12.6l5 5L19.5 6.8"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/>',
-  swipe:'<path d="M5 6l5 6-5 6M12 6l5 6-5 6"/>'
+  swipe:'<path d="M5 6l5 6-5 6M12 6l5 6-5 6"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>'
 };
 const icon = (name, size) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${size?` width="${size}" height="${size}"`:""}>${ICONS[name]||""}</svg>`;
 
@@ -794,17 +862,16 @@ function emptyState(ico, text, btnLabel, action){
   return `<div class="empty"><div class="e-ico">${icon(ico)}</div><p>${text}</p>
     ${btnLabel?`<button class="btn btn-primary" data-action="${action}">${btnLabel}</button>`:""}</div>`;
 }
-function orderRow(o){
-  const [payTxt,payCls] = payState(o);
-  const itemsTxt = o.items.map(i=>i.name).join("، ");
+function orderRow(o, showDate=false){
+  const itemsTxt = o.items[0].name + (o.items.length>1 ? ` +${o.items.length-1}` : "");
+  const rem = o.status!=="ملغي" ? orderRemaining(o) : 0;
+  const meta = [itemsTxt, rem>0?"باقي "+money(rem):"", o.kind, showDate?fmtDate(o.date):""].filter(Boolean).join(" · ");
   return `<button class="row" data-order="${o.id}">
-    <span class="avatar">${esc(initials(o.customerName))}</span>
+    <span class="avatar ${avatarClass(o.customerName)}">${esc(initials(o.customerName))}</span>
     <span class="grow"><span class="name">${esc(o.customerName)}</span>
-      <span class="meta" style="display:block">${esc(itemsTxt)} · ${o.kind} · ${fmtDate(o.date)}</span>
-      <span class="pills"><span class="pill ${STATUS_CLASS[o.status]}">${o.status}</span>
-      <span class="pill ${payCls}">${payTxt}${orderRemaining(o)>0 && o.status!=="ملغي" ? " · باقي "+money(orderRemaining(o)) : ""}</span></span>
-    </span>
-    <span class="amount"><b>${money(o.total)}</b><span class="meta">د.ع</span></span>
+      <span class="meta">${esc(meta)}</span></span>
+    <span class="amount"><b>${money(o.total)}</b>
+      <span class="pill ${STATUS_CLASS[o.status]}">${o.status}</span></span>
   </button>`;
 }
 
@@ -838,12 +905,14 @@ function viewHome(){
     </button>
   </div>
   ${low.length?`<div class="sec-head"><h2>يحتاج انتباهك</h2></div>
-    <button class="alert-card" data-go="stock" data-chip="ناقص">${icon("alert")}
-      <span><b>${low.length} ${low.length===1?"مادة ناقصة":"مواد ناقصة"} بالمخزون</b>
-      <small>${esc(low.slice(0,3).map(p=>p.name).join("، "))}${low.length>3?" وغيرها":""}</small></span>
-    </button>`:""}
+    <div class="flat-list"><button class="row alert-row" data-go="stock" data-chip="ناقص">
+      <span class="avatar">${icon("alert")}</span>
+      <span class="grow"><span class="name">${low.length} ${low.length===1?"مادة ناقصة":"مواد ناقصة"} بالمخزون</span>
+      <span class="meta">${esc(low.slice(0,3).map(p=>p.name).join("، "))}${low.length>3?" وغيرها":""}</span></span>
+      <span class="row-chev">${icon("chev")}</span>
+    </button></div>`:""}
   <div class="sec-head"><h2>آخر الطلبات</h2><button data-go="orders">عرض الكل</button></div>
-  ${recent.length?`<div class="list">${recent.map(orderRow).join("")}</div>`
+  ${recent.length?`<div class="flat-list">${recent.map(o=>orderRow(o,true)).join("")}</div>`
     : emptyState("orders","ما عندك طلبات بعد. سجل أول طلب بضغطة وحدة.","طلب جديد","new-order")}`;
 }
 function viewOrders(){
@@ -859,27 +928,31 @@ function viewOrders(){
   <div class="search">${icon("search")}<input id="orderSearch" type="search" placeholder="ابحث باسم الزبون أو الصنف" value="${esc(filters.orderQ)}" aria-label="بحث الطلبات"></div>
   <div class="chips">${chips.map(c=>`<button class="chip ${filters.orders===c?"on":""}" data-chip-orders="${c}">${c}</button>`).join("")}</div>
   ${list.length? (filters.orders==="الكل"&&!q
-      ? [["اليوم",list.filter(o=>o.date>=todayISO())],["قبل اليوم",list.filter(o=>o.date<todayISO())]]
+      ? [["اليوم",list.filter(o=>o.date>=todayISO())],["أمس",list.filter(o=>o.date===todayISO(new Date(Date.now()-864e5)))],
+         ["قبل ذلك",list.filter(o=>o.date<todayISO(new Date(Date.now()-864e5)))]]
           .filter(g=>g[1].length)
-          .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="list">${g.map(orderRow).join("")}</div>`).join("")
-      : `<div class="list">${list.map(orderRow).join("")}</div>`)
+          .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="flat-list">${g.map(o=>orderRow(o,t==="قبل ذلك")).join("")}</div>`).join("")
+      : `<div class="flat-list">${list.map(o=>orderRow(o,true)).join("")}</div>`)
     : emptyState("orders", q||filters.orders!=="الكل" ? "ما لكينا طلبات بهذا البحث." : "ما عندك طلبات بعد.","طلب جديد","new-order")}`;
 }
 function debtRow(c){
   const info=debtInfo(c), [pillTxt,pillCls]=debtPill(info);
+  const amtCls = info.bal<=0 ? "amt-settled" : info.age>30 ? "amt-late" : info.age>14 ? "amt-wait" : "";
+  const meta = info.bal<=0 ? "لا دين عليه"
+    : info.lastPay ? `آخر دفعة ${agoText(daysAgo(info.lastPay))}`
+    : `بدون دفعات · من ${info.age} يوم`;
   return `<div class="row debt-card">
     <button class="debt-main" data-customer="${c.id}" aria-label="فتح سجل ${esc(c.name)}">
       <span class="avatar ${avatarClass(c.name)}">${esc(initials(c.name))}</span>
       <span class="grow"><span class="name">${esc(c.name)}</span>
-        <span class="meta" style="display:block">${info.lastPay?`آخر دفعة ${agoText(daysAgo(info.lastPay))}`:"بدون دفعات بعد"}</span>
-        <span class="pills"><span class="pill ${pillCls}">${pillTxt}</span></span></span>
-      <span class="amount"><b${info.bal<=0?' style="color:var(--green)"':""}>${info.bal>0?money(info.bal):"مسدد"}</b>
-        <span class="meta">${info.bal>0?"د.ع باقي":"لا دين عليه"}</span></span>
+        <span class="meta">${meta}</span></span>
+      <span class="amount"><b class="${amtCls}">${info.bal>0?money(info.bal):"مسدد"}</b>
+        <span class="pill ${pillCls}">${pillTxt}</span></span>
     </button>
-    ${(info.pct!==null||info.bal>0)?`<div class="debt-foot">
+    ${info.bal>0?`<div class="debt-foot">
       ${info.pct!==null?`<span class="pay-prog"><span class="bar"><i style="width:${info.pct}%"></i></span>
         <small>سدد ${info.pct}٪ من ${money(info.debt)}</small></span>`:`<span class="pay-prog"></span>`}
-      ${info.bal>0?`<button class="pay-quick" data-pay-customer="${c.id}">تسجيل دفعة</button>`:""}
+      <button class="pay-quick" data-pay-customer="${c.id}">تسجيل دفعة</button>
     </div>`:""}
   </div>`;
 }
@@ -911,7 +984,7 @@ function viewDebts(){
   </div>
   <div class="search">${icon("search")}<input id="debtSearch" type="search" placeholder="ابحث باسم الزبون" value="${esc(filters.debtQ)}" aria-label="بحث الزبائن"></div>
   <div class="chips">${["الكل","عليهم دين","متأخر","الأقدم","مسددين"].map(c=>`<button class="chip ${filters.debtChip===c?"on":""}" data-chip-debts="${c}">${c}</button>`).join("")}</div>
-  ${list.length?`<div class="list">${list.map(x=>debtRow(x.c)).join("")}</div>`
+  ${list.length?`<div class="flat-list">${list.map(x=>debtRow(x.c)).join("")}</div>`
     : emptyState("debts", emptyTxt, "إضافة دين","new-debt")}`;
 }
 function stockState(p){
@@ -921,19 +994,18 @@ function stockState(p){
 }
 function stockRow(p){
   const [txt,cls,barCls,pct]=stockState(p);
-  return `<div class="row" style="align-items:flex-start">
-    <button class="grow" data-product="${p.id}" style="border:0;background:none;text-align:right;padding:0;color:inherit;min-height:48px;min-width:0">
-      <span class="name stock-name">${esc(p.name)}</span>
-      <span class="meta" style="display:block">الحد الأدنى ${p.min}${p.price?" · "+money(p.price)+" د.ع":""}</span>
-      <span class="pills"><span class="pill ${cls}">${txt}</span></span>
-      <span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>
-    </button>
-    <span class="qty-ctl">
-      <button data-qty-minus="${p.id}" aria-label="إنقاص ${esc(p.name)}">−</button>
-      <span class="q">${p.qty}</span>
-      <button data-qty-plus="${p.id}" aria-label="زيادة ${esc(p.name)}">+</button>
-      <button data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}" style="font-size:15px;width:50px">+5</button>
-    </span>
+  const qCls = barCls==="out" ? "q-out" : barCls==="low" ? "q-low" : "q-ok";
+  return `<div class="row" style="flex-direction:column;align-items:stretch;gap:0">
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="stock-main" data-product="${p.id}" aria-label="فتح ${esc(p.name)}">
+        <span class="avatar stock-ava">${esc(initials(p.name))}</span>
+        <span class="grow"><span class="name">${esc(p.name)}</span>
+          <span class="meta">${[p.price?money(p.price)+" د.ع":"", p.min?"ينبهك عند "+p.min:""].filter(Boolean).join(" · ")}</span></span>
+      </button>
+      <span class="stock-end"><span class="q ${qCls}">${p.qty}</span><span class="q-sub">${txt}</span></span>
+      <button class="add5" data-qty-add5="${p.id}" aria-label="إضافة 5 إلى ${esc(p.name)}">+5</button>
+    </div>
+    <span class="stock-bar ${barCls}" style="display:block"><i style="width:${pct}%"></i></span>
   </div>`;
 }
 function viewStock(){
@@ -948,8 +1020,8 @@ function viewStock(){
     ? [["يحتاج إضافة",list.filter(p=>p.min>0&&p.qty<=p.min)],
        ["متوفر",list.filter(p=>!(p.min>0&&p.qty<=p.min))]]
         .filter(g=>g[1].length)
-        .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="list">${g.map(stockRow).join("")}</div>`).join("")
-    : `<div class="list">${list.map(stockRow).join("")}</div>`;
+        .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="flat-list">${g.map(stockRow).join("")}</div>`).join("")
+    : `<div class="flat-list">${list.map(stockRow).join("")}</div>`;
   return `<h2 class="page-title">المخزون</h2>
   <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة</p>
   <div class="search">${icon("search")}<input id="stockSearch" type="search" placeholder="ابحث باسم المادة" value="${esc(filters.stockQ)}" aria-label="بحث المخزون"></div>
@@ -1522,7 +1594,7 @@ function openCustomerDetail(id){
     : wa
     ? `<a class="btn btn-wa btn-block" id="custWa" href="https://wa.me/${wa}?text=${waMsg}" target="_blank" rel="noopener" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب بالمبلغ</a>`
     : `<button class="btn btn-wa btn-block" id="custWaAdd" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب — أضف رقم الزبون</button>`):""}
-  ${entries.length?`<div class="list ledger">${entries.map(e=>`
+  ${entries.length?`<div class="flat-list ledger">${entries.map(e=>`
     <div class="row"><span class="grow">
       <span class="name" style="font-size:16px">${e.type==="debt"?"دين":"دفعة"}${e.note?" — "+esc(e.note):""}</span>
       <span class="meta" style="display:block">${fmtDate(e.date)}</span></span>
@@ -1789,17 +1861,20 @@ function openSettings(){
     <button type="button" data-theme-pick="light" class="${state.theme!=="dark"?"on":""}">${icon("sun")}فاتح</button>
     <button type="button" data-theme-pick="dark" class="${state.theme==="dark"?"on":""}">${icon("moon")}ليلي</button>
   </div>
-  <button class="btn btn-soft btn-block" id="replayTour">${icon("tour")}جولة تعريفية</button>
+  <div class="flat-list"><button class="set-row" id="replayTour"><span class="s-ico">${icon("tour")}</span><span class="grow">جولة تعريفية<small>شرح سريع لأزرار التطبيق</small></span><span class="row-chev">${icon("chev")}</span></button></div>
   <div class="sec-head"><h2>النسخة الاحتياطية</h2></div>
   <p class="sub">صدّر نسخة واحفظها عندك. إذا بدلت هاتفك، استوردها ويرجع دفترك كامل.</p>
-  <div class="btn-row" style="margin-bottom:12px">
-    <button class="btn btn-soft" id="exportBtn">${icon("download")}تصدير نسخة</button>
-    <button class="btn btn-ghost" id="importBtn">${icon("upload")}استيراد نسخة</button>
+  <div class="flat-list">
+    <button class="set-row" id="exportBtn"><span class="s-ico">${icon("download")}</span><span class="grow">تصدير نسخة<small>احفظ نسخة من دفترك عندك</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="importBtn"><span class="s-ico">${icon("upload")}</span><span class="grow" id="importLbl">استيراد نسخة<small>رجّع دفترك من نسخة محفوظة</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
   <div class="sec-head" style="margin-top:28px"><h2>البيانات التجريبية والمسح</h2></div>
-  <button class="btn btn-ghost btn-block" id="loadDemo">${icon("box")}تحميل مثال للتجربة</button>
-  <p class="hint" style="margin:10px 0 0">تحميل المثال أو الاستيراد يستبدل البيانات الحالية — تقدر تتراجع بعدها مباشرة.</p>
-  <button class="btn btn-danger-outline btn-block" id="clearAll" style="margin-top:20px">${icon("trash")}مسح كل البيانات</button>
+  <div class="flat-list">
+    <button class="set-row" id="loadDemo"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل البيانات الحالية — وتقدر تتراجع</small></span><span class="row-chev">${icon("chev")}</span></button>
+  </div>
+  <div class="flat-list" style="margin-top:22px">
+    <button class="set-row danger" id="clearAll"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح الطلبات والديون والمخزون من هذا الهاتف</small></span></button>
+  </div>
   ${BRAND_SIGN}`);
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
@@ -1817,7 +1892,7 @@ function openSettings(){
   $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
   const impBtn=$("#importBtn");
-  if(!state.demo && !isActive()) impBtn.innerHTML=icon("upload")+"استيراد نسخة — بعد التفعيل";
+  if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة — بعد التفعيل<small>ينفتح بعد تفعيل دفترك</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
   $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("انحملت البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>{ snapshot();
