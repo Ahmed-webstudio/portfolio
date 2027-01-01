@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v24-swipe">
+<meta name="daftar-version" content="v24.1-hint">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -553,9 +553,11 @@ details.more[open]>summary{margin-bottom:14px}
   inset-inline-start:72px;inset-inline-end:0;height:1px;background:var(--line)}
 .flat-list>.row:active:not(:disabled){transform:none;background:var(--teal-soft)}
 html[data-theme="dark"] .flat-list>.row:active:not(:disabled){background:#1D332A}
-/* v24: حذف بالسحب من اليسار لليمين */
-.swipe-hint{font-size:12px;font-weight:600;color:var(--muted);margin:-4px 4px 6px;text-align:left}
-.swipe-hint+.group-title{margin-top:4px}
+/* v24.1: ملاحظة الحذف مقابيل عنوان المجموعة بنفس السطر، أحمر هادئ من لوحة الموقع */
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 4px 8px}
+.group-head.first{margin-top:8px}
+.group-head .group-title{margin:0}
+.swipe-hint{font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
 .swipe-wrap{position:relative;overflow:hidden;background:#B3261E}
 .swipe-del{direction:ltr;position:absolute;top:0;bottom:0;left:0;width:96px;display:flex;align-items:center;gap:4px;
   padding-left:12px;color:#fff;font-weight:800;font-size:14px;opacity:0;pointer-events:none}
@@ -1800,7 +1802,9 @@ function emptyState(ico, text, btnLabel, action){
   return `<div class="empty"><div class="e-ico">${icon(ico)}</div><p>${text}</p>
     ${btnLabel?`<button class="btn btn-primary" data-action="${action}">${btnLabel}</button>`:""}</div>`;
 }
-const SWIPE_HINT=`<p class="swipe-hint">للحذف، اسحب من اليسار لليمين</p>`;
+const SWIPE_HINT=`<span class="swipe-hint">للحذف، اسحب من اليسار لليمين</span>`;
+const groupHead=(t,first=false,hint=false)=>`<div class="group-head${first?" first":""}"><h3 class="group-title">${t}</h3>${hint?SWIPE_HINT:""}</div>`;
+const hintHead=()=>`<div class="group-head first"><span></span>${SWIPE_HINT}</div>`;
 function swipeWrap(kind,id,inner){
   return `<div class="swipe-wrap" data-swipe="${kind}:${id}"><span class="swipe-del" aria-hidden="true">${icon("trash")}حذف</span>${inner}</div>`;
 }
@@ -1880,13 +1884,12 @@ function viewOrders(){
   <p class="page-sub">${openOrders().length} طلب مفتوح · مبيعات اليوم ${money(todaySales())} د.ع</p>
   ${searchHTML("orderSearch","orderQ","ابحث باسم الزبون أو الصنف","بحث الطلبات")}
   <div class="chips">${chips.map(c=>`<button class="chip ${filters.orders===c?"on":""}" data-chip-orders="${c}">${c}</button>`).join("")}</div>
-  ${list.length?SWIPE_HINT:""}
   ${list.length? (filters.orders==="الكل"&&!q
       ? [["اليوم",list.filter(o=>o.date>=todayISO())],["أمس",list.filter(o=>o.date===todayISO(new Date(Date.now()-864e5)))],
          ["قبل ذلك",list.filter(o=>o.date<todayISO(new Date(Date.now()-864e5)))]]
           .filter(g=>g[1].length)
-          .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="flat-list">${g.map(o=>orderRow(o,t==="قبل ذلك")).join("")}</div>`).join("")
-      : `<div class="flat-list">${list.map(o=>orderRow(o,true)).join("")}</div>`)
+          .map(([t,g],i)=>`${groupHead(t,i===0,i===0)}<div class="flat-list">${g.map(o=>orderRow(o,t==="قبل ذلك")).join("")}</div>`).join("")
+      : `${hintHead()}<div class="flat-list">${list.map(o=>orderRow(o,true)).join("")}</div>`)
     : emptyState("orders", q||filters.orders!=="الكل" ? "ما لكينا طلبات بهذا البحث. جرّب اسمًا أقصر، أو سجل طلبًا جديدًا." : "ما عندك طلبات بعد. اضغط طلب جديد وسجل أول بيع بضغطة وحدة.","طلب جديد","new-order")}`;
 }
 function debtRow(c){
@@ -1939,8 +1942,7 @@ function viewDebts(){
   </div>
   ${searchHTML("debtSearch","debtQ","ابحث باسم الزبون","بحث الزبائن")}
   <div class="chips">${["الكل","عليهم دين","متأخر","الأقدم","مسددين"].map(c=>`<button class="chip ${filters.debtChip===c?"on":""}" data-chip-debts="${c}">${c}</button>`).join("")}</div>
-  ${list.length?SWIPE_HINT:""}
-  ${list.length?`<div class="flat-list">${list.map(x=>debtRow(x.c)).join("")}</div>`
+  ${list.length?`${hintHead()}<div class="flat-list">${list.map(x=>debtRow(x.c)).join("")}</div>`
     : emptyState("debts", emptyTxt, "إضافة دين","new-debt")}`;
 }
 function stockState(p){
@@ -1979,13 +1981,12 @@ function viewStock(){
        ["كمية غير مضبوطة — انحفظت من البيع",list.filter(p=>p.learned)],
        ["متوفر",list.filter(p=>!p.learned&&!(p.min>0&&p.qty<=p.min))]]
         .filter(g=>g[1].length)
-        .map(([t,g])=>`<h3 class="group-title">${t}</h3><div class="flat-list">${g.map(stockRow).join("")}</div>`).join("")
-    : `<div class="flat-list">${list.map(stockRow).join("")}</div>`;
+        .map(([t,g],i)=>`${groupHead(t,i===0,i===0)}<div class="flat-list">${g.map(stockRow).join("")}</div>`).join("")
+    : `${hintHead()}<div class="flat-list">${list.map(stockRow).join("")}</div>`;
   return `<h2 class="page-title">المخزون</h2>
   <p class="page-sub">${state.products.length} مادة · ${lowStock().length} ناقصة تحتاج إضافة${state.products.some(p=>p.learned)?` · ${state.products.filter(p=>p.learned).length} كميتها غير مضبوطة`:""}</p>
   ${searchHTML("stockSearch","stockQ","ابحث باسم المادة","بحث المخزون")}
   <div class="chips">${["الكل","ناقص","نفد","متوفر"].map(c=>`<button class="chip ${filters.stockChip===c?"on":""}" data-chip-stock="${c}">${c}</button>`).join("")}</div>
-  ${list.length?SWIPE_HINT:""}
   ${list.length?body
     : emptyState("stock", q||filters.stockChip!=="الكل"?"ما لكينا مواد بهذا البحث. جرّب اسمًا أقصر، أو أضف المادة.":"مخزونك فارغ، وما يحتاج تدخل كل منتجاتك: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة.","إضافة منتج","new-product")}`;
 }
