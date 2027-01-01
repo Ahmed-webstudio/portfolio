@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v24.1-hint">
+<meta name="daftar-version" content="v24.2-pay">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -3138,7 +3138,7 @@ function openMoneyForm(type,customerId="",orderId=""){
       opts.push(["full","المبلغ كامل",full]);
       if(full>=2000) opts.push(["half","نصفه",Math.round(full/2)]);
     }
-    (isPay?[5000,10000,25000,50000]:[250,500,1000,1500,2000,2500])
+    [250,500,1000,1500,2000,2500]
       .forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
     opts.push(["custom","مبلغ آخر…",0]);
     if(amountMode==="full") amount=full;
