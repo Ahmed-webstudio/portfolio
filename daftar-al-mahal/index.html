@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v10.2-keyboard">
+<meta name="daftar-version" content="v11-paper">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -73,6 +73,25 @@ header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;a
 .tile.dark .t-label{color:var(--muted)}.tile.dark .t-label svg{color:var(--gold)}
 .tile.dark .t-num{color:var(--teal)}.tile.dark .t-sub{color:var(--muted)}
 .tile.warn .t-num{color:var(--amber)} .tile.danger .t-num{color:var(--red)}
+/* v11: بطاقة ملخص خضراء واحدة مزخرفة بهدوء — الزخرفة داخلها فقط، لا ورا القوائم */
+.summary-card{position:relative;overflow:hidden;margin-top:16px;border-radius:24px;color:#fff;
+  background:linear-gradient(180deg,#1D4E40 0%,#173F35 55%,#12332B 100%);
+  box-shadow:0 12px 28px rgba(23,63,53,.20);display:grid;grid-template-columns:1fr 1fr}
+.summary-card .orn{position:absolute;top:-58px;inset-inline-end:-58px;width:190px;height:190px;opacity:.07;pointer-events:none}
+.summary-card .orn *{fill:none;stroke:#E9CF7A;stroke-width:1.4}
+.summary-half{position:relative;z-index:1;border:0;background:none;color:#fff;text-align:right;
+  padding:18px 18px 16px;min-height:118px;display:flex;flex-direction:column;gap:2px;width:100%}
+.summary-half + .summary-half{border-inline-start:1px solid rgba(255,255,255,.14)}
+.summary-half .t-label{font-size:14px;font-weight:800;color:#CFE4DC;display:flex;align-items:center;gap:7px}
+.summary-half .t-label svg{width:19px;height:19px;color:#E9CF7A}
+.summary-half .t-num{font-size:30px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums;color:#fff}
+.summary-half.debt .t-num{color:#F6D488}
+.summary-half .t-sub{font-size:13px;font-weight:700;color:rgba(255,255,255,.74)}
+.tiles .tile.soft-open{background:#EFF5F0}.tiles .tile.soft-low{background:#FBF3E2}
+html[data-theme="dark"] .summary-card{background:linear-gradient(180deg,#164034 0%,#102E26 55%,#0B231C 100%);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+html[data-theme="dark"] .summary-card .orn{opacity:.05}
+html[data-theme="dark"] .tiles .tile.soft-open{background:#182A21}
+html[data-theme="dark"] .tiles .tile.soft-low{background:#2A2415}
 /* rows / cards */
 .list{display:flex;flex-direction:column;gap:10px}
 .row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);width:100%;text-align:right;color:var(--ink);display:flex;gap:12px;align-items:center;min-height:72px}
@@ -473,7 +492,7 @@ html[data-theme="dark"] details.more.is-open>summary .chev{color:#9ADCC2}
 details.more[open]>summary{margin-bottom:14px}
 /* ظهور القوائم: تتابع خفيف عند تبديل الشاشة فقط، لا عند البحث أو كل render */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#view.enter .tiles>.tile,#view.enter .list>.row{animation:rise .32s cubic-bezier(.2,0,0,1) both}
+#view.enter .summary-card,#view.enter .tiles>.tile,#view.enter .list>.row{animation:rise .32s cubic-bezier(.2,0,0,1) both}
 #view.enter .tiles>.tile:nth-child(2),#view.enter .list>.row:nth-child(2){animation-delay:40ms}
 #view.enter .tiles>.tile:nth-child(3),#view.enter .list>.row:nth-child(3){animation-delay:80ms}
 #view.enter .tiles>.tile:nth-child(4),#view.enter .list>.row:nth-child(4){animation-delay:120ms}
@@ -905,23 +924,26 @@ function viewHome(){
     ? `<div class="trial-bar" id="trialBar" role="note" aria-label="نسخة تجريبية — اسحب يمينًا للإخفاء"><span>أنت بالنسخة التجريبية — فعّل دفترك حتى يفتح كل شيء والمزامنة. <small style="opacity:.75">اسحبها يمينًا حتى تخفيها</small></span><span class="tb-swipe" aria-hidden="true">${icon("swipe")}</span><button id="trialActivate">${icon("key",18)} تفعيل</button></div>` : "";
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
   return `${trialStrip}
-  <div class="tiles">
-    <button class="tile" data-go="orders" data-chip="مفتوحة">
-      <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
-      <span class="t-num" data-count="open" data-value="${open.length}">0</span>
-      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد يحتاج تجهيز</span>
-    </button>
-    <button class="tile danger" data-go="debts" data-chip="عليهم دين">
-      <span class="t-label">${icon("debts")} ديون باقية</span>
-      <span class="t-num" data-count="debt" data-value="${totalDebt()}">0</span>
-      <span class="t-sub">دينار · ${state.customers.filter(c=>balance(c)>0).length} زبون</span>
-    </button>
-    <button class="tile dark" data-go="orders" data-chip="اليوم">
+  <div class="summary-card">
+    <svg class="orn" viewBox="0 0 200 200" aria-hidden="true"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="78"/></svg>
+    <button class="summary-half" data-go="orders" data-chip="اليوم">
       <span class="t-label">${icon("cash")} مبيعات اليوم</span>
       <span class="t-num" data-count="sales" data-value="${todaySales()}">0</span>
       <span class="t-sub">دينار · ${state.orders.filter(o=>o.date===todayISO()&&o.status!=="ملغي").length} طلب</span>
     </button>
-    <button class="tile ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
+    <button class="summary-half debt" data-go="debts" data-chip="عليهم دين">
+      <span class="t-label">${icon("debts")} ديون باقية</span>
+      <span class="t-num" data-count="debt" data-value="${totalDebt()}">0</span>
+      <span class="t-sub">دينار · ${state.customers.filter(c=>balance(c)>0).length} زبون</span>
+    </button>
+  </div>
+  <div class="tiles">
+    <button class="tile soft-open" data-go="orders" data-chip="مفتوحة">
+      <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
+      <span class="t-num" data-count="open" data-value="${open.length}">0</span>
+      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد يحتاج تجهيز</span>
+    </button>
+    <button class="tile soft-low ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
       <span class="t-label">${icon("stock")} مخزون ناقص</span>
       <span class="t-num" data-count="low" data-value="${low.length}">0</span>
       <span class="t-sub">${low.filter(p=>p.qty===0).length} نفد · ${low.filter(p=>p.qty>0).length} قارب يخلص</span>
