@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v21.1-keyboard-align">
+<meta name="daftar-version" content="v21.2-keyboard">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -2102,94 +2102,98 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
   top.addEventListener("pointercancel",end);
 })();
 
-/* v20.3: تكيّف الورقة مع الكيبورد بنيويًا — الورقة نفسها تأخذ موضع المنفذ
-   المرئي وارتفاعه، فيبقى الحقل والزر فوق الكيبورد بأي سلوك متصفح:
-   overlays (innerHeight ثابت)، resizes (innerHeight ينكمش)، أو إزاحة offsetTop.
-   v20.1 فشلت على هاتف أحمد لأن تعويض bottom=innerHeight-vv.height صار صفرًا
-   حين انكمش innerHeight مع الكيبورد، وبقيت الورقة ممتدة خلفه. */
+/* v21.2: مراقبة مستمرة لا أحداث متقطعة — لقطتا أحمد بعد v21.1 أظهرتا الورقة
+   ثابتة بزوايا مستديرة والحقل مقصوصًا تحت الكيبورد، أي أن حالة kb-open لم
+   تُفعَّل/لم تصل على هاتفه أصلًا (أحداث visualViewport لا تصل دائمًا كما
+   بالمحاكاة، والمتصفح يزيح الصفحة نفسها أثناء حركة الكيبورد وبعدها).
+   الحل المختلف جذريًا: ما دام حقل مركزًا، حلقة requestAnimationFrame تقرأ
+   المنفذ المرئي كل إطار وتثبّت الورقة inline بموضعه وارتفاعه وتمرر الحقل
+   حتى يلاصق أسفله أعلى الكيبورد/زر التأكيد — بلا اعتماد على حدث واحد. */
 (function wireKeyboard(){
   const vv=window.visualViewport;
-  let fullVisible=vv?vv.height:innerHeight, lastW=innerWidth, timers=[], syncTimers=[], rafId=0;
-  const GAP=12; /* مسافة أسفل الحقل عن أعلى الكيبورد/زر التأكيد */
-  function animateScroll(get,set,target){
-    cancelAnimationFrame(rafId);
-    const from=get(), delta=target-from;
-    if(Math.abs(delta)<2){ set(target); return; }
-    if(reducedMotion()){ set(target); return; }
-    const t0=performance.now(), dur=200;
-    const step=now=>{
-      const p=Math.min((now-t0)/dur,1), e=1-Math.pow(1-p,3);
-      set(from+delta*e);
-      if(p<1) rafId=requestAnimationFrame(step);
-    };
-    rafId=requestAnimationFrame(step);
+  const GAP=12;
+  let baseline=vv?vv.height:innerHeight, lastW=innerWidth;
+  let rafId=0, watching=false, stopAt=0, lastAlignKey="";
+  const isField=el=>el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  function vvRect(){
+    return vv?{top:vv.offsetTop||0,height:vv.height}
+             :{top:0,height:innerHeight};
   }
-  /* v21.1: محاذاة تلقائية — أسفل الحقل المركز يلاصق أعلى الكيبورد
-     (أو زر التأكيد الثابت فوقه) بمسافة GAP، مثل لقطتي أحمد، بلا أن
-     يصعّد أو ينزّل الصفحة بيده. العنوان فوق الحقل يبقى ظاهرًا قدر الإمكان. */
-  function ensureFieldVisible(el){
-    if(!el || !document.contains(el) || document.activeElement!==el) return;
-    if(!document.body.classList.contains("kb-open")) return;
-    const sh=$("#sheet");
-    const kbTop=(vv?(vv.offsetTop||0):0)+(vv?vv.height:innerHeight);
-    if(sheetOpen && sh.contains(el)){
-      const body=$("#sheetBody"), foot=$("#sheetFoot");
-      const br=body.getBoundingClientRect();
-      let limitBottom=Math.min(br.bottom,kbTop)-GAP;
-      if(foot && !foot.hidden) limitBottom=Math.min(limitBottom,foot.getBoundingClientRect().top-GAP);
-      const fr=el.getBoundingClientRect();
-      /* الهدف: أسفل الحقل عند limitBottom؛ إن دفع عنوانه خارج الأعلى
-         قلّل الصعود حتى يبقى أعلى الحقل وسياقه داخل الجسم */
-      let delta=fr.bottom-limitBottom;
-      const topLimit=br.top+46;
-      if(fr.top-delta<topLimit) delta=fr.top-topLimit;
-      if(Math.abs(delta)>2){
-        const target=Math.max(0,Math.min(body.scrollTop+delta,body.scrollHeight-body.clientHeight));
-        animateScroll(()=>body.scrollTop,v=>{body.scrollTop=v;},target);
-      }
+  function clearSheetInline(){
+    const sh=$("#sheet"); if(!sh) return;
+    sh.style.top=""; sh.style.height=""; sh.style.maxHeight="";
+    sh.style.bottom=""; sh.style.borderRadius=""; sh.style.transition="";
+  }
+  function frame(){
+    rafId=0;
+    const el=document.activeElement;
+    const now=performance.now();
+    if(!isField(el)){
+      /* لا حقل مركز: حدّث خط الأساس (ارتفاع بلا كيبورد) وأوقف بعد مهلة */
+      const r=vvRect();
+      if(innerWidth!==lastW){ lastW=innerWidth; baseline=r.height; }
+      else if(r.height>baseline) baseline=r.height;
+      if(now<stopAt){ rafId=requestAnimationFrame(frame); return; }
+      watching=false;
+      document.body.classList.remove("kb-open");
+      clearSheetInline();
       return;
     }
-    /* حقول خارج الأوراق: بحث وأسماء ومبالغ بالشاشات الرئيسية */
-    const fr=el.getBoundingClientRect();
-    let delta=fr.bottom-(kbTop-GAP);
-    if(fr.top-delta<70) delta=fr.top-70;
-    if(Math.abs(delta)>2){
-      const target=Math.max(0,scrollY+delta);
-      animateScroll(()=>scrollY,v=>scrollTo(0,v),target);
-    }
-  }
-  function scheduleEnsure(){
-    timers.forEach(clearTimeout); timers=[];
-    const el=document.activeElement;
-    if(!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-    [0,90,240,450,750].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
-  }
-  function syncViewport(){
-    if(innerWidth!==lastW){ lastW=innerWidth; fullVisible=vv?vv.height:innerHeight; }
-    const h=vv?vv.height:innerHeight;
-    const top=vv?(vv.offsetTop||0):0;
-    if(h>fullVisible) fullVisible=h;
-    const kbOpen=(fullVisible-h)>80;
+    const r=vvRect();
+    const kbTop=r.top+r.height;
+    const kbOpen=(baseline-r.height)>80;
+    document.body.classList.toggle("kb-open",kbOpen);
     const root=document.documentElement.style;
-    root.setProperty("--vv-h",Math.round(h)+"px");
-    root.setProperty("--vv-top",Math.round(top)+"px");
-    root.setProperty("--kb","0px");
-    root.setProperty("--kb-h",kbOpen?Math.round(fullVisible-h)+"px":"0px");
-    document.body.classList.toggle("kb-open", kbOpen);
-    scheduleEnsure();
+    root.setProperty("--vv-h",Math.round(r.height)+"px");
+    root.setProperty("--vv-top",Math.round(r.top)+"px");
+    root.setProperty("--kb-h",kbOpen?Math.round(baseline-r.height)+"px":"0px");
+    if(kbOpen){
+      const sh=$("#sheet");
+      if(sheetOpen && sh && sh.contains(el)){
+        /* تثبيت الورقة inline كل إطار: تتبع المنفذ المرئي مهما أزاح
+           المتصفح الصفحة، وزر التأكيد يبقى فوق الكيبورد دائمًا */
+        sh.style.transition="none";
+        sh.style.top=r.top+"px";
+        sh.style.bottom="auto";
+        sh.style.height=r.height+"px";
+        sh.style.maxHeight=r.height+"px";
+        sh.style.borderRadius="0";
+        const body=$("#sheetBody"), foot=$("#sheetFoot");
+        const br=body.getBoundingClientRect();
+        let limit=Math.min(br.bottom,kbTop)-GAP;
+        if(foot && !foot.hidden) limit=Math.min(limit,foot.getBoundingClientRect().top-GAP);
+        const fr=el.getBoundingClientRect();
+        const alignKey=(el.id||el.name||"")+"|"+r.top+"|"+r.height+"|"+Math.round(limit);
+        if(alignKey===lastAlignKey){ rafId=requestAnimationFrame(frame); return; }
+        let delta=fr.bottom-limit;
+        /* لا تدفع أعلى الحقل خارج الجسم */
+        if(fr.top-delta<br.top+8) delta=fr.top-(br.top+8);
+        if(Math.abs(delta)>1){
+          const max=Math.max(0,body.scrollHeight-body.clientHeight);
+          body.scrollTop=Math.max(0,Math.min(body.scrollTop+delta,max));
+        }
+        lastAlignKey=alignKey;
+      } else {
+        const fr=el.getBoundingClientRect();
+        let delta=fr.bottom-(kbTop-GAP);
+        if(fr.top-delta<70) delta=fr.top-70;
+        if(Math.abs(delta)>1) scrollTo(0,Math.max(0,scrollY+delta));
+      }
+    } else {
+      clearSheetInline();
+    }
+    rafId=requestAnimationFrame(frame);
   }
-  function scheduleSync(){
-    syncTimers.forEach(clearTimeout); syncTimers=[];
-    [0,60,150,300,500,800].forEach(ms=>syncTimers.push(setTimeout(syncViewport,ms)));
+  function watch(){
+    stopAt=performance.now()+600;
+    if(!watching){ watching=true; rafId=requestAnimationFrame(frame); }
   }
-  if(vv){ vv.addEventListener("resize",syncViewport); vv.addEventListener("scroll",syncViewport); }
-  window.addEventListener("resize",syncViewport);
-  window.addEventListener("orientationchange",scheduleSync);
-  document.addEventListener("focusin",e=>{
-    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) scheduleSync();
-  });
-  document.addEventListener("focusout",()=>setTimeout(syncViewport,80));
-  syncViewport();
+  document.addEventListener("focusin",e=>{ if(isField(e.target)) watch(); });
+  document.addEventListener("focusout",()=>{ stopAt=performance.now()+600; watch(); });
+  if(vv){ vv.addEventListener("resize",watch); vv.addEventListener("scroll",watch); }
+  window.addEventListener("resize",watch);
+  window.addEventListener("orientationchange",()=>{ baseline=vv?vv.height:innerHeight; lastW=innerWidth; watch(); });
+  watch();
 })();
 /* التوسيع والطي: النص يتبدل، شيفرون يدور، ارتفاع ناعم، aria-expanded صادق */
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
