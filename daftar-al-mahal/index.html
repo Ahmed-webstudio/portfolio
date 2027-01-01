@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v21-learns">
+<meta name="daftar-version" content="v21.1-keyboard-align">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -611,7 +611,11 @@ html[data-theme="dark"] .set-row:active{background:#1D332A}
 /* v20.3: بنية ورقة flex، ومع الكيبورد تصير الورقة نفسها بحجم المنفذ المرئي وموضعه
    (top=offsetTop وheight=visualViewport.height) لا تعويض bottom وحده الذي فشل
    على هاتف أحمد الحقيقي حين انكمش innerHeight مع الكيبورد فصار التعويض صفرًا */
-:root{--kb:0px;--vv-h:100dvh;--vv-top:0px}
+:root{--kb:0px;--vv-h:100dvh;--vv-top:0px;--kb-h:0px}
+body.kb-open main{padding-bottom:calc(var(--nav-h) + 34px + var(--kb-h))}
+/* v21.1: مساحة تمرير إضافية مع الكيبورد حتى يقدر أي حقل يلاصق أعلاه
+   حتى لو محتوى الورقة قصيرًا أو الحقل بأعلاها */
+body.kb-open #sheetBody::before,body.kb-open #sheetBody::after{content:"";display:block;height:42dvh}
 .sheet{display:flex;flex-direction:column;overflow:hidden;padding:0;
   bottom:var(--kb);max-height:min(92dvh,calc(var(--vv-h) - 8px))}
 body.kb-open .sheet{top:var(--vv-top);bottom:auto;
@@ -2105,48 +2109,72 @@ if(history.state?.daftarSheet){ try{ history.replaceState(null,""); }catch(e){} 
    حين انكمش innerHeight مع الكيبورد، وبقيت الورقة ممتدة خلفه. */
 (function wireKeyboard(){
   const vv=window.visualViewport;
-  let fullVisible=vv?vv.height:innerHeight, lastW=innerWidth, timers=[], syncTimers=[];
+  let fullVisible=vv?vv.height:innerHeight, lastW=innerWidth, timers=[], syncTimers=[], rafId=0;
+  const GAP=12; /* مسافة أسفل الحقل عن أعلى الكيبورد/زر التأكيد */
+  function animateScroll(get,set,target){
+    cancelAnimationFrame(rafId);
+    const from=get(), delta=target-from;
+    if(Math.abs(delta)<2){ set(target); return; }
+    if(reducedMotion()){ set(target); return; }
+    const t0=performance.now(), dur=200;
+    const step=now=>{
+      const p=Math.min((now-t0)/dur,1), e=1-Math.pow(1-p,3);
+      set(from+delta*e);
+      if(p<1) rafId=requestAnimationFrame(step);
+    };
+    rafId=requestAnimationFrame(step);
+  }
+  /* v21.1: محاذاة تلقائية — أسفل الحقل المركز يلاصق أعلى الكيبورد
+     (أو زر التأكيد الثابت فوقه) بمسافة GAP، مثل لقطتي أحمد، بلا أن
+     يصعّد أو ينزّل الصفحة بيده. العنوان فوق الحقل يبقى ظاهرًا قدر الإمكان. */
   function ensureFieldVisible(el){
-    if(!el || !document.contains(el)) return;
+    if(!el || !document.contains(el) || document.activeElement!==el) return;
+    if(!document.body.classList.contains("kb-open")) return;
     const sh=$("#sheet");
-    if(!sheetOpen || !sh.contains(el)){
-      if(document.body.classList.contains("kb-open"))
-        el.scrollIntoView({block:"center",behavior:"auto"});
+    const kbTop=(vv?(vv.offsetTop||0):0)+(vv?vv.height:innerHeight);
+    if(sheetOpen && sh.contains(el)){
+      const body=$("#sheetBody"), foot=$("#sheetFoot");
+      const br=body.getBoundingClientRect();
+      let limitBottom=Math.min(br.bottom,kbTop)-GAP;
+      if(foot && !foot.hidden) limitBottom=Math.min(limitBottom,foot.getBoundingClientRect().top-GAP);
+      const fr=el.getBoundingClientRect();
+      /* الهدف: أسفل الحقل عند limitBottom؛ إن دفع عنوانه خارج الأعلى
+         قلّل الصعود حتى يبقى أعلى الحقل وسياقه داخل الجسم */
+      let delta=fr.bottom-limitBottom;
+      const topLimit=br.top+46;
+      if(fr.top-delta<topLimit) delta=fr.top-topLimit;
+      if(Math.abs(delta)>2){
+        const target=Math.max(0,Math.min(body.scrollTop+delta,body.scrollHeight-body.clientHeight));
+        animateScroll(()=>body.scrollTop,v=>{body.scrollTop=v;},target);
+      }
       return;
     }
-    const body=$("#sheetBody"), foot=$("#sheetFoot");
-    /* حدود الظهور من جسم الورقة وزرها الثابت نفسهما بعد تثبيت الورقة
-       بالمنفذ المرئي، لا من حسابات منفذ قد تختلف باختلاف المتصفح */
-    for(let i=0;i<4;i++){
-      const fr=el.getBoundingClientRect(), br=body.getBoundingClientRect();
-      let limitBottom=br.bottom-14;
-      if(foot && !foot.hidden) limitBottom=Math.min(limitBottom,foot.getBoundingClientRect().top-12);
-      const limitTop=br.top+10;
-      let delta=0;
-      if(fr.height>limitBottom-limitTop) delta=fr.top-limitTop; /* حقل طويل: بدايته ظاهرة */
-      else if(fr.bottom>limitBottom) delta=fr.bottom-limitBottom;
-      else if(fr.top<limitTop) delta=fr.top-limitTop;
-      if(Math.abs(delta)<1) break;
-      body.scrollTop+=delta;
+    /* حقول خارج الأوراق: بحث وأسماء ومبالغ بالشاشات الرئيسية */
+    const fr=el.getBoundingClientRect();
+    let delta=fr.bottom-(kbTop-GAP);
+    if(fr.top-delta<70) delta=fr.top-70;
+    if(Math.abs(delta)>2){
+      const target=Math.max(0,scrollY+delta);
+      animateScroll(()=>scrollY,v=>scrollTo(0,v),target);
     }
   }
   function scheduleEnsure(){
     timers.forEach(clearTimeout); timers=[];
     const el=document.activeElement;
     if(!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-    [0,60,200,400,700,1000].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
+    [0,90,240,450,750].forEach(ms=>timers.push(setTimeout(()=>ensureFieldVisible(el),ms)));
   }
   function syncViewport(){
     if(innerWidth!==lastW){ lastW=innerWidth; fullVisible=vv?vv.height:innerHeight; }
     const h=vv?vv.height:innerHeight;
     const top=vv?(vv.offsetTop||0):0;
     if(h>fullVisible) fullVisible=h;
-    /* الكيبورد مفتوح إذا انكمش المرئي عن كامل ارتفاعه، مهما فعل innerHeight */
     const kbOpen=(fullVisible-h)>80;
     const root=document.documentElement.style;
     root.setProperty("--vv-h",Math.round(h)+"px");
     root.setProperty("--vv-top",Math.round(top)+"px");
     root.setProperty("--kb","0px");
+    root.setProperty("--kb-h",kbOpen?Math.round(fullVisible-h)+"px":"0px");
     document.body.classList.toggle("kb-open", kbOpen);
     scheduleEnsure();
   }
