@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v22.2-order">
+<meta name="daftar-version" content="v23-debt">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -3004,7 +3004,7 @@ function openMoneyForm(type,customerId="",orderId=""){
   const defaultCust=customerId||order?.customerId||(!isPay&&!state.customers.length?"__new":"");
   openSheet(`${sheetHead(isPay?"تسجيل دفعة":"إضافة دين",
     order?`باقي طلب ${esc(order.customerName)}: ${money(orderRemaining(order))} د.ع`
-         :isPay?"المس الزبون والمبلغ، وخلاص.":"مبلغ على حساب زبون، بدون طلب.")}
+         :isPay?"المس الزبون والمبلغ، وخلاص.":"الزبون، المبلغ، شنو اشترى — وخلاص.")}
   <form id="moneyForm" novalidate>
     ${customerPickerHTML("m",{selected:defaultCust,allowNew:!isPay,onlyDebt:isPay})}
     <div class="field"><label>${isPay?"مبلغ الدفعة":"مبلغ الدين"}</label>
@@ -3015,12 +3015,14 @@ function openMoneyForm(type,customerId="",orderId=""){
         <div class="amt-read" id="amtRead"></div>
       </div>
     </div>
+    ${isPay?"":`<div class="field"><label for="mNote">شنو اشترى؟</label>
+      <input id="mNote" placeholder="مثال: معجون" autocomplete="off"></div>`}
     <div class="balance-box" id="moneyPreview"></div>
     <details class="more" data-more="تفاصيل إضافية|تفاصيل أقل"><summary>تفاصيل إضافية</summary>
       <div class="grid2">
         <div class="field"><label for="mDate">التاريخ</label><input id="mDate" type="date" value="${todayISO()}"></div>
-        <div class="field"><label for="mNote">${isPay?"ملاحظة":"السبب"} (اختياري)</label>
-          <input id="mNote" placeholder="${isPay?"نقدًا / تحويل":"مثال: بضاعة على الحساب"}"></div>
+        ${isPay?`<div class="field"><label for="mNote">ملاحظة (اختياري)</label>
+          <input id="mNote" placeholder="نقدًا / تحويل"></div>`:""}
       </div>
     </details>
     <div class="sticky-confirm">
@@ -3042,8 +3044,8 @@ function openMoneyForm(type,customerId="",orderId=""){
       opts.push(["full","المبلغ كامل",full]);
       if(full>=2000) opts.push(["half","نصفه",Math.round(full/2)]);
     }
-    [5000,10000,25000,50000].forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
-    if(!isPay) opts.push(["fixed100000","100,000",100000]);
+    (isPay?[5000,10000,25000,50000]:[250,500,1000,1500,2000,2500])
+      .forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
     opts.push(["custom","مبلغ آخر…",0]);
     if(amountMode==="full") amount=full;
     if(amountMode==="half") amount=Math.round(full/2);
@@ -3063,17 +3065,22 @@ function openMoneyForm(type,customerId="",orderId=""){
     const bal=currentBalance();
     const after=isPay?bal-amount:bal+amount;
     const balTxt=v=>v>0?money(v)+" د.ع":v<0?"رصيد له "+money(-v)+" د.ع":"مسدد";
-    $("#moneyPreview").innerHTML=`
+    $("#moneyPreview").innerHTML=isPay?`
       <div class="line"><span>${bal<0?"رصيد الزبون الآن":"المتبقي على الزبون الآن"}</span><b>${balTxt(bal)}</b></div>
-      <div class="line"><span>${isPay?"الدفعة":"الدين الجديد"}</span><b>${isPay?"−":"+"}${money(amount)} د.ع</b></div>
+      <div class="line"><span>الدفعة</span><b>−${money(amount)} د.ع</b></div>
       <div class="line after"><span>${after<0?"يصير رصيدًا له":"المتبقي بعدها"}</span>
         <b style="color:${after>0?"var(--red)":"var(--green)"}">${after===0?"مسدد بالكامل":balTxt(after)}</b></div>
-      ${isPay&&amount>Math.max(bal,0)&&amount>0?`<div class="hint" style="color:var(--amber);font-weight:800">الدفعة أكبر من دينه بـ ${money(amount-Math.max(bal,0))} د.ع — من تسجلها نسألك عن الزايد.</div>`:""}`;
-    $("#mSubmit").textContent=(isPay?"تسجيل الدفعة":"تسجيل الدين")+(amount>0?" · "+money(amount)+" د.ع":"");
+      ${amount>Math.max(bal,0)&&amount>0?`<div class="hint" style="color:var(--amber);font-weight:800">الدفعة أكبر من دينه بـ ${money(amount-Math.max(bal,0))} د.ع — من تسجلها نسألك عن الزايد.</div>`:""}`
+      :`<div class="line after" style="border:0;padding:0"><span>المتبقي عليه بعدها</span>
+        <b style="color:${after>0?"var(--red)":"var(--green)"}">${after===0?"مسدد بالكامل":balTxt(after)}</b></div>`;
+    const custName=findCustomer(picker.get())?.name||cleanStr($("#mNewName")?.value,60);
+    $("#mSubmit").textContent=(isPay?"تسجيل الدفعة":"تسجيل الدين")
+      +(amount>0?" "+money(amount)+" د.ع":"")+(!isPay&&custName?" على "+custName:"");
   };
   picker.onChange(()=>{ amountMode=""; amount=0; const cw=$("#amtCustomWrap"); if(cw) cw.style.display="none"; paint(); });
   $("#amtCustom").oninput=()=>{ amount=cleanMoney($("#amtCustom").value); paint(); };
   wireAmtRead("#amtCustom","#amtRead");
+  $("#mNewName")?.addEventListener("input",paint);
   paint();
   const doMoneySubmit=(finalAmount=amount)=>{
     if(finalAmount<=0){ toastErr(isPay?"المس مبلغ الدفعة":"المس مبلغ الدين"); return; }
