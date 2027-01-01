@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v21.3-share">
+<meta name="daftar-version" content="v22-tour-crop">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1034,6 +1034,15 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12
 body.kb-open #probText{max-height:30dvh}
 #sheetFoot .foot-stack{display:grid;gap:10px}
 #sheetFoot .foot-stack .btn{min-height:56px}
+/* v22: اقتصاص الشعار */
+.crop-stage{position:relative;width:min(100%,340px);aspect-ratio:1;margin:6px auto 14px;border-radius:26px;overflow:hidden;background:#0e241e;touch-action:none;cursor:grab;box-shadow:var(--shadow)}
+.crop-stage:active{cursor:grabbing}
+.crop-stage img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
+.crop-frame{position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),inset 0 0 0 5px rgba(23,63,53,.35);pointer-events:none}
+.crop-zoom{display:flex;align-items:center;gap:12px;margin:4px 2px 16px;color:var(--muted);font-weight:800}
+.crop-zoom input{flex:1;accent-color:#173F35;height:44px}
+.crop-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.crop-btns .btn{min-height:56px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1636,23 +1645,61 @@ async function processLogoFile(file){
   try{
     const url=URL.createObjectURL(file);
     const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
-    URL.revokeObjectURL(url);
-    const side=Math.min(img.naturalWidth,img.naturalHeight);
-    if(!side) throw new Error("bad");
+    if(!img.naturalWidth||!img.naturalHeight) throw new Error("bad");
+    openLogoCrop(img,url);
+  }catch(e){ toastErr("ما انقرأت الصورة — جرّب صورة ثانية"); }
+}
+/* v22: شاشة اقتصاص الشعار — سحب بإصبع، تكبير بإصبعين أو بالمنزلق، ولا ينحفظ إلا بالتأكيد */
+function openLogoCrop(img,url){
+  openSheet(`${sheetHead("قصّ شعار محلك","اسحب الصورة بإصبعك، وكبّرها أو صغّرها بإصبعين حتى تضبط داخل الإطار.")}
+  <div class="crop-stage" id="cropStage"><img id="cropImg" src="${url}" alt=""><div class="crop-frame"></div></div>
+  <div class="crop-zoom"><span>تصغير</span><input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="تكبير الشعار"><span>تكبير</span></div>
+  <div class="sticky-confirm"><div class="crop-btns">
+    <button class="btn btn-ghost" id="cropCancel" type="button">إلغاء</button>
+    <button class="btn btn-primary" id="cropOk" type="button">اعتماد الشعار</button>
+  </div></div>`,{back:()=>{ URL.revokeObjectURL(url); openShopEdit(); }});
+  const stage=$("#cropStage"), im=$("#cropImg"), zoom=$("#cropZoom");
+  let S=stage.clientWidth, base=Math.max(S/img.naturalWidth,S/img.naturalHeight);
+  let scale=base, x=(S-img.naturalWidth*scale)/2, y=(S-img.naturalHeight*scale)/2;
+  const clamp=()=>{ const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+    x=Math.min(0,Math.max(S-w,x)); y=Math.min(0,Math.max(S-h,y)); };
+  const paint=()=>{ clamp(); im.style.width=img.naturalWidth*scale+"px"; im.style.height=img.naturalHeight*scale+"px";
+    im.style.transform=`translate(${x}px,${y}px)`; zoom.value=String(scale/base); };
+  const setScale=(ns,cx=S/2,cy=S/2)=>{ ns=Math.min(base*4,Math.max(base,ns));
+    x=cx-(cx-x)*(ns/scale); y=cy-(cy-y)*(ns/scale); scale=ns; paint(); };
+  paint();
+  zoom.oninput=()=>setScale(base*parseFloat(zoom.value));
+  const pts=new Map(); let lastMid=null,lastDist=0;
+  stage.addEventListener("pointerdown",e=>{ stage.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); lastMid=null; lastDist=0; });
+  stage.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const arr=[...pts.values()], r=stage.getBoundingClientRect();
+    if(arr.length===1){ if(lastMid){ x+=arr[0].x-lastMid.x; y+=arr[0].y-lastMid.y; paint(); }
+      lastMid={x:arr[0].x,y:arr[0].y}; }
+    else if(arr.length>=2){ const mid={x:(arr[0].x+arr[1].x)/2,y:(arr[0].y+arr[1].y)/2};
+      const dist=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);
+      if(lastMid&&lastDist){ x+=mid.x-lastMid.x; y+=mid.y-lastMid.y;
+        setScale(scale*(dist/lastDist),mid.x-r.left,mid.y-r.top); }
+      lastMid=mid; lastDist=dist; } });
+  const end=e=>{ pts.delete(e.pointerId); lastMid=null; lastDist=0; };
+  stage.addEventListener("pointerup",end); stage.addEventListener("pointercancel",end);
+  $("#cropCancel").onclick=()=>{ URL.revokeObjectURL(url); openShopEdit(); };
+  $("#cropOk").onclick=()=>{
+    const srcSide=S/scale, sx=-x/scale, sy=-y/scale;
     let dataUrl="";
     for(const [px,q] of [[160,.82],[128,.75],[96,.7]]){
       const cv=document.createElement("canvas"); cv.width=cv.height=px;
-      cv.getContext("2d").drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,px,px);
+      cv.getContext("2d").drawImage(img,sx,sy,srcSide,srcSide,0,0,px,px);
       dataUrl=cv.toDataURL("image/webp",q);
       if(!dataUrl.startsWith("data:image/webp")) dataUrl=cv.toDataURL("image/jpeg",q);
       if(dataUrl.length<60000) break;
     }
-    if(!dataUrl || dataUrl.length>=70000){ toastErr("ما گدرنا نصغر الصورة — جرّب صورة ثانية"); return; }
-    state.logo=dataUrl; save(); render();
-    const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
-    const del=$("#logoDelete"); if(del) del.hidden=false;
+    URL.revokeObjectURL(url);
+    if(!dataUrl || dataUrl.length>=70000){ toastErr("ما گدرنا نصغر الصورة — جرّب صورة ثانية"); openShopEdit(); return; }
+    state.logo=dataUrl; save(); render(); openShopEdit();
     toast("تم حفظ شعار محلك");
-  }catch(e){ toastErr("ما انقرأت الصورة — جرّب صورة ثانية"); }
+  };
 }
 function renderNav(){
   $("#bottomNav").innerHTML = NAV.map(([key,label,ico])=>{
@@ -2276,7 +2323,7 @@ function toast(msg, withUndo=false, opts={}){
   t.innerHTML=`<span class="${err?"err":"ok"}" aria-hidden="true">${icon(err?"alert":"check",15)}</span><span style="flex:1">${esc(msg)}</span>${withUndo?'<button id="undoBtn">تراجع</button>':""}`;
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove("show"), withUndo?6000:3600);
+  toastTimer=setTimeout(()=>t.classList.remove("show"), withUndo?4500:3000);
   const u=$("#undoBtn");
   if(u) u.onclick=()=>{ if(undoSnapshot){ state=sanitize(JSON.parse(undoSnapshot)); undoSnapshot=null; save(); render(); } t.classList.remove("show"); toast("تم التراجع — رجعنا مثل ما كان"); if(opts.onUndo) opts.onUndo(); };
 }
@@ -3244,7 +3291,7 @@ function openShopEdit(){
   </form>
   <div class="sec-head"><h2>شعار المحل</h2></div>
   <div class="flat-list set-group">
-    <button class="set-row" id="logoUpload" type="button"><span class="s-ico">${icon("upload")}</span><span class="grow">رفع شعار<small>صورة من هاتفك، تنقص مربعة وتنضغط وحدها</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="logoUpload" type="button"><span class="s-ico">${icon("upload")}</span><span class="grow">رفع شعار<small>صورة من هاتفك، تقصّها وتكبّرها بإصبعك حتى تضبط</small></span><span class="row-chev">${icon("chev")}</span></button>
     <button class="set-row danger" id="logoDelete" type="button" ${state.logo?"":"hidden"}><span class="s-ico">${icon("trash")}</span><span class="grow">حذف الشعار<small>يرجع حرف اسم المحل</small></span></button>
   </div>
   <input type="file" id="logoFile" accept="image/*" hidden>
@@ -3306,15 +3353,15 @@ function applyTheme(){
 /* ---------- v8: جولة الإضاءة — تعتيم كامل وفتحة مضيئة حول العنصر ---------- */
 const SPOT_STEPS=[
   {screen:"home", sel:"#fabBtn", round:true, title:"هذا الزر هو بدايتك",
-   text:"من هنا تسجل كل شي: طلب جديد يعني بيع بأصناف، ودين يعني مبلغ على حساب الزبون، ودفعة يعني الزبون سدّد لك. اختار اللي تريده وخلاص."},
+   text:"منا تسجل كل شي: طلب جديد يعني بيع بأصناف، ودين يعني مبلغ على حساب الزبون، ودفعة يعني الزبون سدّد لك."},
   {screen:"orders", sel:'[data-nav="orders"]', title:"طلباتك تلگاها هنا",
-   text:"كل طلب يمشي خطوة خطوة: جديد، يتحضّر، جاهز، وبعدين تم التسليم. وإذا الزبون ما دفع كل المبلغ، الباقي يصير دين عليه وحده، ما تحتاج تكتبه."},
-  {screen:"debts", sel:'[data-nav="debts"]', title:"منو عليه شكد؟",
+   text:"كل طلب يمشي خطوة خطوة: جديد، يتحضّر، جاهز، وبعدين تم التسليم. وإذا الزبون ما دفع كل المبلغ ؟ الباقي يصير دين عليه وحده، ما تحتاج تكتبه."},
+  {screen:"debts", sel:'[data-nav="debts"]', title:"منو عليه وشكد ؟",
    text:"هنا تشوف كل زبون شكد عليه وشكد سدّد. من يجيك ويدفع، سجلها دفعة وينقص الباقي وحده. وتگدر تذكّره واتساب إذا عندك رقمه."},
   {screen:"stock", sel:'[data-nav="stock"]', title:"بضاعتك ومخزونك",
    text:"هنا بضاعتك. ما يحتاج تدخلها كلها: ابدأ بأكثر منتجاتك مبيعًا، والباقي ينضاف وحده من تبيعه أول مرة. وإذا ضبطت كمية مادة، ينبهك قبل ما تخلص."},
   {screen:"home", sel:"#settingsBtn", title:"إعداداتك وحسابك",
-   text:"هنا حسابك حتى دفترك ينحفظ ويرجع لك على أي هاتف، ويا التفعيل والنسخة الاحتياطية. ما تحتاجها كل يوم، بس مهمة."}
+   text:"هنا حسابك حتى دفترك ينحفظ ويرجع الك على أي هاتف، ويـ التفعيل والنسخة الاحتياطية ( ما تحتاجها كل يوم، بس مهمة )"}
 ];
 const spot={active:false, idx:0, historyPushed:false};
 function startSpotlight(){
