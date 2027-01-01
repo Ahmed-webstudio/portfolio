@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v19-guards">
+<meta name="daftar-version" content="v20-protection">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -999,6 +999,8 @@ html[data-theme="dark"] .prod-chip .cnt{background:#1E5B4A;border-color:#16241e;
 .act-info b.price{font-size:19px;color:var(--teal)}
 .act-info ol{margin:8px 0 0;padding-inline-start:20px}
 .amt-credit{color:var(--green)!important}
+.bar-hide{background:transparent!important;color:var(--amber)!important;min-width:44px;padding:0 6px!important}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;background:var(--card);color:var(--ink);resize:vertical}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1039,6 +1041,9 @@ html[data-theme="dark"] .prod-chip .cnt{background:#1E5B4A;border-color:#16241e;
 "use strict";
 /* ===== دفتر المحل — طلبات، ديون، مخزون. البيانات على هاتف الزبون فقط. ===== */
 const LS_KEY = "daftar-al-mahal-v1";
+const APP_VERSION = "v20";
+const BACKUPS_KEY = "daftar-al-mahal-backups-v1";
+const PROTECT_KEY = "daftar-al-mahal-protect-meta";
 const STATUSES = ["جديد","قيد التحضير","جاهز","تم التسليم","ملغي"];
 const STATUS_CLASS = {"جديد":"p-new","قيد التحضير":"p-prep","جاهز":"p-ready","تم التسليم":"p-done","ملغي":"p-cancel"};
 const $ = (s, r=document) => r.querySelector(s);
@@ -1122,14 +1127,17 @@ function cleanDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v||"") ? v : todayISO()
 function sanitize(raw){
   const seen = new Set();
   const id = v => { let s = cleanStr(v,40); if(!s || seen.has(s)) s = uid(); seen.add(s); return s; };
-  const st = { v:4, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
+  const st = { v:5, shopName:cleanStr(raw?.shopName,60)||"دفتر المحل", demo:!!raw?.demo,
                onboarded: raw?.onboarded===false ? false : true,
                theme: raw?.theme==="dark" ? "dark" : "light",
                businessType: cleanStr(raw?.businessType,30), shopPhone: cleanPhone(raw?.shopPhone),
                logo: (typeof raw?.logo==="string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(raw.logo) && raw.logo.length<70000) ? raw.logo : "",
                prefs:{ kind:raw?.prefs?.kind==="استلام"?"استلام":"توصيل",
                        pay:["full","part","credit"].includes(raw?.prefs?.pay)?raw.prefs.pay:"full" },
-               customers:[], orders:[], products:[] };
+               customers:[], orders:[], products:[],
+               audit:(Array.isArray(raw?.audit)?raw.audit:[]).slice(-300).map(a=>({
+                 id:cleanStr(a?.id,40)||uid(), at:Math.max(0,num(a?.at)),
+                 text:cleanStr(a?.text,220), custId:cleanStr(a?.custId,40) })).filter(a=>a.text) };
   for(const c of Array.isArray(raw?.customers)?raw.customers:[]){
     const cust = { id:id(c?.id), name:cleanStr(c?.name,60)||"زبون", note:cleanStr(c?.note,160), phone:cleanPhone(c?.phone), entries:[] };
     for(const e of Array.isArray(c?.entries)?c.entries:[]){
@@ -1149,7 +1157,7 @@ function sanitize(raw){
     if(!items.length) continue;
     const total = items.reduce((s,it)=>s+it.qty*it.price,0);
     st.orders.push({
-      id:id(o?.id), seq:Math.max(1,Math.round(num(o?.seq))||st.orders.length+1), customerId:custIds.has(o?.customerId)?o.customerId:"",
+      id:id(o?.id), seq:Math.max(1,Math.round(num(o?.seq))||st.orders.length+1), customerId:cleanStr(o?.customerId,40), /* v20: يبقى اليتيم دليلًا لفحص السلامة بدل مسحه بصمت */
       customerName:cleanStr(o?.customerName,60)||"زبون",
       items, total:Math.round(total),
       paid:Math.min(cleanMoney(o?.paid), Math.round(total)),
@@ -1200,18 +1208,309 @@ function seedDemo(){
       {id:uid(),name:"تمر برحي 1 كغم",category:"مواد غذائية",qty:20,min:5,price:8000}
     ]});
 }
-let state;
+let state, pendingIntegrity=[];
 try{
   const raw = localStorage.getItem(LS_KEY);
-  state = raw ? sanitize(JSON.parse(raw)) : seedDemo();
+  const parsed = raw ? JSON.parse(raw) : null;
+  if(parsed && !parsed.demo){
+    pendingIntegrity = integrityCheck(parsed);
+    /* ترقية شكل البيانات: نسخة من الشكل القديم قبل أي تغيير */
+    if((num(parsed.v)||0) < 5 && ((parsed.customers||[]).length+(parsed.orders||[]).length+(parsed.products||[]).length)>0)
+      snapshotBackup("قبل ترقية البيانات", parsed, true);
+  }
+  state = parsed ? sanitize(parsed) : seedDemo();
 }catch(e){ state = seedDemo(); }
 let tourSandbox=false;
 let lastLocalJSON=JSON.stringify(state);
+let prevStateObj=JSON.parse(lastLocalJSON);
+let auditLabelOnce="";
 function save(){ if(tourSandbox) return;
+  /* سجل التدقيق: فروق الحالة قبل/بعد، حتى الحذف يترك أثرًا */
+  try{
+    if(auditLabelOnce){
+      state.audit.push({id:uid(),at:Date.now(),text:auditLabelOnce,custId:""});
+      auditLabelOnce="";
+    }else if(!state.demo && !prevStateObj.demo){
+      for(const a of diffAudit(prevStateObj,state)) state.audit.push(a);
+    }
+    if(state.audit.length>300) state.audit=state.audit.slice(-300);
+  }catch(e){}
   const j=JSON.stringify(state);
   try{ localStorage.setItem(LS_KEY, j); }catch(e){ toastErr("تعذر الحفظ على الهاتف — صدّر نسخة احتياطية"); }
   if(j!==lastLocalJSON){ lastLocalJSON=j; cloudTouchLocal(); }
+  prevStateObj=JSON.parse(j);
+  if(!state.demo && (state.customers.length+state.orders.length+state.products.length)>0){
+    const pm=protectMeta(); if(!pm.firstRealAt) setProtectMeta({firstRealAt:Date.now()});
+    maybeDailySnapshot();
+  }
   cloudSchedule();
+}
+
+
+/* ---------- v20: حزمة الحماية ----------
+   نسخ تلقائية محلية بتاريخ + سجل تدقيق + فحص سلامة على البيانات الخام.
+   النسخ لا تُرفع للسحابة: قواعد Firestore تسمح فقط بحقول shops/{uid}
+   (state/updatedAt/v وبحد 950 ألف حرف)، وحشر النسخ داخل state يهدد الحد.
+   سجل التدقيق داخل state فيُزامن مع الدفتر، والنسخ محلية + تصدير ملف. */
+function isRealData(st){ return !!st && !st.demo &&
+  ((st.customers||[]).length+(st.orders||[]).length+(st.products||[]).length)>0; }
+function protectMeta(){ try{ return JSON.parse(localStorage.getItem(PROTECT_KEY))||{}; }catch(e){ return {}; } }
+function setProtectMeta(patch){ try{ localStorage.setItem(PROTECT_KEY, JSON.stringify({...protectMeta(),...patch})); }catch(e){} }
+function readBackups(){
+  try{ const a=JSON.parse(localStorage.getItem(BACKUPS_KEY));
+    return Array.isArray(a)?a.filter(b=>b&&b.data&&b.at):[]; }catch(e){ return []; }
+}
+function pruneBackups(list){
+  const now=Date.now(), day=864e5;
+  list=[...list].sort((a,b)=>b.at-a.at);
+  const keep=[], seenDay=new Set(); let weekly=false, special=0;
+  for(const b of list){
+    const age=now-b.at, d=Math.floor(age/day), isSpecial=b.label!=="تلقائية";
+    if(keep.length<3){ keep.push(b); seenDay.add(d); if(isSpecial)special++; continue; }
+    if(isSpecial && special<4){ keep.push(b); special++; continue; }
+    if(d<=1 && !seenDay.has(d)){ keep.push(b); seenDay.add(d); continue; }
+    if(age>=6*day && age<=14*day && !weekly){ keep.push(b); weekly=true; continue; }
+  }
+  let out=keep.slice(0,8);
+  while(out.length>2 && JSON.stringify(out).length>1800000) out.pop();
+  return out;
+}
+function writeBackups(list){
+  try{ localStorage.setItem(BACKUPS_KEY, JSON.stringify(pruneBackups(list))); }
+  catch(e){ try{ localStorage.setItem(BACKUPS_KEY, JSON.stringify(pruneBackups(list).slice(0,3))); }catch(e2){} }
+}
+function backupSummary(st){
+  const debt=(st.customers||[]).reduce((s,c)=>s+Math.max((c.entries||[])
+    .reduce((x,e)=>x+(e.type==="debt"?num(e.amount):-num(e.amount)),0),0),0);
+  return { customers:(st.customers||[]).length, orders:(st.orders||[]).length, debt:Math.round(debt) };
+}
+function snapshotBackup(label, dataObj, force){
+  const src=dataObj||state;
+  if(!force && !isRealData(src)) return false;
+  if(src.demo) return false;
+  const clean=sanitize(JSON.parse(JSON.stringify(src)));
+  const list=readBackups();
+  const core=JSON.stringify({c:clean.customers,o:clean.orders,p:clean.products});
+  if(label==="تلقائية" && list.length && list[0].label==="تلقائية" && todayISO(new Date(list[0].at))===todayISO()){
+    const last=list[0]; try{ const ld=JSON.parse(last.data);
+      if(JSON.stringify({c:ld.customers,o:ld.orders,p:ld.products})===core) return false;
+    }catch(e){}
+  }
+  list.unshift({ id:uid(), at:Date.now(), label, data:JSON.stringify(clean), ...backupSummary(clean) });
+  writeBackups(list);
+  return true;
+}
+let lastSnapCheck=0;
+function maybeDailySnapshot(){
+  const now=Date.now();
+  if(now-lastSnapCheck<60000) return;
+  lastSnapCheck=now;
+  const list=readBackups();
+  const lastAuto=list.find(b=>b.label==="تلقائية");
+  const todayStr=todayISO();
+  const hasToday=list.some(b=>todayISO(new Date(b.at))===todayStr);
+  if(!hasToday || !lastAuto || now-lastAuto.at>4*3600e3) snapshotBackup("تلقائية");
+}
+/* فروق الحالة -> سجل تدقيق عربي */
+function diffAudit(prev,next){
+  const out=[], at=Date.now();
+  const push=(text,custId="")=>out.push({id:uid(),at,text,custId});
+  const byId=a=>new Map((a||[]).map(x=>[x.id,x]));
+  const bal=c=>(c.entries||[]).reduce((s,e)=>s+(e.type==="debt"?num(e.amount):-num(e.amount)),0);
+  const pc=byId(prev.customers), nc=byId(next.customers);
+  for(const c of next.customers||[]) if(!pc.has(c.id)) push(`أضاف زبونًا: ${c.name}`,c.id);
+  for(const c of prev.customers||[]) if(!nc.has(c.id)){
+    const b=bal(c);
+    push(`حذف زبونًا: ${c.name}${b>0?` (كان عليه ${money(b)} د.ع)`:b<0?` (كان له رصيد ${money(-b)} د.ع)`:""}`,c.id);
+  }
+  for(const c of next.customers||[]){
+    const o=pc.get(c.id); if(!o) continue;
+    if(o.name!==c.name) push(`غيّر اسم زبون: ${o.name} ← ${c.name}`,c.id);
+    const pe=byId(o.entries), ne=byId(c.entries);
+    for(const e of c.entries||[]) if(!pe.has(e.id))
+      push(`${e.type==="debt"?"أضاف دينًا":"سجل دفعة"} على ${c.name}: ${money(e.amount)} د.ع${e.note?` (${e.note})`:""}`,c.id);
+    for(const e of o.entries||[]) if(!ne.has(e.id))
+      push(`حذف ${e.type==="debt"?"دينًا":"دفعة"} من ${c.name}: ${money(e.amount)} د.ع${e.note?` (${e.note})`:""}`,c.id);
+    for(const e of c.entries||[]){ const oe=pe.get(e.id);
+      if(oe && (oe.amount!==e.amount||oe.type!==e.type))
+        push(`عدّل حركة ${c.name}: من ${oe.type==="debt"?"دين":"دفعة"} ${money(oe.amount)} إلى ${e.type==="debt"?"دين":"دفعة"} ${money(e.amount)} د.ع`,c.id);
+    }
+  }
+  const po=byId(prev.orders), no=byId(next.orders);
+  for(const o of next.orders||[]) if(!po.has(o.id))
+    push(`أضاف طلبًا #${o.seq} لـ${o.customerName}: ${money(o.total)} د.ع (مدفوع ${money(o.paid)})`,o.customerId);
+  for(const o of prev.orders||[]) if(!no.has(o.id))
+    push(`حذف طلبًا #${o.seq} لـ${o.customerName}: ${money(o.total)} د.ع (مدفوع ${money(o.paid)})`,o.customerId);
+  for(const o of next.orders||[]){ const x=po.get(o.id); if(!x) continue;
+    const ch=[];
+    if(x.total!==o.total) ch.push(`المجموع ${money(x.total)} ← ${money(o.total)}`);
+    if(x.paid!==o.paid) ch.push(`المدفوع ${money(x.paid)} ← ${money(o.paid)}`);
+    if(x.status!==o.status) ch.push(`الحالة ${x.status} ← ${o.status}`);
+    if(ch.length) push(`عدّل طلبًا #${o.seq} لـ${o.customerName}: ${ch.join("، ")}`,o.customerId);
+  }
+  const pp=byId(prev.products), np=byId(next.products);
+  for(const pr of next.products||[]) if(!pp.has(pr.id))
+    push(`أضاف مادة: ${pr.name} (كمية ${pr.qty}، سعر ${money(pr.price)} د.ع)`);
+  for(const pr of prev.products||[]) if(!np.has(pr.id))
+    push(`حذف مادة: ${pr.name} (كانت كميتها ${pr.qty})`);
+  for(const pr of next.products||[]){ const x=pp.get(pr.id); if(!x) continue;
+    if(x.qty!==pr.qty) push(`مخزون ${pr.name}: ${x.qty} ← ${pr.qty}`);
+    if(x.price!==pr.price) push(`سعر ${pr.name}: ${money(x.price)} ← ${money(pr.price)} د.ع`);
+    if(x.name!==pr.name) push(`غيّر اسم مادة: ${x.name} ← ${pr.name}`);
+  }
+  if(out.length>15){ const extra=out.length-15; out.length=15;
+    out.push({id:uid(),at,text:`و${extra} تغييرات أخرى بنفس الوقت`,custId:""}); }
+  return out;
+}
+/* فحص سلامة على البيانات الخام قبل التنقية الصامتة */
+function integrityCheck(raw){
+  const issues=[];
+  if(!raw || raw.demo) return issues;
+  const custs=Array.isArray(raw.customers)?raw.customers:[];
+  const orders=Array.isArray(raw.orders)?raw.orders:[];
+  const prods=Array.isArray(raw.products)?raw.products:[];
+  const ids=new Set(); let dup=false;
+  const reg=id=>{ if(!id) return; if(ids.has(id)) dup=true; ids.add(id); };
+  const custIds=new Set(custs.map(c=>c?.id).filter(Boolean));
+  const orderIds=new Set(orders.map(o=>o?.id).filter(Boolean));
+  for(const c of custs){ reg(c?.id);
+    for(const e of Array.isArray(c?.entries)?c.entries:[]){ reg(e?.id);
+      const amt=num(e?.amount);
+      if(e?.type!=="debt"&&e?.type!=="payment")
+        issues.push({text:`حركة بنوع غريب عند ${c?.name||"زبون"}`,safe:false});
+      else if(!(amt>0)||amt>999999999)
+        issues.push({text:`مبلغ حركة شاذ عند ${c?.name||"زبون"}: ${e?.amount}`,safe:true});
+      if(e?.orderId && !orderIds.has(e.orderId))
+        issues.push({text:`حركة عند ${c?.name||"زبون"} مرتبطة بطلب ما موجود (${money(amt)} د.ع)`,safe:false});
+    }
+  }
+  for(const o of orders){ reg(o?.id);
+    const items=Array.isArray(o?.items)?o.items:[];
+    const total=Math.round(items.reduce((s,it)=>s+num(it?.qty)*num(it?.price),0));
+    if(!items.length) issues.push({text:`طلب #${o?.seq||"?"} بلا أصناف`,safe:false});
+    if(o?.customerId && !custIds.has(o.customerId)){
+      const match=custs.filter(c=>normName(c?.name)===normName(o?.customerName));
+      issues.push({text:`طلب #${o?.seq||"?"} لزبون ما موجود بالدفتر (${o?.customerName||""})`,safe:match.length===1});
+    }
+    if(num(o?.paid)<0||num(o?.paid)>total)
+      issues.push({text:`طلب #${o?.seq||"?"} مدفوعه ${money(o?.paid)} أكبر من مجموعه ${money(total)}`,safe:false});
+    if(o?.total!==undefined && Math.abs(num(o.total)-total)>1)
+      issues.push({text:`مجموع طلب #${o?.seq||"?"} المسجل ${money(o.total)} لا يطابق أصنافه ${money(total)}`,safe:false});
+    const cust=custs.find(c=>c?.id===o?.customerId);
+    if(cust){
+      const linked=(cust.entries||[]).filter(e=>e.orderId===o.id);
+      const pays=linked.filter(e=>e.type==="payment").reduce((s,e)=>s+num(e.amount),0);
+      const expected=o.status==="ملغي"?0:Math.max(total-num(o.paid)+pays,0);
+      const actual=linked.filter(e=>e.type==="debt").reduce((s,e)=>s+num(e.amount),0);
+      if(Math.abs(expected-actual)>0.5)
+        issues.push({text:`باقي طلب #${o?.seq||"?"} بالدين ${money(actual)} لا يطابق المفروض ${money(expected)}`,safe:true});
+    }
+  }
+  for(const pr of prods){ reg(pr?.id);
+    if(num(pr?.qty)<0) issues.push({text:`مخزون ${pr?.name||"مادة"} سالب: ${pr.qty}`,safe:true});
+    if(num(pr?.price)<0) issues.push({text:`سعر ${pr?.name||"مادة"} سالب`,safe:false});
+  }
+  if(dup) issues.push({text:"معرّفات مكررة داخل البيانات",safe:true});
+  if(issues.length>12){ const n=issues.length-12; issues.length=12;
+    issues.push({text:`و${n} ملاحظات أخرى`,safe:false}); }
+  return issues;
+}
+function safeIntegrityFix(){
+  /* إصلاحات لا تغيّر فلوسًا بصمت: ربط طلب بزبونه بالاسم الوحيد،
+     وتصفير مخزون سالب، وإعادة مطابقة باقي الطلب مع حركته (ينسجل بالتدقيق) */
+  for(const o of state.orders){
+    if(o.customerId && !findCustomer(o.customerId)){
+      const m=state.customers.filter(c=>normName(c.name)===normName(o.customerName));
+      if(m.length===1) o.customerId=m[0].id;
+    }
+    if(findCustomer(o.customerId)) syncOrderDebt(o);
+  }
+  for(const pr of state.products) if(pr.qty<0) pr.qty=0;
+  save(); render();
+}
+function showIntegritySheet(issues){
+  if(!issues?.length) return;
+  const hasSafe=issues.some(i=>i.safe);
+  openSheet(`${sheetHead("فحص سلامة الدفتر","لگينا ملاحظات ببياناتك. ما غيّرنا شيئًا — اختر شنو نسوي.")}
+    <div class="flat-list">${issues.map(i=>`<div class="row"><span class="avatar">${icon("alert")}</span>
+      <span class="grow"><span class="name" style="font-size:15px;white-space:normal;line-height:1.55">${esc(i.text)}</span></span></div>`).join("")}</div>
+    <p class="hint">الإصلاح الآمن يربط الطلب بزبونه إن كان الاسم واضحًا، ويطابق باقي الطلب مع حركة دينه، ويصفّر مخزونًا سالبًا. أي شي يغيّر مبلغًا ما يتصلح إلا بقرارك أو باسترجاع نسخة.</p>
+    ${hasSafe?`<button class="btn btn-primary btn-block" id="intFix" style="margin-top:14px">إصلاح الآمن فقط</button>`:""}
+    <button class="btn btn-ghost btn-block" id="intRestore" style="margin-top:10px">استرجاع نسخة سابقة</button>
+    <button class="btn btn-ghost btn-block" id="intIgnore" style="margin-top:10px">تجاهل الآن</button>`);
+  const fx=$("#intFix"); if(fx) fx.onclick=()=>{ safeIntegrityFix(); closeSheet();
+    toast("تم الإصلاح الآمن — وانسجل بسجل الحركات"); };
+  $("#intRestore").onclick=()=>openBackups();
+  $("#intIgnore").onclick=()=>closeSheet();
+}
+function openBackups(){
+  const list=readBackups();
+  openSheet(`${sheetHead("النسخ الاحتياطية التلقائية","تنحفظ على هذا الهاتف وحده: نسخة اليوم وأمس وقبل أسبوع تقريبًا، ونسخة قبل أي استبدال كبير. الاسترجاع يحفظ نسخة من الحالي أولًا حتى تگدر ترجع.")}
+    ${list.length?`<div class="flat-list">${list.map(b=>`
+      <div class="row"><span class="avatar">${icon("download")}</span>
+        <span class="grow"><span class="name" style="font-size:15.5px;white-space:normal;line-height:1.55">${esc(b.label)} · ${fmtSavedAt(b.at)}</span>
+        <span class="meta" style="display:block;white-space:normal">${b.customers} زبون · ${b.orders} طلب · ديون ${money(b.debt)} د.ع</span></span>
+        <button class="btn btn-soft" data-restore="${b.id}" style="min-height:44px;padding:0 16px">استرجاع</button>
+      </div>`).join("")}</div>`
+    :emptyState("download","ما عندك نسخ تلقائية بعد. تنولد وحدها من تبدأ ببياناتك الحقيقية.","","")}
+    <p class="hint">هاي النسخ على الهاتف نفسه — إذا ضاع الهاتف راحت وياه. دفترك السحابي بحسابك، وتصدير ملف من الإعدادات نسخة ثالثة عندك.</p>
+    <button class="btn btn-ghost btn-block" id="bkBack" style="margin-top:14px">رجوع للإعدادات</button>`);
+  $$("[data-restore]").forEach(btn=>btn.onclick=()=>{
+    const b=readBackups().find(x=>x.id===btn.dataset.restore); if(!b) return;
+    openChoice({title:"تسترجع هاي النسخة؟",
+      sub:`نسخة ${fmtSavedAt(b.at)} (${b.customers} زبون · ${b.orders} طلب · ديون ${money(b.debt)} د.ع) تستبدل دفترك الحالي. نحفظ نسخة من الحالي أولًا حتى تگدر ترجع.`,
+      current:"",options:[
+        {value:"yes",label:"نعم، استرجعها",icon:"download"},
+        {value:"no",label:"إلغاء",icon:"x"}],
+      onPick:v=>{ if(v!=="yes") return;
+        let data; try{ data=JSON.parse(b.data); }catch(e){ toastErr("هاي النسخة تالفة — جرّب غيرها"); return; }
+        const issues=integrityCheck(data);
+        snapshotBackup("قبل الاسترجاع",state,true);
+        snapshot();
+        auditLabelOnce=`استرجع نسخة احتياطية من ${fmtSavedAt(b.at)}`;
+        const th=state.theme;
+        state=sanitize(data); state.demo=false; state.onboarded=true;
+        if(!data.theme) state.theme=th;
+        applyTheme(); save(); closeSheet(); screen="home"; render();
+        toast("تم استرجاع النسخة — والنسخة السابقة محفوظة للرجوع",true);
+        if(issues.length) setTimeout(()=>showIntegritySheet(issues),600);
+      }});
+  });
+  $("#bkBack").onclick=()=>openSettings();
+}
+function openAudit(custId=""){
+  const list=[...(state.audit||[])].reverse()
+    .filter(a=>!custId||a.custId===custId).slice(0,100);
+  const cust=custId?findCustomer(custId):null;
+  openSheet(`${sheetHead(cust?`سجل حركات ${esc(cust.name)}`:"سجل الحركات",
+      "كل إضافة وتعديل وحذف يترك أثرًا هنا بتاريخه، حتى لو انحذف العنصر نفسه.")}
+    ${list.length?`<div class="flat-list">${list.map(a=>`
+      <div class="row"><span class="grow"><span class="name" style="font-size:15px;font-weight:700;white-space:normal;line-height:1.55">${esc(a.text)}</span>
+      <span class="meta" style="display:block">${fmtSavedAt(a.at)}</span></span></div>`).join("")}</div>`
+    :emptyState("receipt","ما عندك حركات مسجلة بعد. من تسجل أول دين أو طلب يبين هنا.","","")}
+    <button class="btn btn-ghost btn-block" id="auditBack" style="margin-top:14px">رجوع</button>`);
+  $("#auditBack").onclick=()=>cust?openCustomerDetail(custId):openSettings();
+}
+function openProblem(){
+  openSheet(`${sheetHead("عندي مشكلة","اكتب شنو صار، وينفتح واتساب برسالة جاهزة. ما نرسل أي شي من دفترك — بس رقم النسخة ووقت الرسالة وكلامك.")}
+    <form id="probForm"><div class="field"><label for="probText">شنو المشكلة؟</label>
+      <textarea id="probText" rows="4" placeholder="مثال: سجلت دفعة وما نقص الدين"></textarea></div>
+    <button class="btn btn-primary btn-block" type="submit">${icon("whatsapp")} إرسال واتساب</button></form>
+    <button class="btn btn-ghost btn-block" id="probBack" style="margin-top:10px">رجوع للإعدادات</button>`);
+  $("#probForm").onsubmit=e=>{ e.preventDefault();
+    const txt=cleanStr($("#probText").value,500)||"عندي مشكلة بالدفتر";
+    const msg=encodeURIComponent(`السلام عليكم، عندي مشكلة بتطبيق دفتر المحل (${APP_VERSION}) — ${fmtSavedAt(Date.now())}\n${txt}`);
+    window.open("https://wa.me/9647847116685?text="+msg,"_blank","noopener");
+  };
+  $("#probBack").onclick=()=>openSettings();
+}
+function exportReminderVisible(){
+  if(!isRealData(state)) return false;
+  const pm=protectMeta();
+  const since=Math.max(num(pm.lastExportAt),num(pm.firstRealAt));
+  if(!since || Date.now()-since<7*864e5) return false;
+  if(pm.exportHideAt && Date.now()-num(pm.exportHideAt)<3*864e5) return false;
+  return true;
 }
 
 /* ---------- حسابات ---------- */
@@ -1369,7 +1668,9 @@ function viewHome(){
   const trialStrip = (!state.demo && !isActive() && hasRealData(state) && trialBarVisible())
     ? `<div class="trial-bar" id="trialBar" role="note" aria-label="نسخة تجريبية — اسحب يمينًا للإخفاء"><div class="tb-txt"><b>افتح مميزات دفترك</b><span>بدون حدود، وكل الأدوات مفتوحة إلك.</span></div><div class="tb-act"><button id="trialActivate">تفعيل</button><small class="tb-swipe-note">اسحبها يمينًا حتى تخفيها</small></div></div>` : "";
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-  return `${trialStrip}
+  const exportStrip = exportReminderVisible()
+    ? `<div class="trial-bar" id="exportBar" role="note"><div class="tb-txt"><b>صدّر نسخة من دفترك</b><span>مر أسبوع بلا نسخة ملف عندك — دقيقة وتحفظ تعبك.</span></div><div class="tb-act"><button id="exportNow">تصدير</button><button id="exportHide" class="bar-hide" aria-label="إخفاء التذكير">${icon("x",16)}</button></div></div>` : "";
+  return `${trialStrip}${exportStrip}
   <div class="summary-card">
     <svg class="orn" viewBox="0 0 200 200" aria-hidden="true"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="78"/></svg>
     <button class="summary-half" data-go="orders" data-chip="اليوم">
@@ -1600,6 +1901,8 @@ function bindScreen(){
   $$("[data-product]").forEach(b=>b.onclick=()=>openProductForm(b.dataset.product));
   $$("[data-action]").forEach(b=>b.onclick=()=>actions[b.dataset.action]?.());
   const ta=$("#trialActivate"); if(ta) ta.onclick=()=>openActivationSheet();
+  const en=$("#exportNow"); if(en) en.onclick=()=>{ exportBackup(); render(); };
+  const eh=$("#exportHide"); if(eh) eh.onclick=()=>{ setProtectMeta({exportHideAt:Date.now()}); render(); };
   bindTrialSwipe();
   if(screen==="home") animateTiles(homeFresh);
   $$("[data-chip-orders]").forEach(b=>b.onclick=()=>{filters.orders=b.dataset.chipOrders;render();});
@@ -2284,7 +2587,8 @@ function openCustomerDetail(id){
     </div>`).join("")}</div>`
     : emptyState("debts","لا حركات بعد لهذا الزبون. سجل أول دين أو دفعة من الأزرار جوه.","","")}
   <details class="more" data-more="المزيد|أقل" style="margin-top:16px"><summary>المزيد</summary>
-    <button class="btn btn-ghost btn-block" id="editCust">تعديل الزبون</button>
+    <button class="btn btn-ghost btn-block" id="custAudit">سجل حركات هذا الزبون</button>
+    <button class="btn btn-ghost btn-block" id="editCust" style="margin-top:10px">تعديل الزبون</button>
     <button class="btn btn-danger-outline btn-block" id="deleteCust" style="margin-top:18px">حذف الزبون وسجله</button>
   </details>
   <div class="sticky-actions"><div class="btn-row">
@@ -2323,6 +2627,7 @@ function openCustomerDetail(id){
       state.orders.forEach(o=>{ if(o.customerId===c.id) o.customerName=name; });
       save(); render(); openCustomerDetail(id); toast("تم الحفظ"); };
   };
+  $("#custAudit").onclick=()=>openAudit(id);
   $("#editCust").onclick=()=>editCust(false);
   const waAdd=$("#custWaAdd"); if(waAdd) waAdd.onclick=()=>editCust(true);
   const waLocked=$("#custWaLocked"); if(waLocked) waLocked.onclick=()=>openActivationSheet("تذكير واتساب بالمبلغ ينفتح بعد تفعيل دفترك.");
@@ -2707,6 +3012,13 @@ function openSettings(){
     <button class="set-row" id="themeRow" type="button"><span class="s-ico" id="themeRowIco">${icon(state.theme==="dark"?"moon":"sun")}</span><span class="grow">النهاري / الليلي</span><span class="set-val" id="themeValue">${state.theme==="dark"?"ليلي":"نهاري"}</span><span class="row-chev">${icon("chev")}</span></button>
     <button class="set-row" id="replayTour" type="button"><span class="s-ico">${icon("tour")}</span><span class="grow">الجولة التعريفية</span><span class="row-chev">${icon("chev")}</span></button>
   </div>
+  <div class="sec-head"><h2>الحماية والمساعدة</h2></div>
+  <div class="flat-list set-group">
+    <button class="set-row" id="backupsBtn" type="button"><span class="s-ico">${icon("download")}</span><span class="grow">استرجاع نسخة سابقة<small>نسخ تلقائية: اليوم وأمس وقبل أسبوع</small></span><span class="set-val">${readBackups().length} نسخة</span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="auditBtn" type="button"><span class="s-ico">${icon("receipt")}</span><span class="grow">سجل الحركات<small>كل إضافة وتعديل وحذف بتاريخه</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="integrityBtn" type="button"><span class="s-ico">${icon("eye")}</span><span class="grow">فحص سلامة الدفتر<small>يتأكد أن الديون والمخزون متطابقة</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="problemBtn" type="button"><span class="s-ico">${icon("whatsapp")}</span><span class="grow">عندي مشكلة<small>واتساب جاهز — بدون إرسال بيانات دفترك</small></span><span class="row-chev">${icon("chev")}</span></button>
+  </div>
   <div class="sec-head"><h2>البيانات</h2></div>
   <div class="flat-list set-group">
     <button class="set-row" id="exportBtn" type="button"><span class="s-ico">${icon("download")}</span><span class="grow">تصدير نسخة احتياطية<small>ينزل ملف بتاريخ اليوم بمجلد التنزيلات</small></span><span class="row-chev">${icon("chev")}</span></button>
@@ -2735,13 +3047,23 @@ function openSettings(){
     }
   });
   $("#replayTour").onclick=()=>startTour(true);
+  $("#backupsBtn").onclick=()=>openBackups();
+  $("#auditBtn").onclick=()=>openAudit();
+  $("#integrityBtn").onclick=()=>{
+    const issues=integrityCheck(JSON.parse(JSON.stringify(state)));
+    if(issues.length) showIntegritySheet(issues);
+    else toast("دفترك سليم — الديون والمخزون متطابقة");
+  };
+  $("#problemBtn").onclick=()=>openProblem();
   $("#exportBtn").onclick=exportBackup;
   const impBtn=$("#importBtn");
   if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة احتياطية<small>ينفتح بعد التفعيل</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
-  $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
+  $("#loadDemo").onclick=()=>{ snapshotBackup("قبل تحميل المثال",state,true); snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>confirmDelete("تمسح كل البيانات؟","ينمسح كل شيء من هذا الهاتف. صدّر نسخة احتياطية قبلها إذا تريد ترجع.",()=>{ snapshot();
-    state=sanitize({shopName:state.shopName,shopPhone:state.shopPhone,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
+    snapshotBackup("قبل مسح كل البيانات",state,true);
+    auditLabelOnce="مسح كل البيانات (والنسخة السابقة محفوظة للاسترجاع)";
+    state=sanitize({shopName:state.shopName,shopPhone:state.shopPhone,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[],audit:state.audit});
     save(); closeSheet(); screen="home"; render(); toast("تم مسح كل البيانات",true); });
 }
 function openShopEdit(){
@@ -2781,6 +3103,7 @@ function exportBackup(){
   a.href=URL.createObjectURL(blob);
   a.download="daftar-al-mahal-"+todayISO()+".json";
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  setProtectMeta({lastExportAt:Date.now()});
   toast("نزلت نسختك بمجلد التنزيلات باسم فيه تاريخ اليوم — احتفظ بيها، والاستيراد يرجعها");
 }
 $("#importFile").addEventListener("change",async e=>{
@@ -2792,10 +3115,14 @@ $("#importFile").addEventListener("change",async e=>{
     const data=parsed?.data ?? parsed;
     if(!data || (!Array.isArray(data.orders) && !Array.isArray(data.customers) && !Array.isArray(data.products)))
       throw new Error("bad");
+    const issues=integrityCheck(data);
+    snapshotBackup("قبل الاستيراد",state,true);
     snapshot();
+    auditLabelOnce="استورد نسخة احتياطية من ملف";
     const th=state.theme; state=sanitize(data); state.demo=false; state.onboarded=true; if(!data.theme) state.theme=th; applyTheme();
     save(); closeSheet(); screen="home"; render();
     toast("تم استيراد نسختك — دفترك رجع كامل",true);
+    if(issues.length) setTimeout(()=>showIntegritySheet(issues),600);
   }catch(err){ toastErr("هذا الملف مو نسخة صحيحة من دفتر المحل"); }
 });
 
@@ -3115,8 +3442,11 @@ async function cloudUpload(){
     return true;
   }catch(e){ if(cloud.user?.uid===u.uid) setCloudStatus("error"); return false; }
 }
-function applyCloudData(data, savedAt, uid){
+function applyCloudData(data, savedAt, uid, label){
+  if(isRealData(state) && coreOf(state)!==coreOf(sanitize(data)))
+    snapshotBackup(label||"قبل استعادة نسخة الحساب",state,true);
   snapshot();
+  auditLabelOnce="استعاد دفتره من حسابه السحابي";
   cloud.applying=true;
   state=sanitize(data); state.demo=false; state.onboarded=true;
   applyTheme(); save();
@@ -3182,6 +3512,7 @@ function showConflictSheet(){
     closeSheet(); toast("تم اعتماد دفتر السحابة",true);
   };
   $("#pickLocal").onclick=async()=>{
+    snapshotBackup("نسخة السحابة غير المختارة",p.remote.data,true);
     cloud.pending=null; cloud.reconciledUid=p.uid;
     closeSheet();
     if(await cloudUpload()) toast("تم اعتماد دفتر هذا الهاتف وحفظه سحابيًا");
@@ -3200,8 +3531,9 @@ function showSwitchSheet(){
     if(!armed){ armed=true;
       $("#switchReplace").innerHTML=`<b>متأكد؟ سيُستبدل دفتر هذا الهاتف</b><small>المس مرة ثانية للتأكيد. النسخة المصدرة تبقى عندك للرجوع.</small>`;
       return; }
-    if(b.remote){ applyCloudData(b.remote.data, b.remote.savedAt, b.uid); }
+    if(b.remote){ applyCloudData(b.remote.data, b.remote.savedAt, b.uid, "قبل تبديل الحساب"); }
     else{
+      snapshotBackup("قبل تبديل الحساب",state,true);
       snapshot(); cloud.applying=true;
       state=sanitize({shopName:"دفتر المحل",shopPhone:state.shopPhone,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
       state.onboarded=true; save(); cloud.applying=false;
@@ -3553,6 +3885,7 @@ applyTheme();
 save();
 render();
 if(!state.onboarded) setTimeout(()=>startTour(false),450);
+else if(pendingIntegrity.length) setTimeout(()=>showIntegritySheet(pendingIntegrity),700);
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
     navigator.serviceWorker.register("sw.js").then(reg=>{
