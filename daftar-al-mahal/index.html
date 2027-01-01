@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.5-fixes">
+<meta name="daftar-version" content="v25.6-sharebar">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -63,8 +63,7 @@ main{padding:0 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom,0px))}
 /* header */
 header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;align-items:center;gap:12px}
 .logo{overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
-.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.share-info{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;width:100%;margin-top:20px;padding:10px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.share-info svg{width:18px;height:18px;color:var(--teal-2,#173F35);flex:0 0 auto}.share-info:active{transform:scale(.98)}
-.brand-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--muted);font-weight:700;font-size:13px}.brand-sign i{width:26px;height:26px;border-radius:8px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px}
+.logo-edit{display:flex;align-items:center;gap:12px;margin-bottom:12px}.logo-edit .logo{width:56px;height:56px;flex:0 0 56px;border-radius:18px}.logo-edit .le-txt{flex:1;min-width:0}.logo-edit b{display:block;font-size:15px}.logo-edit small{color:var(--muted);font-weight:600;font-size:13px}.brand-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--muted);font-weight:700;font-size:13px}.brand-sign i{width:26px;height:26px;border-radius:8px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px}
 .logo{width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#173F35;color:#E3C565;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:var(--shadow)}
 .head-txt{flex:1;min-width:0}
 .head-txt .hello{font-size:13px;color:var(--muted);font-weight:600}
@@ -564,11 +563,12 @@ details.more[open]>summary{margin-bottom:14px}
   inset-inline-start:72px;inset-inline-end:0;height:1px;background:var(--line)}
 .flat-list>.row:active:not(:disabled){transform:none;background:var(--teal-soft)}
 html[data-theme="dark"] .flat-list>.row:active:not(:disabled){background:#1D332A}
-/* v24.1: ملاحظة الحذف مقابيل عنوان المجموعة بنفس السطر، أحمر هادئ من لوحة الموقع */
+/* v24.1/v25.6: ملاحظة الحذف مقابيل عنوان المجموعة بنفس السطر، أحمر مخفف شوية من لوحة الموقع */
 .group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 4px 8px}
 .group-head.first{margin-top:8px}
 .group-head .group-title{margin:0}
-.swipe-hint{font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+.swipe-hint{font-size:12px;font-weight:700;color:#c46055;white-space:nowrap}
+html[data-theme="dark"] .swipe-hint{color:#e0a198}
 .swipe-wrap{position:relative;overflow:hidden;background:#B3261E}
 .swipe-del{direction:ltr;position:absolute;top:0;bottom:0;left:0;width:96px;display:flex;align-items:center;gap:4px;
   padding-left:12px;color:#fff;font-weight:800;font-size:14px;opacity:0;pointer-events:none}
@@ -978,14 +978,16 @@ nav .fab:active:not(:disabled){transform:translateY(-12px) scale(.96)}
 .stepper button svg,.qty-ctl button svg{width:18px;height:18px;display:block}
 .trial-bar{align-items:center;gap:12px;padding:13px 14px}
 /* v24.9: كل فقرة الشريط قابلة للسحب، حتى الزر والنصوص؛ العمودي يبقى تمريرًا */
-#trialBar,#trialBar *{touch-action:pan-y}
+#trialBar,#trialBar *,#shareBar,#shareBar *{touch-action:pan-y}
+.share-bar .tb-act button{display:flex;align-items:center;justify-content:center;gap:7px}
+.share-bar .tb-act button svg{width:18px;height:18px;flex:0 0 auto}
 .trial-bar .tb-txt{flex:1;min-width:0}
 .trial-bar .tb-txt b{display:block;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap}
 .trial-bar .tb-txt span{display:block;font-size:13px;font-weight:600;line-height:1.55;opacity:.88;margin-top:1px;text-wrap:balance}
 .trial-bar .tb-act{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px}
 #trialBar .tb-act{align-items:stretch;gap:6px}
 .trial-bar .tb-act button{min-width:86px;padding:0 18px;white-space:nowrap}
-#trialBar .tb-act button{width:100%;min-width:0;min-height:44px}
+#trialBar .tb-act button,#shareBar .tb-act button{width:100%;min-width:0;min-height:44px}
 .trial-bar .tb-swipe-note{font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap;text-align:center;color:#c46055}
 html[data-theme="dark"] .trial-bar .tb-swipe-note{color:#e0a198}
 .btn,.chip,.seg button,.status-grid button,.pay-quick,.add5,.suggest button,.demo-bar button,.demo-bar span{white-space:nowrap}
@@ -1007,7 +1009,7 @@ nav button span{white-space:nowrap}
   .trial-bar .tb-txt b{font-size:14px}
   .trial-bar .tb-txt span{font-size:12.5px}
   .trial-bar .tb-act button{min-width:76px;padding:0 13px}
-  #trialBar .tb-act button{min-width:0}
+  #trialBar .tb-act button,#shareBar .tb-act button{min-width:0}
   .field label{font-size:13.5px}
   .amt-read{font-size:12.5px}
   .demo-bar{padding-inline:11px;gap:8px}
@@ -1862,9 +1864,11 @@ function viewHome(){
   const trialStrip = (!state.demo && !isActive() && hasRealData(state) && trialBarVisible())
     ? `<div class="trial-bar" id="trialBar" role="note" aria-label="نسخة تجريبية — اسحب يمينًا للإخفاء"><div class="tb-txt"><b>افتح مميزات دفترك</b><span>بدون حدود، وكل الأدوات مفتوحة إلك.</span></div><div class="tb-act"><button id="trialActivate">تفعيل</button><small class="tb-swipe-note">اسحب لليمين حتى تخفيها</small></div></div>` : "";
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  const shareStrip = shareBarVisible()
+    ? `<div class="trial-bar share-bar" id="shareBar" role="note" aria-label="مشاركة دفتر المحل — اسحب يمينًا للإخفاء"><div class="tb-txt"><b>عجبك دفتر المحل؟</b><span>شاركه مع أصدقائك</span></div><div class="tb-act"><button id="shareNow" type="button">${icon("share")}مشاركة</button><small class="tb-swipe-note">اسحب لليمين حتى تخفيها</small></div></div>` : "";
   const exportStrip = exportReminderVisible()
     ? `<div class="trial-bar" id="exportBar" role="note"><div class="tb-txt"><b>صدّر نسخة من دفترك</b><span>مر أسبوع بلا نسخة ملف عندك — دقيقة وتحفظ تعبك.</span></div><div class="tb-act"><button id="exportNow">تصدير</button><button id="exportHide" class="bar-hide" aria-label="إخفاء التذكير">${icon("x",16)}</button></div></div>` : "";
-  return `${trialStrip}${exportStrip}
+  return `${trialStrip}${shareStrip}${exportStrip}
   <div class="summary-card">
     <svg class="orn" viewBox="0 0 200 200" aria-hidden="true"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="78"/></svg>
     <button class="summary-half" data-go="orders" data-chip="اليوم">
@@ -2027,8 +2031,41 @@ function trialBarVisible(){
   try{ const t=Number(localStorage.getItem(TRIAL_HIDE_KEY)||0);
     return !(t && Date.now()-t < TRIAL_HIDE_MS); }catch(e){ return true; }
 }
-function bindTrialSwipe(){
-  const bar=$("#trialBar"); if(!bar) return;
+/* v25.6: شريط مشاركة بالرئيسية — فقط بعد التفعيل والبدء بالشغل وبعد أسبوع،
+   مرة أو مرتين بالزايد: سحبة أولى ترجعه بعد أسبوع لمرة أخيرة، والمشاركة
+   أو السحبة الثانية تنهيه نهائيًا. */
+const SHARE_BAR_KEY="daftar-share-bar-v1", SHARE_WEEK_MS=7*24*60*60*1000;
+function shareBarMeta(){ try{ return JSON.parse(localStorage.getItem(SHARE_BAR_KEY))||{}; }catch(e){ return {}; } }
+function setShareBarMeta(patch){ try{ localStorage.setItem(SHARE_BAR_KEY,JSON.stringify({...shareBarMeta(),...patch})); }catch(e){} }
+function shareBarVisible(){
+  if(state.demo || isAdmin() || !isActive() || !hasRealData(state)) return false;
+  const m=shareBarMeta();
+  if(m.done || num(m.dismissals)>=2) return false;
+  const now=Date.now();
+  let start=num(m.startAt);
+  if(!start){
+    const activated=license.activatedAt?new Date(license.activatedAt).getTime():0;
+    const workAt=num(protectMeta().firstRealAt);
+    start=(activated&&workAt)?Math.max(activated,workAt):now;
+    setShareBarMeta({startAt:start});
+  }
+  if(num(m.dismissals)===1) return now-num(m.dismissedAt)>=SHARE_WEEK_MS;
+  return now-start>=SHARE_WEEK_MS;
+}
+async function shareAppNow(){
+  const url="https://ahmed-webstudio.github.io/portfolio/daftar-al-mahal/";
+  const text="جرّب دفتر المحل: ديونك وطلباتك ومخزونك بهاتفك";
+  const finish=()=>{ setShareBarMeta({done:true}); $("#shareBar")?.remove(); };
+  if(navigator.share){
+    try{ await navigator.share({title:"دفتر المحل",text,url}); finish(); return; }
+    catch(e){ if(e&&e.name==="AbortError") return; }
+  }
+  try{ await navigator.clipboard.writeText(text+"\n"+url);
+    toast("تم نسخ رابط التجربة — شاركه مع أصدقائك"); finish(); }
+  catch(e){ toastErr("ما گدرنا ننسخ الرابط"); }
+}
+function bindBarSwipe(bar,onDismiss){
+  if(!bar) return;
   /* v24.9: السحب يبدأ من أي مكان بالفقرة، حتى زر تفعيل والنصوص.
      النقر بلا سحب يفتح التفعيل، والسحب يلغي النقر حتى لا يفعّل بالغلط،
      والحركة العمودية تبقى تمرير صفحة. */
@@ -2061,7 +2098,7 @@ function bindTrialSwipe(){
     if(wasDragging && (dx>90 || (dx>45 && vel>0.55))){
       bar.style.transition=reducedMotion()?"opacity .15s":"transform .24s ease-out,opacity .24s ease-out";
       bar.style.transform="translateX(112%)"; bar.style.opacity="0";
-      try{ localStorage.setItem(TRIAL_HIDE_KEY,String(Date.now())); }catch(err){}
+      try{ onDismiss(); }catch(err){}
       setTimeout(()=>bar.remove(), reducedMotion()?160:250);
     }else if(wasDragging){
       bar.style.transition=reducedMotion()?"none":"transform .26s cubic-bezier(.2,0,0,1),opacity .26s";
@@ -2074,6 +2111,15 @@ function bindTrialSwipe(){
   bar.addEventListener("pointerup",end);
   bar.addEventListener("pointercancel",end);
   bar.addEventListener("click",e=>{ if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; } },true);
+}
+function bindTrialSwipe(){
+  bindBarSwipe($("#trialBar"),()=>localStorage.setItem(TRIAL_HIDE_KEY,String(Date.now())));
+}
+function bindShareSwipe(){
+  bindBarSwipe($("#shareBar"),()=>{
+    const m=shareBarMeta(), dismissals=num(m.dismissals)+1;
+    setShareBarMeta({dismissals,dismissedAt:Date.now(),done:dismissals>=2});
+  });
 }
 /* v9: عدّ أرقام الرئيسية مثل تغير النقود — عند الدخول وعند تغير القيمة فقط */
 const tilePrev={}, tileRaf={};
@@ -2183,6 +2229,8 @@ function bindScreen(){
   const en=$("#exportNow"); if(en) en.onclick=()=>{ exportBackup(); render(); };
   const eh=$("#exportHide"); if(eh) eh.onclick=()=>{ setProtectMeta({exportHideAt:Date.now()}); render(); };
   bindTrialSwipe();
+  bindShareSwipe();
+  const sn=$("#shareNow"); if(sn) sn.onclick=shareAppNow;
   bindSwipeDelete();
   if(screen==="home") animateTiles(homeFresh);
   $$("[data-chip-orders]").forEach(b=>b.onclick=()=>{filters.orders=b.dataset.chipOrders;render();});
@@ -3437,7 +3485,6 @@ function openSettings(){
     <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
     <div id="signOutCard"></div>
   </div>
-  <button class="share-info" id="shareApp" type="button">${icon("share")}<span>عجبك دفتر المحل؟ شاركه مع أصدقائك</span></button>
   ${BRAND_SIGN}`,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#profileEdit").onclick=()=>openShopEdit();
@@ -3468,13 +3515,6 @@ function openSettings(){
   const impBtn=$("#importBtn");
   if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة احتياطية<small>ينفتح بعد التفعيل</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
-  $("#shareApp").onclick=async()=>{
-    const url="https://ahmed-webstudio.github.io/portfolio/daftar-al-mahal/";
-    const text="جرّب دفتر المحل: ديونك وطلباتك ومخزونك بهاتفك";
-    if(navigator.share){ try{ await navigator.share({title:"دفتر المحل",text,url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
-    try{ await navigator.clipboard.writeText(text+"\n"+url); toast("تم نسخ رابط التجربة — شاركه مع أصدقائك"); }
-    catch(e){ toastErr("ما گدرنا ننسخ الرابط"); }
-  };
   $("#clearAll").onclick=()=>confirmDelete("تمسح كل البيانات؟","ينمسح كل شيء من هذا الهاتف. صدّر نسخة احتياطية قبلها إذا تريد ترجع.",()=>{ snapshot();
     snapshotBackup("قبل مسح كل البيانات",state,true);
     auditLabelOnce="مسح كل البيانات (والنسخة السابقة محفوظة للاسترجاع)";
@@ -4010,7 +4050,7 @@ async function checkLicense(user){
     if(cloud.user?.uid!==user.uid) return;
     if(doc.exists){
       license={status:"active",uid:user.uid,activatedAt:doc.data()?.activatedAt?.toDate?.()||null}; cacheLicense(user.uid,true);
-      refreshLicenseCard(); cloudReconcile(user);
+      refreshLicenseCard(); render(); cloudReconcile(user);
     }else{
       license={status:"trial",uid:user.uid}; cacheLicense(user.uid,false);
       setCloudStatus("trial"); refreshLicenseCard();
