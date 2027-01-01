@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>دفتر المحل — طلبات وديون ومخزون</title>
-<meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
+<meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v18-easy">
+<meta name="daftar-version" content="v18.1-polish">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -925,6 +925,55 @@ nav .fab:active:not(:disabled){transform:translateY(-12px) scale(.96)}
 .entry-del{width:44px;height:44px;flex:0 0 44px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:12px}
 .entry-del svg{width:19px;height:19px}
 .entry-del:active{color:var(--red);background:var(--red-bg,#fdecec)}
+
+/* v18.1: رموز كمية صغيرة متوسطة، شريط تفعيل مرتب، نصوص قصيرة بسطر واحد */
+.stepper button,.qty-ctl button{display:grid;place-items:center;padding:0;line-height:0}
+.stepper button svg,.qty-ctl button svg{width:18px;height:18px;display:block}
+.trial-bar{align-items:center;gap:12px;padding:13px 14px}
+.trial-bar .tb-txt{flex:1;min-width:0}
+.trial-bar .tb-txt b{display:block;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap}
+.trial-bar .tb-txt span{display:block;font-size:13px;font-weight:600;line-height:1.55;opacity:.88;margin-top:1px}
+.trial-bar .tb-act{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px}
+.trial-bar .tb-act button{min-width:86px;padding:0 18px;white-space:nowrap}
+.trial-bar .tb-swipe-note{font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;opacity:.52}
+.btn,.chip,.seg button,.status-grid button,.pay-quick,.add5,.suggest button,.demo-bar button,.demo-bar span{white-space:nowrap}
+.btn-row .btn{min-width:0;padding-inline:12px}
+.pick-chip,.prod-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-chip small,.prod-chip small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.field label{white-space:nowrap}
+.amt-read{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice-row .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button span{white-space:nowrap}
+#toast button{white-space:nowrap;flex:0 0 auto}
+@media(max-width:360px){
+  .btn{font-size:15.5px;padding-inline:16px}
+  .btn-row .btn{padding-inline:8px}
+  .trial-bar{gap:9px;padding:12px}
+  .trial-bar .tb-txt b{font-size:14px}
+  .trial-bar .tb-txt span{font-size:12.5px}
+  .trial-bar .tb-act button{min-width:76px;padding:0 13px}
+  .field label{font-size:13.5px}
+  .amt-read{font-size:12.5px}
+  .demo-bar{padding-inline:11px;gap:8px}
+  .demo-bar button{padding-inline:11px}
+}
+
+.tile .t-label,.tile .t-sub,.summary-half .t-label,.summary-half .t-sub{white-space:nowrap}
+.profile-card .p-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){
+  .tile{padding:14px 12px}
+  .tile .t-label{font-size:13px;gap:5px}
+  .tile .t-label svg{width:17px;height:17px}
+  .tile .t-sub{font-size:12px}
+  .set-group .set-row{padding-inline:12px;gap:9px}
+  .set-row .set-val{font-size:13px}
+  .profile-card{gap:10px;padding:14px}
+  .profile-card .logo{width:56px;height:56px;flex-basis:56px}
+  .profile-card .p-txt b{font-size:17px}
+}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1011,6 +1060,7 @@ const ICONS = {
   alert:'<path d="M10.6 4.6a1.7 1.7 0 0 1 2.8 0l6.7 11.6a1.7 1.7 0 0 1-1.5 2.6H5.4a1.7 1.7 0 0 1-1.5-2.6z"/><path d="M12 9.6v4.2M12 16.7v.1"/>',
   cash:'<rect x="2.8" y="6.2" width="18.4" height="11.6" rx="2.4"/><circle cx="12" cy="12" r="2.9"/><path d="M6.2 9.6h.1M17.8 14.4h.1"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
   box:'<path d="M12 3.2l8.2 4.6v8.4L12 20.8l-8.2-4.6V7.8z"/><path d="M3.8 7.8L12 12.4l8.2-4.6M8.1 5.5l8.2 4.6"/>',
   user:'<circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c1.3-3.2 4-4.8 7.2-4.8s5.9 1.6 7.2 4.8"/>',
   whatsapp:'<path d="M12 3.6a8.3 8.3 0 0 0-7.1 12.6L3.7 20.4l4.3-1.2A8.3 8.3 0 1 0 12 3.6z"/><path d="M9.2 8.6c.2 2.9 3.3 6 6.2 6.2l1.2-1.6-2.4-1.1-1 .9a6.4 6.4 0 0 1-2.3-2.3l.9-1-1.1-2.4z"/>',
@@ -1239,7 +1289,7 @@ function render(){
   const d = new Date();
   $("#todayLine").textContent = "اليوم " + d.toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"});
   $("#demoBar").innerHTML = state.demo
-    ? `<div class="demo-bar"><span>هذه بيانات تجريبية للتجربة فقط</span><button id="clearDemo">مسحها والبدء</button></div>` : "";
+    ? `<div class="demo-bar"><span>بيانات تجريبية للتجربة</span><button id="clearDemo">مسحها والبدء</button></div>` : "";
   const cd = $("#clearDemo"); if(cd) cd.onclick = clearDemo;
   renderNav();
   const v = $("#view");
@@ -1274,7 +1324,7 @@ function orderRow(o, showDate=false){
 function viewHome(){
   const low = lowStock(), open = openOrders();
   const trialStrip = (!state.demo && !isActive() && hasRealData(state) && trialBarVisible())
-    ? `<div class="trial-bar" id="trialBar" role="note" aria-label="نسخة تجريبية — اسحب يمينًا للإخفاء"><span>أنت بالنسخة التجريبية — فعّل دفترك حتى يفتح كل شيء والمزامنة. <small style="opacity:.75">اسحبها يمينًا حتى تخفيها</small></span><span class="tb-swipe" aria-hidden="true">${icon("swipe")}</span><button id="trialActivate">${icon("key",18)} تفعيل</button></div>` : "";
+    ? `<div class="trial-bar" id="trialBar" role="note" aria-label="نسخة تجريبية — اسحب يمينًا للإخفاء"><div class="tb-txt"><b>افتح مميزات دفترك</b><span>بدون حدود، وكل الأدوات مفتوحة إلك.</span></div><div class="tb-act"><button id="trialActivate">تفعيل</button><small class="tb-swipe-note">اسحبها يمينًا حتى تخفيها</small></div></div>` : "";
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
   return `${trialStrip}
   <div class="summary-card">
@@ -1294,7 +1344,7 @@ function viewHome(){
     <button class="tile soft-open" data-go="orders" data-chip="مفتوحة">
       <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
       <span class="t-num" data-count="open" data-value="${open.length}">0</span>
-      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد يحتاج تجهيز</span>
+      <span class="t-sub">${open.filter(o=>o.status==="جديد").length} جديد للتجهيز</span>
     </button>
     <button class="tile soft-low ${low.some(p=>p.qty===0)?"danger":"warn"}" data-go="stock" data-chip="ناقص">
       <span class="t-label">${icon("stock")} مخزون ناقص</span>
@@ -1305,7 +1355,7 @@ function viewHome(){
   ${low.length?`<div class="sec-head"><h2>يحتاج انتباهك</h2></div>
     <div class="flat-list"><button class="row alert-row" data-go="stock" data-chip="ناقص">
       <span class="avatar">${icon("alert")}</span>
-      <span class="grow"><span class="name">${low.length} ${low.length===1?"مادة ناقصة":"مواد ناقصة"} بالمخزون</span>
+      <span class="grow"><span class="name">${low.length} ${low.length===1?"مادة ناقصة":"مواد ناقصة"}</span>
       <span class="meta">${esc(low.slice(0,3).map(p=>p.name).join("، "))}${low.length>3?" وغيرها":""}</span></span>
       <span class="row-chev">${icon("chev")}</span>
     </button></div>`:""}
@@ -1903,7 +1953,7 @@ function openOrderForm(existingId=""){
   const defaultCust = o?.customerId || frequentCustomers()[0]?.id || "__new";
   let kind = o?.kind || state.prefs.kind;
   let payMode = o ? (o.paid>=o.total?"full":o.paid>0?"part":"credit") : state.prefs.pay;
-  openSheet(`${sheetHead(o?"تعديل الطلب":"طلب جديد","المس الزبون والصنف، والمجموع والدين ينحسبان وحدهما.")}
+  openSheet(`${sheetHead(o?"تعديل الطلب":"طلب جديد","المس الزبون والصنف، والباقي ينحسب وحده.")}
   <form id="orderForm" novalidate>
     ${customerPickerHTML("o",{selected:defaultCust})}
     <div class="field"><label>الأصناف — المس للإضافة</label>
@@ -1977,9 +2027,9 @@ function openOrderForm(existingId=""){
       <div class="cart-row"><span class="grow"><span class="name">${esc(it.name)}</span>
         <span class="meta" style="display:block">${money(it.price)} د.ع × ${it.qty} = ${money(it.qty*it.price)} د.ع</span></span>
         <span class="stepper">
-          <button type="button" data-dec="${esc(it.name)}" aria-label="إنقاص ${esc(it.name)}">−</button>
+          <button type="button" data-dec="${esc(it.name)}" aria-label="إنقاص ${esc(it.name)}">${icon("minus",18)}</button>
           <span class="q">${it.qty}</span>
-          <button type="button" data-inc="${esc(it.name)}" aria-label="زيادة ${esc(it.name)}">+</button>
+          <button type="button" data-inc="${esc(it.name)}" aria-label="زيادة ${esc(it.name)}">${icon("plus",18)}</button>
         </span></div>`).join("");
     $$("#cartRows [data-inc]").forEach(b=>b.onclick=()=>{ cart.get(b.dataset.inc).qty++; paint(); });
     $$("#cartRows [data-dec]").forEach(b=>b.onclick=()=>{
@@ -2120,10 +2170,10 @@ function openCustomerDetail(id){
   </div>`:""}
   <button class="btn btn-ghost btn-block" id="custInvoice" style="margin-bottom:14px">${icon("receipt")}كشف حساب / فاتورة</button>
   ${b>0?(!state.demo && !isActive()
-    ? `<button class="btn btn-wa btn-block" id="custWaLocked" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب بالمبلغ — بعد التفعيل</button>`
+    ? `<button class="btn btn-wa btn-block" id="custWaLocked" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب — بعد التفعيل</button>`
     : wa
     ? `<a class="btn btn-wa btn-block" id="custWa" href="https://wa.me/${wa}?text=${waMsg}" target="_blank" rel="noopener" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب بالمبلغ</a>`
-    : `<button class="btn btn-wa btn-block" id="custWaAdd" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب — أضف رقم الزبون</button>`):""}
+    : `<button class="btn btn-wa btn-block" id="custWaAdd" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب — أضف الرقم</button>`):""}
   ${entries.length?`<div class="flat-list ledger">${entries.map(e=>`
     <div class="row"><span class="grow">
       <span class="name" style="font-size:16px">${e.type==="debt"?"دين":"دفعة"}${e.note?" — "+esc(e.note):""}</span>
@@ -2413,15 +2463,15 @@ function openProductForm(id=""){
       <div class="grid2">
         <div class="field"><label>${p?"الكمية الحالية":"الكمية الموجودة"}</label>
           <div class="stepper">
-            <button type="button" id="qtyDec" aria-label="إنقاص الكمية">−</button>
+            <button type="button" id="qtyDec" aria-label="إنقاص الكمية">${icon("minus",18)}</button>
             <input id="prQty" type="number" inputmode="numeric" min="0" step="1" value="${qty}" aria-label="الكمية">
-            <button type="button" id="qtyInc" aria-label="زيادة الكمية">+</button>
+            <button type="button" id="qtyInc" aria-label="زيادة الكمية">${icon("plus",18)}</button>
           </div></div>
         <div class="field"><label>نبهني إذا وصلت</label>
           <div class="stepper">
-            <button type="button" id="minDec" aria-label="إنقاص الحد الأدنى">−</button>
+            <button type="button" id="minDec" aria-label="إنقاص الحد الأدنى">${icon("minus",18)}</button>
             <input id="prMin" type="number" inputmode="numeric" min="0" step="1" value="${min}" aria-label="الحد الأدنى">
-            <button type="button" id="minInc" aria-label="زيادة الحد الأدنى">+</button>
+            <button type="button" id="minInc" aria-label="زيادة الحد الأدنى">${icon("plus",18)}</button>
           </div>
           <div class="hint">الحد الأدنى قبل النفاد</div></div>
       </div>
@@ -2498,7 +2548,7 @@ function profileSubText(){
     const st=isAdmin()?"حساب المشرف":(isActive()?"دفتر مفعّل":"نسخة تجريبية");
     return (cloud.user.email||"")+" · "+st;
   }
-  return state.demo?"بيانات مثال للتجربة":"نسخة تجريبية — بدون حساب";
+  return state.demo?"بيانات مثال للتجربة":"نسخة تجريبية";
 }
 function updateProfileSub(){ const el=$("#profileSub"); if(el) el.textContent=profileSubText(); }
 function openSettings(){
@@ -2521,12 +2571,12 @@ function openSettings(){
   </div>
   <div class="sec-head"><h2>البيانات</h2></div>
   <div class="flat-list set-group">
-    <button class="set-row" id="exportBtn" type="button"><span class="s-ico">${icon("download")}</span><span class="grow">تصدير نسخة احتياطية<small>احفظ نسخة من دفترك عندك</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="exportBtn" type="button"><span class="s-ico">${icon("download")}</span><span class="grow">تصدير نسخة احتياطية<small>احفظ نسخة عندك</small></span><span class="row-chev">${icon("chev")}</span></button>
     <button class="set-row" id="importBtn" type="button"><span class="s-ico">${icon("upload")}</span><span class="grow" id="importLbl">استيراد نسخة احتياطية<small>رجّع دفترك من نسخة محفوظة</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
   <div class="flat-list set-group danger-group" style="margin-top:24px">
-    <button class="set-row" id="loadDemo" type="button"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل البيانات الحالية — وتقدر تتراجع</small></span><span class="row-chev">${icon("chev")}</span></button>
-    <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح الطلبات والديون والمخزون من هذا الهاتف</small></span></button>
+    <button class="set-row" id="loadDemo" type="button"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل بياناتك الحالية</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
   </div>
   ${BRAND_SIGN}`);
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
@@ -2548,7 +2598,7 @@ function openSettings(){
   $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
   const impBtn=$("#importBtn");
-  if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة احتياطية — بعد التفعيل<small>ينفتح بعد تفعيل دفترك</small>";
+  if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة احتياطية<small>ينفتح بعد التفعيل</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
   $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>{ snapshot();
@@ -2875,8 +2925,8 @@ function refreshAcctCard(){
   if(!cloud.user){
     el.innerHTML=`<button class="set-row" id="cloudSignIn" type="button">
       <span class="s-ico">${icon("cloud")}</span>
-      <span class="grow">حسابي والمزامنة<small>يرجع دفترك على أي هاتف</small></span>
-      <span class="set-val">تسجيل الدخول</span><span class="row-chev">${icon("chev")}</span></button>
+      <span class="grow">حسابي<small>يرجع على أي هاتف</small></span>
+      <span class="set-val">دخول</span><span class="row-chev">${icon("chev")}</span></button>
       ${cloud.signError?`<div class="set-note err">${esc(cloud.signError)}</div>`:""}`;
     $("#cloudSignIn").onclick=cloudSignIn;
     return;
@@ -2889,7 +2939,7 @@ function refreshAcctCard(){
     ${cls!=="saved"?`<div class="set-note ${cls==="err"?"err":""}">${esc(txt)}</div>`:""}
     ${cloud.pending?`<button class="set-row" id="cloudChoose" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">اختر النسخة اللي تبقى</span><span class="row-chev">${icon("chev")}</span></button>`:""}
     ${cloud.blocked?`<button class="set-row" id="cloudSwitch" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">مراجعة تبديل الحساب</span><span class="row-chev">${icon("chev")}</span></button>`:""}
-    <button class="set-row signout" id="cloudSignOut" type="button"><span class="s-ico">${icon("user")}</span><span class="grow">تسجيل الخروج<small>يبقى دفترك على هذا الهاتف مثل ما هو</small></span></button>`;
+    <button class="set-row signout" id="cloudSignOut" type="button"><span class="s-ico">${icon("user")}</span><span class="grow">تسجيل الخروج<small>يبقى دفترك على الهاتف</small></span></button>`;
   const ch=$("#cloudChoose"); if(ch) ch.onclick=showConflictSheet;
   const sw=$("#cloudSwitch"); if(sw) sw.onclick=showSwitchSheet;
   $("#cloudSignOut").onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("تم تسجيل خروجك — دفترك باقي على الهاتف"); };
@@ -3110,7 +3160,7 @@ function refreshLicenseCard(){
   }else if(isActive()){
     el.innerHTML=row("دفتري مفعّل","كل شيء مفتوح والمزامنة شغالة","مفعّل "+checkIco(15));
   }else{
-    el.innerHTML=row("تفعيل دفتري","افتح كل شيء والمزامنة","تجريبي");
+    el.innerHTML=row("تفعيل دفتري","افتح كل المميزات","تجريبي");
   }
   $("#licActivate").onclick=()=>openActivationSheet();
 }
@@ -3193,7 +3243,7 @@ function openActivationSheet(reason="",preview=false){
         </div>
         ${actPerf()}
       </div>
-      ${signed?"":`<p class="sub" style="margin-top:14px">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع دفترك على أي هاتف.</p>
+      ${signed?"":`<p class="sub" style="margin-top:14px">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع على أي هاتف.</p>
       <div class="sticky-confirm"><button class="btn g-btn btn-block" type="button" id="actSignIn">${G_ICON}تسجيل الدخول بـ Google</button></div>`}
       ${preview?"":`<a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">${icon("whatsapp")}اطلب التفعيل واتساب</a>`}
       ${BRAND_SIGN}
