@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v24.2-pay">
+<meta name="daftar-version" content="v24.3-chips">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -262,6 +262,11 @@ details.more[open]>summary{margin-bottom:14px}
 .sticky-confirm{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 26%);padding:10px 0 4px;margin-top:6px}
 .sticky-confirm .btn{min-height:60px;font-size:17px}
 .amt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+/* شبكة شرائح مبلغ ثابتة: ما تقفز بتغير الزبون */
+.amt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.amt-grid .pick-chip{height:56px;min-height:56px;width:100%;align-items:center;justify-content:center;text-align:center;padding:6px 4px}
+.amt-grid .span2{grid-column:span 2}
+.amt-grid .pick-chip:disabled{opacity:.45;cursor:default}
 /* وضع ليلي هادئ — نفس الهوية */
 html[data-theme="dark"]{
   --teal:#8FCDB4; --teal-2:#A5DCC4; --teal-soft:#1D332A;
@@ -3102,7 +3107,7 @@ function openMoneyForm(type,customerId="",orderId=""){
   <form id="moneyForm" novalidate>
     ${customerPickerHTML("m",{selected:defaultCust,allowNew:!isPay,onlyDebt:isPay})}
     <div class="field"><label>${isPay?"مبلغ الدفعة":"مبلغ الدين"}</label>
-      <div class="amt-chips" id="amtChips"></div>
+      <div class="amt-chips amt-grid" id="amtChips"></div>
       <div id="amtCustomWrap" style="display:none">
         <input id="amtCustom" type="number" inputmode="numeric" min="0" step="any"
           placeholder="اكتب المبلغ (د.ع)" aria-label="مبلغ آخر" style="width:100%;min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);padding:12px 15px;font-weight:700;color:var(--ink)">
@@ -3133,18 +3138,19 @@ function openMoneyForm(type,customerId="",orderId=""){
   const paintChips=()=>{
     const bal=Math.max(currentBalance(),0);
     const full=order?orderRemaining(order):bal;
+    /* شبكة ثابتة دائمًا: كامل+نصفه، 250..1500، 2000/2500/آخر — بلا حذف ولا قفز */
     const opts=[];
-    if(isPay && full>0){
-      opts.push(["full","المبلغ كامل",full]);
-      if(full>=2000) opts.push(["half","نصفه",Math.round(full/2)]);
+    if(isPay){
+      opts.push(["full","المبلغ كامل",full,full<=0]);
+      opts.push(["half","نصفه",Math.round(full/2),full<2000]);
     }
     [250,500,1000,1500,2000,2500]
-      .forEach(v=>{ if(!opts.some(x=>x[2]===v)) opts.push(["fixed"+v,money(v),v]); });
-    opts.push(["custom","مبلغ آخر…",0]);
+      .forEach(v=>opts.push(["fixed"+v,money(v),v,false]));
+    opts.push(["custom","مبلغ آخر…",0,false]);
     if(amountMode==="full") amount=full;
     if(amountMode==="half") amount=Math.round(full/2);
-    $("#amtChips").innerHTML=opts.map(([mode,label,v])=>
-      `<button type="button" class="pick-chip ${amountMode===mode?"on":""}" data-amt-mode="${mode}" data-amt="${v}">
+    $("#amtChips").innerHTML=opts.map(([mode,label,v,dis])=>
+      `<button type="button" class="pick-chip ${(mode==="full"||mode==="half"||mode==="custom")?"span2":""} ${amountMode===mode?"on":""}" data-amt-mode="${mode}" data-amt="${v}" ${dis?"disabled":""}>
         ${label}${(mode==="full"||mode==="half")?`<small>${money(v)} د.ع</small>`:""}</button>`).join("");
     $$("#amtChips [data-amt-mode]").forEach(b=>b.onclick=()=>{
       amountMode=b.dataset.amtMode;
