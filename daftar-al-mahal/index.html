@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v14.1-preview">
+<meta name="daftar-version" content="v15-settings">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -807,6 +807,80 @@ html[data-theme="dark"] #themeFab{color:#F6D488}
   #toast .ok svg path{animation:none;stroke-dashoffset:0}
   .act-confetti{display:none}
 }
+
+/* v15: إعدادات بأسلوب آيفون — بطاقة محل، مجموعات بعناوين صغيرة، صفوف بقيم وأسهم */
+.profile-card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-top:4px}
+.profile-card .logo{width:64px;height:64px;flex:0 0 64px;border-radius:20px;font-size:30px}
+.profile-card .logo img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block}
+.profile-card .p-txt{flex:1;min-width:0}
+.profile-card .p-txt b{display:block;font-size:19px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-card .p-txt small{display:block;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-edit{flex:0 0 auto;border:0;background:none;color:var(--teal-2);font-weight:800;font-size:14.5px;
+  min-height:44px;padding:0 4px;display:flex;align-items:center;gap:5px}
+html[data-theme="dark"] .profile-edit{color:#9ADCC2}
+.profile-edit svg{width:17px;height:17px}
+.sheet .sec-head{margin:24px 4px 8px}
+.sheet .sec-head h2{font-size:13.5px;font-weight:800;color:var(--muted);letter-spacing:.1px}
+.set-group{border-radius:20px}
+.set-group .set-row{min-height:56px;padding:9px 16px;font-size:15.5px}
+.set-group .set-row::after{display:none}
+.set-group .set-row{border-top:1px solid var(--line)}
+.set-group>*:first-child .set-row:first-child,.set-group>.set-row:first-child{border-top:0}
+.set-row .set-val{flex:0 1 auto;min-width:0;max-width:44%;color:var(--muted);font-weight:600;font-size:14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.set-row .set-val .chk{color:var(--green)}
+.set-row .row-chev svg{width:17px;height:17px;opacity:.65}
+.set-row.signout{color:var(--red)}
+.set-row.signout .s-ico{background:var(--red-bg);color:var(--red)}
+.set-note{padding:10px 16px 12px;color:var(--muted);font-weight:600;font-size:13px;line-height:1.65;border-top:1px solid var(--line)}
+.set-note.err{color:var(--red)}
+.admin-codes{padding:12px 16px 14px;border-top:1px solid var(--line)}
+.admin-codes .hint{margin:0}
+.admin-codes .code-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.danger-group .set-row.danger .grow{color:var(--red)}
+/* v15: علامة X نظيفة بأسلوب آيفون — بلا دائرة ولا خلفية ولا حدود، لونها يتبع المظهر */
+.sheet-close{inset-inline-end:8px;top:2px;width:44px;height:44px;border:0;border-radius:0;
+  background:none;box-shadow:none;color:var(--muted)}
+.sheet-close svg{width:20px;height:20px;stroke-width:2.2}
+.sheet-close:active{color:var(--ink);transform:scale(.92)}
+.x-btn{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:0;background:none;box-shadow:none;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
+.x-btn svg{width:20px;height:20px;stroke-width:2.2}
+.x-btn:active{color:var(--ink);transform:scale(.92)}
+/* v15: نافذة اختيار صغيرة بتصميم التطبيق بدل قوائم النظام */
+#choiceOverlay{position:fixed;inset:0;z-index:70;background:rgba(18,42,39,.42);
+  backdrop-filter:blur(6px) saturate(1.05);-webkit-backdrop-filter:blur(6px) saturate(1.05);
+  opacity:0;pointer-events:none;transition:opacity .22s ease-out}
+#choiceOverlay.open{opacity:1;pointer-events:auto}
+#choiceSheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:540px;
+  max-height:82dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;
+  z-index:71;padding:8px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  transition:transform .32s cubic-bezier(.2,0,0,1);box-shadow:0 -12px 40px rgba(18,42,39,.25)}
+#choiceSheet.open{transform:translate(-50%,0)}
+#choiceSheet[hidden],#choiceOverlay[hidden]{display:none}
+.choice-top{position:relative;flex:0 0 auto;min-height:44px;display:flex;align-items:center;justify-content:center}
+.choice-top .grab{width:44px;height:5px;border-radius:99px;background:var(--line)}
+.choice-top .x-btn{position:absolute;inset-inline-end:-8px;top:0}
+.choice-title{margin:2px 2px 4px;font-size:19px;font-weight:800}
+.choice-sub{margin:0 2px 12px;color:var(--muted);font-weight:600;font-size:13.5px}
+.choice-list{overflow-y:auto;overscroll-behavior:contain}
+.choice-row{width:100%;display:flex;align-items:center;gap:12px;background:transparent;border:0;
+  border-top:1px solid var(--line);min-height:58px;padding:10px 16px;text-align:right;color:var(--ink);
+  font-weight:700;font-size:15.5px;position:relative}
+.choice-row:first-child{border-top:0}
+.choice-row .s-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--teal-soft);
+  color:var(--teal);display:flex;align-items:center;justify-content:center}
+.choice-row .s-ico svg{width:19px;height:19px}
+.choice-row .grow{flex:1;min-width:0}
+.choice-row small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.choice-row .chk{color:var(--green)}
+.choice-row:active{transform:none;background:var(--teal-soft)}
+html[data-theme="dark"] .choice-row:active{background:#1D332A}
+.choice-field{width:100%;min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);
+  padding:12px 15px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right}
+.choice-field .row-chev svg{width:17px;height:17px;opacity:.65}
+@media(prefers-reduced-motion:reduce){#choiceSheet,#choiceOverlay{transition:opacity .15s ease-out}}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -831,12 +905,14 @@ html[data-theme="dark"] #themeFab{color:#F6D488}
   <div class="sheet-top" id="sheetTop">
     <div class="grab" aria-hidden="true"></div>
     <button class="sheet-close" id="sheetClose" type="button" aria-label="إغلاق النافذة">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11M18 6L6 18"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
     </button>
   </div>
   <div id="sheetBody"></div>
   <div id="sheetFoot" hidden></div>
 </section>
+<div id="choiceOverlay" hidden></div>
+<section id="choiceSheet" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" hidden></section>
 <div id="spot" hidden><div id="spotHole" aria-hidden="true"></div><div id="spotCard" role="dialog" aria-modal="true" aria-label="جولة تعريفية"></div></div>
 <button id="themeFab" type="button" hidden aria-label="تبديل المظهر النهاري والليلي"></button>
 <div id="toast" role="status"></div>
@@ -889,6 +965,8 @@ const ICONS = {
   printer:'<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13h10v7H7z"/><path d="M17.2 11h.1"/>',
   receipt:'<path d="M6.5 3.5h11V20l-1.8-1.4-1.9 1.4-1.8-1.4L9.2 20l-1.9-1.4L5.5 20z"/><path d="M9 8h6M9 11.8h6"/>',
   eye:'<path d="M2.8 12S6 5.2 12 5.2 21.2 12 21.2 12 18 18.8 12 18.8 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="3.2"/>',
+  edit:'<path d="M15.8 4.6a2.3 2.3 0 0 1 3.6 3.6L8 19.6 3.8 20.8 5 16.6z"/><path d="M13.8 6.6l3.6 3.6"/>',
+  x:'<path d="M7 7l10 10M17 7L7 17"/>',
   chev:'<path d="M9 5l7 7-7 7"/>'
 };
 const icon = (name, size) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${size?` width="${size}" height="${size}"`:""}>${ICONS[name]||""}</svg>`;
@@ -1432,11 +1510,48 @@ function closeSheet(opts={}){
   }
   if(opts.fromPop) sheetHistoryPushed=false;
 }
+
+/* v15: نافذة اختيار صغيرة بتصميم التطبيق — بديل قوائم النظام القديمة */
+let choiceOpen=false, choiceHistoryPushed=false;
+function openChoice({title,sub="",options,current,onPick}){
+  const ov=$("#choiceOverlay"), sh=$("#choiceSheet");
+  sh.innerHTML=`<div class="choice-top"><span class="grab" aria-hidden="true"></span>
+    <button class="x-btn" id="choiceClose" type="button" aria-label="إغلاق">${icon("x")}</button></div>
+    <h2 class="choice-title" id="choiceTitle">${esc(title)}</h2>
+    ${sub?`<p class="choice-sub">${esc(sub)}</p>`:""}
+    <div class="flat-list choice-list">${options.map(o=>`
+      <button type="button" class="choice-row" data-choice="${esc(o.value)}">
+        ${o.icon?`<span class="s-ico">${icon(o.icon)}</span>`:""}
+        <span class="grow">${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</span>
+        ${o.value===current?checkIco(20):""}
+      </button>`).join("")}</div>`;
+  ov.hidden=false; sh.hidden=false; choiceOpen=true;
+  requestAnimationFrame(()=>{ ov.classList.add("open"); sh.classList.add("open"); });
+  if(!choiceHistoryPushed){ try{ history.pushState({daftarChoice:true},""); choiceHistoryPushed=true; }catch(e){} }
+  ov.onclick=()=>closeChoice();
+  $("#choiceClose").onclick=()=>closeChoice();
+  $$("#choiceSheet [data-choice]").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.choice; closeChoice(); onPick(v);
+  });
+}
+function closeChoice(opts={}){
+  if(!choiceOpen) return;
+  choiceOpen=false;
+  const ov=$("#choiceOverlay"), sh=$("#choiceSheet");
+  ov.classList.remove("open"); sh.classList.remove("open");
+  setTimeout(()=>{ if(!choiceOpen){ ov.hidden=true; sh.hidden=true; sh.innerHTML=""; } }, reducedMotion()?170:300);
+  if(choiceHistoryPushed && !opts.fromPop){
+    suppressPop=true;
+    try{ history.back(); }catch(e){ suppressPop=false; choiceHistoryPushed=false; }
+  }
+  if(opts.fromPop) choiceHistoryPushed=false;
+}
 $("#overlay").onclick=()=>closeSheet();
 $("#sheetClose").onclick=()=>closeSheet();
-document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(spot.active) endSpotlight(false); else if(sheetOpen) closeSheet(); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(choiceOpen) closeChoice(); else if(spot.active) endSpotlight(false); else if(sheetOpen) closeSheet(); });
 window.addEventListener("popstate",()=>{
-  if(suppressPop){ suppressPop=false; sheetHistoryPushed=false; return; }
+  if(suppressPop){ suppressPop=false; if(choiceHistoryPushed) choiceHistoryPushed=false; else sheetHistoryPushed=false; return; }
+  if(choiceOpen){ closeChoice({fromPop:true}); return; }
   if(spot.active){ endSpotlight(true); return; }
   if(sheetOpen) closeSheet({fromPop:true});
 });
@@ -1646,27 +1761,39 @@ function customerPickerHTML(prefix,{selected="",allowNew=true,onlyDebt=false}={}
       ${list.length>top.length?`<button type="button" class="pick-chip alt" data-cust="__all">كل الزبائن…</button>`:""}
     </div>
     <div id="${prefix}NewWrap" style="display:none"><input id="${prefix}NewName" placeholder="اسم الزبون الجديد" aria-label="اسم الزبون الجديد"></div>
-    <div id="${prefix}AllWrap" style="display:none"><select id="${prefix}All" aria-label="كل الزبائن">
-      <option value="">اختر زبونًا…</option>
-      ${list.map(c=>`<option value="${c.id}">${esc(c.name)}${balance(c)>0?" — عليه "+money(balance(c)):""}</option>`).join("")}
-    </select></div>
+    <div id="${prefix}AllWrap" style="display:none"><button type="button" class="choice-field" id="${prefix}AllBtn" aria-label="كل الزبائن">
+      <span id="${prefix}AllLbl">اختر زبونًا…</span><span class="row-chev">${icon("chev")}</span>
+    </button></div>
   </div>`;
 }
 function wireCustomerChips(prefix,initial=""){
   let value=initial;
   const chips=$$("#"+prefix+"Chips .pick-chip");
   const paint=()=>chips.forEach(b=>b.classList.toggle("on",b.dataset.cust===value));
+  const pickAll=()=>openChoice({
+    title:"كل الزبائن", current:value,
+    options:frequentCustomers(state.customers).map(c=>({
+      value:c.id, label:c.name, icon:"user",
+      sub:balance(c)>0?"عليه "+money(balance(c))+" د.ع":""
+    })),
+    onPick:id=>{
+      value=id;
+      const c=findCustomer(id);
+      $("#"+prefix+"AllWrap").style.display="";
+      $("#"+prefix+"AllLbl").textContent=c?c.name:"اختر زبونًا…";
+      paint(); onChange(value);
+    }
+  });
   chips.forEach(b=>b.onclick=()=>{
     const v=b.dataset.cust;
     $("#"+prefix+"NewWrap").style.display = v==="__new"?"":"none";
-    $("#"+prefix+"AllWrap").style.display = v==="__all"?"":"none";
-    if(v==="__new"){ value="__new"; $("#"+prefix+"NewName").focus(); }
-    else if(v==="__all"){ value=""; }
-    else value=v;
+    if(v==="__new"){ value="__new"; $("#"+prefix+"AllWrap").style.display="none"; $("#"+prefix+"NewName").focus(); }
+    else if(v==="__all"){ pickAll(); return; }
+    else { value=v; $("#"+prefix+"AllWrap").style.display="none"; }
     paint(); onChange(value);
   });
-  const all=$("#"+prefix+"All");
-  if(all) all.onchange=()=>{ value=all.value; paint(); onChange(value); };
+  const allBtn=$("#"+prefix+"AllBtn");
+  if(allBtn) allBtn.onclick=pickAll;
   let onChange=()=>{};
   paint();
   return { get:()=>value, set:v=>{value=v;paint();}, onChange:fn=>{onChange=fn;} };
@@ -1748,8 +1875,11 @@ function openOrderForm(existingId=""){
     <details class="more" data-more="تفاصيل إضافية|تفاصيل أقل" ${o&&(o.note||o.status!=="جديد")?"open":""}><summary>تفاصيل إضافية</summary>
       <div class="grid2">
         <div class="field"><label for="oDate">التاريخ</label><input id="oDate" type="date" value="${o?o.date:todayISO()}"></div>
-        <div class="field"><label for="oStatus">الحالة</label>
-          <select id="oStatus">${STATUSES.map(s=>`<option ${o&&o.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+        <div class="field"><label>الحالة</label>
+          <input type="hidden" id="oStatus" value="${o?esc(o.status):"جديد"}">
+          <button type="button" class="choice-field" id="oStatusBtn" aria-label="حالة الطلب">
+            <span id="oStatusLbl">${o?esc(o.status):"جديد"}</span><span class="row-chev">${icon("chev")}</span>
+          </button></div>
       </div>
       <div class="field" style="margin-bottom:0"><label for="oNote">ملاحظة (اختياري)</label>
         <input id="oNote" placeholder="مثال: العنوان أو وقت التوصيل" value="${o?esc(o.note):""}"></div>
@@ -1759,6 +1889,11 @@ function openOrderForm(existingId=""){
     </div>
   </form>`);
   const picker=wireCustomerChips("o",defaultCust);
+  $("#oStatusBtn").onclick=()=>openChoice({
+    title:"حالة الطلب", current:$("#oStatus").value,
+    options:STATUSES.map(st=>({value:st,label:st,icon:"orders"})),
+    onPick:v=>{ $("#oStatus").value=v; $("#oStatusLbl").textContent=v; }
+  });
   if(defaultCust==="__new"){ $("#oNewWrap").style.display=""; }
   const total=()=>[...cart.values()].reduce((s,i)=>s+i.qty*i.price,0);
   const paidNow=()=> payMode==="full"?total() : payMode==="credit"?0 : Math.min(cleanMoney($("#oPaid").value),total());
@@ -2255,68 +2390,99 @@ function clearDemo(){
   state=sanitize({shopName:"دفتر المحل",demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
   save(); render(); toast("تم مسح البيانات التجريبية — دفترك جاهز",true);
 }
+function profileSubText(){
+  if(cloud.user) return cloud.user.email;
+  return state.demo?"بيانات مثال للتجربة":"نسخة تجريبية — بدون حساب";
+}
 function openSettings(){
-  openSheet(`${sheetHead("الإعدادات","بياناتك على هذا الهاتف، والحساب اختياري لحفظها سحابيًا.")}
-  <div class="sec-head" style="margin-top:2px"><h2>حسابي والمزامنة</h2></div>
-  <div id="acctCard"></div>
-  <div id="licCard"></div>
+  openSheet(`${sheetHead("الإعدادات")}
+  <div class="profile-card">
+    <div class="logo" aria-hidden="true">${logoHTML()}</div>
+    <div class="p-txt"><b>${esc(state.shopName)}</b><small>${esc(profileSubText())}</small></div>
+    <button class="profile-edit" id="profileEdit" type="button">${icon("edit")}تعديل</button>
+  </div>
+  <div class="sec-head"><h2>الحساب والتفعيل</h2></div>
+  <div class="flat-list set-group">
+    <div id="acctCard"></div>
+    <div id="licCard"></div>
+  </div>
   <div id="adminCard"></div>
-  <form id="shopForm">
-    <div class="field"><label for="shopName">اسم المحل</label>
-      <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
-    <button class="btn btn-soft btn-block" type="submit">حفظ الاسم</button>
-  </form>
-  <div class="logo-edit" style="margin-top:16px">
-    <div class="logo" id="logoPreview" aria-hidden="true">${logoHTML()}</div>
-    <div class="le-txt"><b>شعار المحل</b><small>يظهر يم اسم محلك. بدون صورة يظهر أول حرف من الاسم.</small></div>
+  <div class="sec-head"><h2>المحل</h2></div>
+  <div class="flat-list set-group">
+    <button class="set-row" id="shopNameRow" type="button"><span class="s-ico">${icon("orders")}</span><span class="grow">اسم المحل</span><span class="set-val">${esc(state.shopName)}</span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="shopLogoRow" type="button"><span class="s-ico">${icon("eye")}</span><span class="grow">شعار المحل</span><span class="set-val">${state.logo?"صورة مرفوعة":"حرف الاسم"}</span><span class="row-chev">${icon("chev")}</span></button>
   </div>
-  <div class="btn-row" style="margin-bottom:6px">
-    <button class="btn btn-soft" id="logoUpload" type="button">${icon("upload")}رفع شعار</button>
-    <button class="btn btn-ghost" id="logoDelete" type="button" ${state.logo?"":"hidden"}>${icon("trash")}حذف الشعار</button>
+  <div class="sec-head"><h2>المظهر</h2></div>
+  <div class="flat-list set-group">
+    <button class="set-row" id="themeRow" type="button"><span class="s-ico" id="themeRowIco">${icon(state.theme==="dark"?"moon":"sun")}</span><span class="grow">النهاري / الليلي</span><span class="set-val" id="themeValue">${state.theme==="dark"?"ليلي":"نهاري"}</span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="replayTour" type="button"><span class="s-ico">${icon("tour")}</span><span class="grow">الجولة التعريفية</span><span class="row-chev">${icon("chev")}</span></button>
   </div>
-  <input type="file" id="logoFile" accept="image/*" hidden>
-  <div class="sec-head"><h2>المظهر والجولة</h2></div>
-  <div class="seg" id="themeSeg" style="margin-bottom:12px">
-    <button type="button" data-theme-pick="light" class="${state.theme!=="dark"?"on":""}">${icon("sun")}فاتح</button>
-    <button type="button" data-theme-pick="dark" class="${state.theme==="dark"?"on":""}">${icon("moon")}ليلي</button>
+  <div class="sec-head"><h2>البيانات</h2></div>
+  <div class="flat-list set-group">
+    <button class="set-row" id="exportBtn" type="button"><span class="s-ico">${icon("download")}</span><span class="grow">تصدير نسخة احتياطية<small>احفظ نسخة من دفترك عندك</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row" id="importBtn" type="button"><span class="s-ico">${icon("upload")}</span><span class="grow" id="importLbl">استيراد نسخة احتياطية<small>رجّع دفترك من نسخة محفوظة</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
-  <div class="flat-list"><button class="set-row" id="replayTour"><span class="s-ico">${icon("tour")}</span><span class="grow">جولة تعريفية<small>شرح سريع لأزرار التطبيق</small></span><span class="row-chev">${icon("chev")}</span></button></div>
-  <div class="sec-head"><h2>النسخة الاحتياطية</h2></div>
-  <p class="sub">صدّر نسخة واحفظها عندك. إذا بدلت هاتفك، استوردها ويرجع دفترك كامل.</p>
-  <div class="flat-list">
-    <button class="set-row" id="exportBtn"><span class="s-ico">${icon("download")}</span><span class="grow">تصدير نسخة<small>احفظ نسخة من دفترك عندك</small></span><span class="row-chev">${icon("chev")}</span></button>
-    <button class="set-row" id="importBtn"><span class="s-ico">${icon("upload")}</span><span class="grow" id="importLbl">استيراد نسخة<small>رجّع دفترك من نسخة محفوظة</small></span><span class="row-chev">${icon("chev")}</span></button>
-  </div>
-  <div class="sec-head" style="margin-top:28px"><h2>البيانات التجريبية والمسح</h2></div>
-  <div class="flat-list">
-    <button class="set-row" id="loadDemo"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل البيانات الحالية — وتقدر تتراجع</small></span><span class="row-chev">${icon("chev")}</span></button>
-  </div>
-  <div class="flat-list" style="margin-top:22px">
-    <button class="set-row danger" id="clearAll"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح الطلبات والديون والمخزون من هذا الهاتف</small></span></button>
+  <div class="sec-head"><h2>منطقة الخطر</h2></div>
+  <div class="flat-list set-group danger-group">
+    <button class="set-row" id="loadDemo" type="button"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل البيانات الحالية — وتقدر تتراجع</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح الطلبات والديون والمخزون من هذا الهاتف</small></span></button>
   </div>
   ${BRAND_SIGN}`);
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
-  $("#shopForm").onsubmit=e=>{ e.preventDefault();
-    state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
-    save(); render(); toast("تم حفظ اسم المحل"); };
-  $$("#themeSeg [data-theme-pick]").forEach(b=>b.onclick=()=>{
-    state.theme=b.dataset.themePick; applyTheme(); save();
-    $$("#themeSeg [data-theme-pick]").forEach(x=>x.classList.toggle("on",x===b));
+  $("#profileEdit").onclick=()=>openShopEdit();
+  $("#shopNameRow").onclick=()=>openShopEdit();
+  $("#shopLogoRow").onclick=()=>openShopEdit();
+  $("#themeRow").onclick=()=>openChoice({
+    title:"المظهر", sub:"اختار اللي يريح عينك، وينحفظ وحده.",
+    current:state.theme,
+    options:[
+      {value:"light",label:"نهاري",sub:"فاتح ودافئ",icon:"sun"},
+      {value:"dark",label:"ليلي",sub:"مريح بالليل",icon:"moon"}
+    ],
+    onPick:v=>{
+      state.theme=v; applyTheme(); save();
+      const val=$("#themeValue"), ico=$("#themeRowIco");
+      if(val) val.textContent=v==="dark"?"ليلي":"نهاري";
+      if(ico) ico.innerHTML=icon(v==="dark"?"moon":"sun");
+    }
   });
-  $("#logoUpload").onclick=()=>$("#logoFile").click();
-  $("#logoFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) processLogoFile(f); };
-  $("#logoDelete").onclick=()=>{ state.logo=""; save(); render();
-    const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
-    $("#logoDelete").hidden=true; toast("تمت العودة إلى حرف اسم المحل"); };
   $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
   const impBtn=$("#importBtn");
-  if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة — بعد التفعيل<small>ينفتح بعد تفعيل دفترك</small>";
+  if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة احتياطية — بعد التفعيل<small>ينفتح بعد تفعيل دفترك</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
   $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>{ snapshot();
     state=sanitize({shopName:state.shopName,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
     save(); closeSheet(); screen="home"; render(); toast("تم مسح كل البيانات",true); };
+}
+function openShopEdit(){
+  openSheet(`${sheetHead("المحل","اسم محلك وشعاره يظهران فوق دفترك وبفواتيرك.")}
+  <div class="profile-card" style="margin-bottom:18px">
+    <div class="logo" id="logoPreview" aria-hidden="true">${logoHTML()}</div>
+    <div class="p-txt"><b>${esc(state.shopName)}</b><small>${state.logo?"شعار بصورة":"الشعار حرف الاسم"}</small></div>
+  </div>
+  <form id="shopForm">
+    <div class="field"><label for="shopName">اسم المحل</label>
+      <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
+    <button class="btn btn-primary btn-block" type="submit">حفظ الاسم</button>
+  </form>
+  <div class="sec-head"><h2>شعار المحل</h2></div>
+  <div class="flat-list set-group">
+    <button class="set-row" id="logoUpload" type="button"><span class="s-ico">${icon("upload")}</span><span class="grow">رفع شعار<small>صورة من هاتفك، تنقص مربعة وتنضغط وحدها</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row danger" id="logoDelete" type="button" ${state.logo?"":"hidden"}><span class="s-ico">${icon("trash")}</span><span class="grow">حذف الشعار<small>يرجع حرف اسم المحل</small></span></button>
+  </div>
+  <input type="file" id="logoFile" accept="image/*" hidden>
+  <button class="btn btn-ghost btn-block" id="shopEditBack" type="button" style="margin-top:16px">رجوع للإعدادات</button>`);
+  $("#shopForm").onsubmit=e=>{ e.preventDefault();
+    state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
+    save(); render(); toast("تم حفظ اسم المحل"); openSettings(); };
+  $("#logoUpload").onclick=()=>$("#logoFile").click();
+  $("#logoFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) processLogoFile(f); };
+  $("#logoDelete").onclick=()=>{ state.logo=""; save(); render();
+    const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
+    $("#logoDelete").hidden=true; toast("تمت العودة إلى حرف اسم المحل"); };
+  $("#shopEditBack").onclick=()=>openSettings();
 }
 function exportBackup(){
   const blob=new Blob([JSON.stringify({app:"daftar-al-mahal",exportedAt:new Date().toISOString(),data:state},null,2)],{type:"application/json"});
@@ -2607,25 +2773,23 @@ function cloudStatusText(){
 function refreshAcctCard(){
   const el=$("#acctCard"); if(!el) return;
   if(!cloud.user){
-    el.innerHTML=`<div class="acct-card">
-      <h3>احفظ دفترك بحسابك</h3>
-      <p class="acct-sub">اختياري — يرجع دفترك على أي هاتف إذا سجلت بنفس حساب Google. دفترك معزول، ما حد يشوفه غيرك.</p>
-      ${cloud.signError?`<div class="acct-status err"><i></i><span>${esc(cloud.signError)}</span></div>`:""}
-      <button class="btn g-btn btn-block" id="cloudSignIn">${G_ICON}تسجيل الدخول بـ Google</button>
-    </div>`;
+    el.innerHTML=`<button class="set-row" id="cloudSignIn" type="button">
+      <span class="s-ico">${icon("cloud")}</span>
+      <span class="grow">حسابي والمزامنة<small>يرجع دفترك على أي هاتف</small></span>
+      <span class="set-val">تسجيل الدخول</span><span class="row-chev">${icon("chev")}</span></button>
+      ${cloud.signError?`<div class="set-note err">${esc(cloud.signError)}</div>`:""}`;
     $("#cloudSignIn").onclick=cloudSignIn;
     return;
   }
   const u=cloud.user, [txt,cls]=cloudStatusText();
-  el.innerHTML=`<div class="acct-card">
-    <div class="acct-who"><span class="avatar">${esc(initials(u.displayName||u.email||"ح"))}</span>
-      <span><b>${esc(u.displayName||"حسابي")}</b><small>${esc(u.email||"")}</small></span></div>
-    <div class="acct-status ${cls}">${cls==="saved"?checkIco(16):"<i></i>"}<span>${esc(txt)}</span></div>
-    ${cloud.pending?`<button class="btn btn-primary btn-block" id="cloudChoose" style="margin-bottom:10px">اختر النسخة اللي تبقى</button>`:""}
-    ${cloud.blocked?`<button class="btn btn-primary btn-block" id="cloudSwitch" style="margin-bottom:10px">مراجعة تبديل الحساب</button>`:""}
-    <button class="btn btn-ghost btn-block" id="cloudSignOut">تسجيل الخروج</button>
-    <p class="hint" style="margin-top:10px">تسجيل الخروج يبقي دفترك على هذا الهاتف مثل ما هو.</p>
-  </div>`;
+  el.innerHTML=`<div class="set-row">
+      <span class="s-ico">${icon("user")}</span>
+      <span class="grow">${esc(u.displayName||"حسابي")}<small>${esc(u.email||"")}</small></span>
+      <span class="set-val">${cls==="saved"?checkIco(15):""}${esc({saved:"محفوظ سحابيًا",saving:"جارٍ الحفظ",waiting:"بانتظار قرارك",blocked:"بانتظار قرارك",demo:"بانتظار البدء",trial:"تجريبي",error:"تعذرت المزامنة",offline:"بدون إنترنت"}[cloud.status]||"جارٍ التحقق")}</span></div>
+    ${cls!=="saved"?`<div class="set-note ${cls==="err"?"err":""}">${esc(txt)}</div>`:""}
+    ${cloud.pending?`<button class="set-row" id="cloudChoose" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">اختر النسخة اللي تبقى</span><span class="row-chev">${icon("chev")}</span></button>`:""}
+    ${cloud.blocked?`<button class="set-row" id="cloudSwitch" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">مراجعة تبديل الحساب</span><span class="row-chev">${icon("chev")}</span></button>`:""}
+    <button class="set-row signout" id="cloudSignOut" type="button"><span class="s-ico">${icon("user")}</span><span class="grow">تسجيل الخروج<small>يبقى دفترك على هذا الهاتف مثل ما هو</small></span></button>`;
   const ch=$("#cloudChoose"); if(ch) ch.onclick=showConflictSheet;
   const sw=$("#cloudSwitch"); if(sw) sw.onclick=showSwitchSheet;
   $("#cloudSignOut").onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("تم تسجيل خروجك — دفترك باقي على الهاتف"); };
@@ -2836,16 +3000,16 @@ function trialUsageHTML(){
 }
 function refreshLicenseCard(){
   const el=$("#licCard"); if(!el) return;
-  const btn=(cls,title,sub)=>`<button type="button" class="lic-btn ${cls}" id="licActivate">
-    <span class="lic-ico">${icon("key")}</span>
-    <span class="grow"><b>${title}</b><small>${sub}</small></span>
-    <span class="row-chev">${icon("chev")}</span></button>`;
+  const row=(title,sub,val)=>`<button type="button" class="set-row" id="licActivate">
+    <span class="s-ico">${icon("key")}</span>
+    <span class="grow">${title}<small>${sub}</small></span>
+    <span class="set-val">${val}</span><span class="row-chev">${icon("chev")}</span></button>`;
   if(isAdmin()){
-    el.innerHTML=btn("active","حساب المشرف "+checkIco(17),"وصول كامل بدون كود — دوس تشوف تفاصيل التفعيل");
+    el.innerHTML=row("حساب المشرف","وصول كامل بدون كود","مشرف "+checkIco(15));
   }else if(isActive()){
-    el.innerHTML=btn("active","دفتري مفعّل "+checkIco(17),esc(cloud.user?.email||"كل شيء مفتوح والمزامنة شغالة"));
+    el.innerHTML=row("دفتري مفعّل","كل شيء مفتوح والمزامنة شغالة","مفعّل "+checkIco(15));
   }else{
-    el.innerHTML=btn("","تفعيل دفتري","عندك مفتاح تفعيل؟ دوس هنا وافتح كل شيء والمزامنة");
+    el.innerHTML=row("تفعيل دفتري","افتح كل شيء والمزامنة","تجريبي");
   }
   $("#licActivate").onclick=()=>openActivationSheet();
 }
@@ -3018,17 +3182,17 @@ function genCode(){
 async function refreshAdminCard(){
   const el=$("#adminCard"); if(!el) return;
   if(!isAdmin()){ el.innerHTML=""; return; }
-  el.innerHTML=`<div class="sec-head"><h2>أكواد التفعيل (المشرف)</h2></div>
-    <div class="acct-card">
-      <p class="acct-sub">كل كود يشتغل مرة واحدة ويرتبط بأول حساب يفعّله. ولّد كودًا بعد ما يصلك الدفع ودزه للزبون.</p>
-      <div id="adminCodeShow"></div>
-      <button class="btn btn-primary btn-block" id="adminGen">${icon("key")}إنشاء كود تفعيل</button>
-      <button class="btn btn-soft btn-block" id="adminPreview" style="margin-top:8px">${icon("eye")}معاينة نافذة التفعيل</button>
-      <p class="hint" style="margin-top:6px">المعاينة محاكاة محلية بحسابك فقط — تجرب النافذة بحالاتها بدون حساب جديد وبدون استهلاك أي كود.</p>
-      <div id="adminCodeList" style="margin-top:8px"><p class="hint">جارٍ تحميل أحدث الأكواد…</p></div>
+  el.innerHTML=`<div class="sec-head"><h2>أكواد المشرف</h2></div>
+    <div class="flat-list set-group">
+      <button class="set-row" id="adminGen" type="button"><span class="s-ico">${icon("key")}</span><span class="grow">إنشاء كود تفعيل<small>مرة واحدة لأول حساب يفعّله</small></span><span class="row-chev">${icon("chev")}</span></button>
+      <button class="set-row" id="adminPreview" type="button"><span class="s-ico">${icon("eye")}</span><span class="grow">معاينة نافذة التفعيل<small>محاكاة بحسابك فقط</small></span><span class="row-chev">${icon("chev")}</span></button>
+      <div class="admin-codes">
+        <div id="adminCodeShow"></div>
+        <div id="adminCodeList"><p class="hint">جارٍ تحميل أحدث الأكواد…</p></div>
+      </div>
     </div>`;
   $("#adminGen").onclick=async()=>{
-    const btn=$("#adminGen"); btn.disabled=true; btn.textContent="جارٍ الإنشاء…";
+    const btn=$("#adminGen"); btn.disabled=true; btn.querySelector(".grow").textContent="جارٍ الإنشاء…";
     try{
       const code=genCode();
       await cloud.db.collection("codes").doc(code).set({
@@ -3045,7 +3209,7 @@ async function refreshAdminCard(){
       toast(e?.code==="permission-denied"
         ? "القواعد الجديدة بعدها ما منشورة — الصقها وانشرها من Firebase أولًا"
         : "تعذر إنشاء الكود — تحقق من الإنترنت");
-    }finally{ btn.disabled=false; btn.innerHTML=icon("key")+"إنشاء كود تفعيل"; }
+    }finally{ btn.disabled=false; btn.innerHTML=`<span class="s-ico">${icon("key")}</span><span class="grow">إنشاء كود تفعيل<small>مرة واحدة لأول حساب يفعّله</small></span><span class="row-chev">${icon("chev")}</span>`; }
   };
   $("#adminPreview").onclick=()=>openActivationSheet("",true);
   paintAdminCodes();
