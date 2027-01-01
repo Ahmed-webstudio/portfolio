@@ -27,6 +27,12 @@
    "sizes": "512x512",
    "src": "icons/icon-maskable-512.png",
    "type": "image/png"
+  },
+  {
+   "src": "icons/icon-maskable.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
   }
  ],
  "lang": "ar",
@@ -34,5 +40,5 @@
  "scope": "./",
  "short_name": "دفتر المحل",
  "start_url": "./index.html",
- "theme_color": "#173F35"
+ "theme_color": "#FAF6EE"
 }

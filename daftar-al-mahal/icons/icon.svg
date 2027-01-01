@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0e4f47"/><rect x="52" y="52" width="408" height="408" rx="82" fill="#f6f1e7"/><rect x="414" y="52" width="46" height="408" rx="23" fill="#c99a3c"/><text x="225" y="262" font-family="Cairo,Tahoma,sans-serif" font-size="190" font-weight="900" fill="#0e4f47" text-anchor="middle">د</text><rect x="123" y="328" width="215" height="18" rx="9" fill="#14655a"/><rect x="123" y="379" width="215" height="18" rx="9" fill="#14655a"/><rect x="123" y="430" width="154" height="18" rx="9" fill="#14655a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#173F35"/>
+  <path d="M256 158c-42-30-98-40-148-26v238c50-14 106-4 148 26z" fill="#FAF6EE"/>
+  <path d="M256 158c42-30 98-40 148-26v238c-50-14-106-4-148 26z" fill="#F1E8D2"/>
+  <path d="M256 158v238" stroke="#173F35" stroke-width="10" stroke-linecap="round"/>
+  <path d="M140 196c30-6 58-2 84 12M140 240c30-6 58-2 84 12M288 208c26-14 54-18 84-12M288 252c26-14 54-18 84-12" stroke="#C9BFA3" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <path d="M176 286l58 58 108-122" fill="none" stroke="#C9A227" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
-<meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v15.2-clean">
+<meta name="theme-color" content="#FAF6EE">
+<meta name="daftar-version" content="v16-icon">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,8 @@
   --nav-h:74px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;background:var(--bg);color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:"Cairo","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
@@ -147,7 +148,7 @@ html[data-theme="dark"] .summary-half.debt .t-cur{color:#F6D488}
 .btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
 .add-btn{width:100%;min-height:56px;border-radius:var(--r);border:1.5px dashed #cbbd97;background:#fbf6ea;color:var(--teal);font-weight:900;font-size:16px;margin-bottom:14px}
 /* bottom nav */
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;background:rgba(250,246,238,.97);border-top:1px solid var(--line);display:flex;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:40}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:40}
 nav button{flex:1;border:0;background:none;color:var(--muted);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;border-radius:16px}
 nav button svg{width:25px;height:25px}
 nav button.on{color:var(--teal)}
@@ -254,7 +255,7 @@ html[data-theme="dark"]{
   --red:#FF9A8A; --red-bg:#3D211C; --green:#6FD3A0; --green-bg:#173528;
   --shadow:0 6px 22px rgba(0,0,0,.35);
 }
-html[data-theme="dark"] nav{background:rgba(16,26,22,.97)}
+html[data-theme="dark"] nav{background:var(--bg)}
 html[data-theme="dark"] .seg{background:#0a1512}
 html[data-theme="dark"] .seg button.on{background:var(--card);color:#9ADCC2}
 html[data-theme="dark"] .add-btn,html[data-theme="dark"] details.more>summary{background:#12211c;border-color:#3a4a3a;color:#9ADCC2}
@@ -2540,7 +2541,7 @@ function applyTheme(){
   document.documentElement.dataset.theme = state.theme==="dark" ? "dark" : "light";
   paintThemeFab();
   const m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.content = state.theme==="dark" ? "#101A16" : "#173F35";
+  if(m) m.content = state.theme==="dark" ? "#101A16" : "#FAF6EE";
 }
 /* ---------- v8: جولة الإضاءة — تعتيم كامل وفتحة مضيئة حول العنصر ---------- */
 const SPOT_STEPS=[
