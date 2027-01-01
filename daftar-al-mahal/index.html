@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#173F35">
-<meta name="daftar-version" content="v13-activation-ui">
+<meta name="daftar-version" content="v14-invoice">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -706,6 +706,103 @@ html[data-theme="dark"] .act-ticket .code-input{border-color:#5A4E2E}
 .act-ticket .lic-usage div{padding:7px 10px;font-size:12.5px;white-space:nowrap}
 .act-confetti i{width:9px;height:14px;animation-duration:1.15s}
 #sheetFoot .btn:disabled{opacity:.62;box-shadow:none}
+
+/* v14: أيقونة صح موحدة، فاتورة/كشف حساب، زر مظهر بالجولة، انتقال خطوات أنعم */
+.chk{display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;color:var(--green);flex:0 0 auto}
+.chk svg{stroke-width:2.7}
+.pill{display:inline-flex;align-items:center;gap:4px}
+.pill .chk{color:inherit;vertical-align:0}
+#toast .ok svg{width:15px;height:15px;stroke-width:3}
+.act-row b{display:flex;align-items:center;gap:5px}
+.lic-btn b .chk{color:var(--green)}
+.acct-status .chk{color:var(--green)}
+.inv-ticket{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 20px 16px;
+  box-shadow:0 14px 34px rgba(28,43,38,.10);position:relative}
+html[data-theme="dark"] .inv-ticket{box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.inv-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.inv-head .logo{width:52px;height:52px;flex:0 0 52px;border-radius:16px;font-size:24px}
+.inv-head .logo img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.inv-head b{display:block;font-size:18px;font-weight:800;line-height:1.35}
+.inv-head small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.inv-title{text-align:center;margin:16px 0 4px;font-size:21px;font-weight:800}
+.inv-sub{text-align:center;color:var(--muted);font-weight:600;font-size:13.5px;margin:0 0 8px}
+.inv-rows{margin-top:10px}
+.inv-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 2px;
+  border-bottom:1px dashed var(--line);font-size:14.5px}
+.inv-row span{color:var(--muted);font-weight:600;min-width:0}
+.inv-row span small{display:block;font-size:12px}
+.inv-row b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-row b.plus{color:var(--red)} .inv-row b.minus{color:var(--green)}
+.inv-total{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;
+  background:var(--green-bg);border-radius:16px;padding:14px 16px;font-weight:800}
+.inv-total .val{font-size:21px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.inv-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.inv-actions .btn{min-height:54px}
+.inv-lock-note{text-align:center;color:var(--muted);font-weight:600;font-size:13px;margin:12px 4px 0;line-height:1.7}
+#printArea{display:none}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;color:#111;font-family:Cairo,system-ui,sans-serif;direction:rtl;padding:24px}
+  #printArea .inv-ticket{box-shadow:none;border:1px solid #ccc}
+  #printArea .inv-total{background:#eef6f1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#themeFab{position:fixed;top:calc(76px + env(safe-area-inset-top,0px));left:16px;z-index:130;
+  width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);transition:transform .18s cubic-bezier(.2,0,0,1),opacity .25s}
+#themeFab[hidden]{display:none}
+#themeFab svg{width:25px;height:25px}
+#themeFab:active{transform:scale(.94)}
+html[data-theme="dark"] #themeFab{color:#F6D488}
+#spotCard{transition:top .55s cubic-bezier(.2,0,0,1),left .55s cubic-bezier(.2,0,0,1)}
+#spotHole{transition:top .55s cubic-bezier(.2,0,0,1),left .55s cubic-bezier(.2,0,0,1),
+  width .55s cubic-bezier(.2,0,0,1),height .55s cubic-bezier(.2,0,0,1),border-radius .55s cubic-bezier(.2,0,0,1)}
+#spotCard .s-inner{transition:opacity .16s ease-out,transform .16s ease-out}
+#spotCard.s-leaving .s-inner{opacity:0;transform:translateY(7px)}
+#spotCard.s-entering .s-inner{animation:spotIn .42s cubic-bezier(.2,0,0,1) both}
+@keyframes spotIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  #spotCard,#spotHole{transition:opacity .15s ease-out}
+  #spotCard .s-inner{transition:opacity .15s ease-out}
+  #spotCard.s-leaving .s-inner{transform:none}
+  #spotCard.s-entering .s-inner{animation:none}
+  #themeFab{transition:opacity .15s}
+}
+
+/* v14 مجموعة أنيميشن واحدة بروح Task complete: دائرة ملونة، رمز أبيض عريض مستدير، ظهور مرن */
+.act-badge.success{background:radial-gradient(circle at 34% 28%,#57D98D,#22B573 58%,#15965C);
+  animation:actPop2 .72s cubic-bezier(.3,1.5,.45,1) both}
+@keyframes actPop2{0%{transform:scale(.25);opacity:0}55%{transform:scale(1.16);opacity:1}
+  76%{transform:scale(.94)}100%{transform:scale(1);opacity:1}}
+.act-badge.success::before{border-color:rgba(34,181,115,.5);animation:actRing 1s ease-out .3s both}
+.act-check path{stroke-width:3.6;animation:actDraw .5s cubic-bezier(.4,0,.3,1) .3s forwards}
+.act-confetti i{top:54px;animation:actBurst2 1.25s cubic-bezier(.16,.84,.36,1) .42s forwards}
+@keyframes actBurst2{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+  70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.55);opacity:0}}
+.act-badge.checking{background:radial-gradient(circle at 34% 28%,#2A6B57,#173F35 62%,#0F2C24);
+  animation:actPulse 1.1s ease-in-out infinite;color:#F6D488}
+.act-badge.checking::after{inset:-7px;border:3.5px solid rgba(201,162,39,.25);
+  border-top-color:#E3C565;animation:actSpin .75s linear infinite}
+.act-load{width:40px;height:40px;animation:actSpin .9s linear infinite}
+.act-load circle{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;
+  stroke-dasharray:44 26}
+.act-badge.error{background:radial-gradient(circle at 34% 28%,#F0836F,#D64541 60%,#B42318);
+  color:#fff;animation:actErr .55s cubic-bezier(.3,1.5,.45,1) both}
+@keyframes actErr{0%{transform:scale(.3);opacity:0}55%{transform:scale(1.13);opacity:1}
+  72%{transform:translateX(-4px) scale(1)}86%{transform:translateX(4px)}100%{transform:none;opacity:1}}
+.act-x{width:38px;height:38px}
+.act-x path{fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;
+  stroke-dasharray:34;stroke-dashoffset:34;animation:actDraw .38s ease-out .22s forwards}
+.empty .e-ico{animation:emptyFloat 3.2s ease-in-out infinite}
+@keyframes emptyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#toast .ok svg path{stroke-dasharray:26;stroke-dashoffset:26}
+#toast.show .ok svg path{animation:actDraw .34s ease-out .08s forwards}
+@media(prefers-reduced-motion:reduce){
+  .act-badge.success,.act-badge.error,.act-badge.checking,.act-load,.empty .e-ico{animation:none}
+  .act-check path,.act-x path{animation:none;stroke-dashoffset:0}
+  #toast .ok svg path{animation:none;stroke-dashoffset:0}
+  .act-confetti{display:none}
+}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -737,7 +834,9 @@ html[data-theme="dark"] .act-ticket .code-input{border-color:#5A4E2E}
   <div id="sheetFoot" hidden></div>
 </section>
 <div id="spot" hidden><div id="spotHole" aria-hidden="true"></div><div id="spotCard" role="dialog" aria-modal="true" aria-label="جولة تعريفية"></div></div>
+<button id="themeFab" type="button" hidden aria-label="تبديل المظهر النهاري والليلي"></button>
 <div id="toast" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <script>
 "use strict";
@@ -783,9 +882,14 @@ const ICONS = {
   check:'<path d="M4.5 12.6l5 5L19.5 6.8"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/>',
   swipe:'<path d="M5 6l5 6-5 6M12 6l5 6-5 6"/>',
+  printer:'<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13h10v7H7z"/><path d="M17.2 11h.1"/>',
+  receipt:'<path d="M6.5 3.5h11V20l-1.8-1.4-1.9 1.4-1.8-1.4L9.2 20l-1.9-1.4L5.5 20z"/><path d="M9 8h6M9 11.8h6"/>',
   chev:'<path d="M9 5l7 7-7 7"/>'
 };
 const icon = (name, size) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${size?` width="${size}" height="${size}"`:""}>${ICONS[name]||""}</svg>`;
+/* v14: أيقونة صح واحدة مضبوطة بكل الموقع بدل علامة الصح النصية */
+const checkIco = (size=16) => `<span class="chk" aria-hidden="true">${icon("check",size)}</span>`;
+const pillHTML = (txt,cls) => `<span class="pill ${cls}">${["مسدد","تم التسليم","مدفوع"].includes(txt)?checkIco(13):""}${txt}</span>`;
 
 /* ---------- تنقية البيانات عند التحميل والاستيراد ---------- */
 function cleanStr(v, max=120){ return String(v ?? "").trim().slice(0,max); }
@@ -971,7 +1075,7 @@ async function processLogoFile(file){
     state.logo=dataUrl; save(); render();
     const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
     const del=$("#logoDelete"); if(del) del.hidden=false;
-    toast("انحفظ شعار محلك ✓");
+    toast("تم حفظ شعار محلك");
   }catch(e){ toast("ما انقرأت الصورة — جرّب صورة ثانية"); }
 }
 function renderNav(){
@@ -1016,7 +1120,7 @@ function orderRow(o, showDate=false){
     <span class="grow"><span class="name">${esc(o.customerName)}</span>
       <span class="meta order-meta">${meta}</span></span>
     <span class="amount"><b>${money(o.total)}</b>
-      <span class="pill ${STATUS_CLASS[o.status]}">${o.status}</span></span>
+      ${pillHTML(o.status,STATUS_CLASS[o.status])}</span>
   </button>`;
 }
 
@@ -1094,8 +1198,8 @@ function debtRow(c){
       <span class="avatar ${avatarClass(c.name)}">${esc(initials(c.name))}</span>
       <span class="grow"><span class="name">${esc(c.name)}</span>
         <span class="meta">${meta}</span></span>
-      <span class="amount"><b class="${amtCls}">${info.bal>0?money(info.bal):"مسدد"}</b>
-        <span class="pill ${pillCls}">${pillTxt}</span></span>
+      <span class="amount"><b class="${amtCls}">${info.bal>0?money(info.bal):checkIco(17)+" مسدد"}</b>
+        ${pillHTML(pillTxt,pillCls)}</span>
     </button>
     ${info.bal>0?`<div class="debt-foot">
       ${info.pct!==null?`<span class="pay-prog"><span class="bar"><i style="width:${info.pct}%"></i></span>
@@ -1261,7 +1365,7 @@ function bindScreen(){
   $$("[data-chip-stock]").forEach(b=>b.onclick=()=>{filters.stockChip=b.dataset.chipStock;render();});
   $$("[data-qty-plus]").forEach(b=>b.onclick=()=>adjustQty(b.dataset.qtyPlus,1));
   $$("[data-qty-minus]").forEach(b=>b.onclick=()=>adjustQty(b.dataset.qtyMinus,-1));
-  $$("[data-qty-add5]").forEach(b=>b.onclick=()=>{adjustQty(b.dataset.qtyAdd5,5);toast("انضافت 5 للمخزون");});
+  $$("[data-qty-add5]").forEach(b=>b.onclick=()=>{adjustQty(b.dataset.qtyAdd5,5);toast("تمت إضافة 5 إلى المخزون");});
   const bindSearch=(id,key)=>{ const el=$(id); if(!el) return;
     el.addEventListener("input",()=>{ filters[key]=el.value; const pos=el.selectionStart; render();
       const n=$(id); if(n){ n.focus(); n.setSelectionRange(pos,pos);} }); };
@@ -1475,12 +1579,12 @@ function enhanceMore(root){
 let toastTimer=null, undoSnapshot=null;
 function toast(msg, withUndo=false){
   const t=$("#toast");
-  t.innerHTML=`<span class="ok" aria-hidden="true">✓</span><span style="flex:1">${esc(msg)}</span>${withUndo?'<button id="undoBtn">تراجع</button>':""}`;
+  t.innerHTML=`<span class="ok" aria-hidden="true">${icon("check",15)}</span><span style="flex:1">${esc(msg)}</span>${withUndo?'<button id="undoBtn">تراجع</button>':""}`;
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("show"), withUndo?6000:3200);
   const u=$("#undoBtn");
-  if(u) u.onclick=()=>{ if(undoSnapshot){ state=sanitize(JSON.parse(undoSnapshot)); undoSnapshot=null; save(); render(); } t.classList.remove("show"); toast("رجعنا مثل ما كان"); };
+  if(u) u.onclick=()=>{ if(undoSnapshot){ state=sanitize(JSON.parse(undoSnapshot)); undoSnapshot=null; save(); render(); } t.classList.remove("show"); toast("تم التراجع — رجعنا مثل ما كان"); };
 }
 function snapshot(){ undoSnapshot=JSON.stringify(state); }
 function pulse(el){ if(!el) return; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
@@ -1719,7 +1823,7 @@ function openOrderForm(existingId=""){
     state.prefs={kind,pay:payMode};
     syncOrderDebt(order);
     save(); closeSheet(); screen="orders"; filters.orders="الكل"; render();
-    toast(o?"انحفظ التعديل":"انسجل الطلب — "+money(t)+" د.ع");
+    toast(o?"تم حفظ التعديل":"تم تسجيل الطلب — "+money(t)+" د.ع");
   };
 }
 /* دين الطلب غير المدفوع يظهر بسجل الزبون، ويتحدث مع كل تعديل */
@@ -1743,8 +1847,8 @@ function openOrderDetail(id){
   const next={"جديد":"قيد التحضير","قيد التحضير":"جاهز","جاهز":"تم التسليم"}[o.status];
   openSheet(`${sheetHead(esc(o.customerName), `${o.kind} · ${fmtDate(o.date)}${o.note?" · "+esc(o.note):""}`)}
   <div class="pills" style="margin-bottom:12px">
-    <span class="pill ${STATUS_CLASS[o.status]}">${o.status}</span>
-    <span class="pill ${payCls}">${payTxt}</span></div>
+    ${pillHTML(o.status,STATUS_CLASS[o.status])}
+    ${pillHTML(payTxt,payCls)}</div>
   <div class="balance-box">
     ${o.items.map(i=>`<div class="kv"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.qty*i.price)} د.ع</b></div>`).join("")}
     <div class="kv"><span>المجموع</span><b>${money(o.total)} د.ع</b></div>
@@ -1753,6 +1857,7 @@ function openOrderDetail(id){
   </div>
   ${next?`<button class="btn btn-primary btn-block" id="nextStatus" style="margin-bottom:10px">نقل إلى: ${next}</button>`:""}
   ${orderRemaining(o)>0 && o.status!=="ملغي"?`<button class="btn btn-soft btn-block" id="payOrder" style="margin-bottom:10px">تسجيل دفعة من الباقي</button>`:""}
+  <button class="btn btn-ghost btn-block" id="orderInvoice" style="margin-bottom:10px">${icon("receipt")}فاتورة الطلب</button>
   <details class="more" data-more="المزيد|أقل"><summary>المزيد</summary>
     <div class="field"><label>حالة الطلب</label>
       <div class="status-grid">${STATUSES.map(s=>`<button data-status="${s}" class="${o.status===s?"on":""}">${s}</button>`).join("")}</div></div>
@@ -1762,6 +1867,7 @@ function openOrderDetail(id){
   const setStatus=s=>{ o.status=s; syncOrderDebt(o); save(); render(); openOrderDetail(id); };
   if(next) $("#nextStatus").onclick=()=>setStatus(next);
   $$("[data-status]").forEach(b=>b.onclick=()=>setStatus(b.dataset.status));
+  $("#orderInvoice").onclick=()=>openOrderInvoice(id);
   const payBtn=$("#payOrder");
   if(payBtn) payBtn.onclick=()=>openPaymentForm(o.customerId,o.id);
   $("#editOrder").onclick=()=>openOrderForm(id);
@@ -1770,7 +1876,7 @@ function openOrderDetail(id){
     const cust=findCustomer(o.customerId);
     if(cust) cust.entries=cust.entries.filter(e=>e.orderId!==o.id);
     state.orders=state.orders.filter(x=>x.id!==id);
-    save(); closeSheet(); render(); toast("انحذف الطلب",true);
+    save(); closeSheet(); render(); toast("تم حذف الطلب",true);
   };
 }
 
@@ -1787,7 +1893,7 @@ function openCustomerDetail(id){
   const waMsg=encodeURIComponent(`السلام عليكم ${c.name}، وياك ${state.shopName}. حبيت أذكّرك بالمبلغ المتبقي ${money(b)} دينار. شكرًا إلك.`);
   openSheet(`${sheetHead(esc(c.name), c.note?esc(c.note):"سجل الدين والدفعات")}
   <div class="total-box"><span class="lbl">المتبقي عليه</span>
-    <span class="val">${b>0?money(b)+" د.ع":"مسدد"}</span></div>
+    <span class="val">${b>0?money(b)+" د.ع":checkIco(20)+" مسدد"}</span></div>
   ${info.debt>0?`<div class="balance-box" style="margin-top:0">
     <div class="line"><span>أصل الدين</span><b>${money(info.debt)} د.ع</b></div>
     <div class="line"><span>المسدد</span><b>${money(info.pay)} د.ع</b></div>
@@ -1795,6 +1901,7 @@ function openCustomerDetail(id){
       <small>سدد ${info.pct}٪</small></div>`:""}
     <div class="hint">${info.lastPay?`آخر دفعة ${agoText(daysAgo(info.lastPay))} · ${fmtDate(info.lastPay)}`:"بدون دفعات بعد"}</div>
   </div>`:""}
+  <button class="btn btn-ghost btn-block" id="custInvoice" style="margin-bottom:14px">${icon("receipt")}كشف حساب / فاتورة</button>
   ${b>0?(!state.demo && !isActive()
     ? `<button class="btn btn-wa btn-block" id="custWaLocked" style="margin-bottom:14px">${icon("whatsapp")}تذكير واتساب بالمبلغ — بعد التفعيل</button>`
     : wa
@@ -1806,7 +1913,7 @@ function openCustomerDetail(id){
       <span class="meta" style="display:block">${fmtDate(e.date)}</span></span>
       <span class="entry-side">
         <span class="entry-amt ${e.type==="debt"?"plus":"minus"}">${e.type==="debt"?"+":"−"}${money(e.amount)}</span>
-        <span class="run-bal">${runMap[e.id]>0?"الباقي "+money(runMap[e.id]):"مسدد"}</span>
+        <span class="run-bal">${runMap[e.id]>0?"الباقي "+money(runMap[e.id]):checkIco(13)+" مسدد"}</span>
       </span>
     </div>`).join("")}</div>`
     : emptyState("debts","لا حركات بعد لهذا الزبون.","","")}
@@ -1818,6 +1925,7 @@ function openCustomerDetail(id){
     <button class="btn btn-primary" id="custPay">تسجيل دفعة</button>
     <button class="btn btn-ghost" id="custDebt">إضافة دين</button>
   </div></div>`);
+  $("#custInvoice").onclick=()=>openCustomerInvoice(id);
   $("#custPay").onclick=()=>openPaymentForm(id);
   $("#custDebt").onclick=()=>openDebtForm(id);
   const editCust=(focusPhone=false)=>{
@@ -1834,7 +1942,7 @@ function openCustomerDetail(id){
       const name=cleanStr($("#cName").value,60); if(!name){toast("اكتب الاسم");return;}
       c.name=name; c.note=cleanStr($("#cNote").value,160); c.phone=cleanPhone($("#cPhone").value);
       state.orders.forEach(o=>{ if(o.customerId===c.id) o.customerName=name; });
-      save(); render(); openCustomerDetail(id); toast("انحفظ"); };
+      save(); render(); openCustomerDetail(id); toast("تم الحفظ"); };
   };
   $("#editCust").onclick=()=>editCust(false);
   const waAdd=$("#custWaAdd"); if(waAdd) waAdd.onclick=()=>editCust(true);
@@ -1842,8 +1950,108 @@ function openCustomerDetail(id){
   $("#deleteCust").onclick=()=>{
     snapshot();
     state.customers=state.customers.filter(x=>x.id!==id);
-    save(); closeSheet(); render(); toast("انحذف الزبون وسجله",true);
+    save(); closeSheet(); render(); toast("تم حذف الزبون وسجله",true);
   };
+}
+
+/* ---------- v14: فاتورة الطلب وكشف حساب الزبون ----------
+   العرض مفتوح للتجريبي حتى يشوف قيمته، والنسخ/واتساب/الطباعة بعد التفعيل
+   (نفس قفل واتساب والاستيراد). المثال التجريبي مفتوح كله للتجربة. */
+const invoiceLocked = () => !state.demo && !isActive();
+function invHead(kind){
+  return `<div class="inv-head"><div class="logo" aria-hidden="true">${logoHTML()}</div>
+    <div><b>${esc(state.shopName)}</b><small>${kind} · ${fmtDate(todayISO())}</small></div></div>`;
+}
+function openInvoiceSheet({title, sub, bodyHTML, text, phone="", back}){
+  const locked=invoiceLocked();
+  const wa=waNumber(phone);
+  const waHref=(wa?`https://wa.me/${wa}`:"https://wa.me/")+"?text="+encodeURIComponent(text);
+  openSheet(`${sheetHead(title,sub)}
+  <div class="inv-ticket" id="invTicket">${bodyHTML}
+    <div class="act-perf" aria-hidden="true"></div>
+    <div class="act-barcode" aria-hidden="true"></div>
+    <div class="act-barcode-cap" dir="ltr">DAFTAR AL-MAHAL</div>
+  </div>
+  <div class="inv-actions">
+    <button class="btn btn-primary" id="invCopy" type="button">${icon("copy")}نسخ النص</button>
+    <a class="btn btn-wa" id="invWa" href="${waHref}" target="_blank" rel="noopener">${icon("whatsapp")}مشاركة واتساب</a>
+    <button class="btn btn-soft" id="invPrint" type="button">${icon("printer")}طباعة / PDF</button>
+    <button class="btn btn-ghost" id="invBack" type="button">رجوع</button>
+  </div>
+  ${locked?`<p class="inv-lock-note">النسخ والمشاركة والطباعة تنفتح بعد تفعيل دفترك — العرض هنا للتجربة.</p>`:""}`);
+  const guard=fn=>e=>{ if(locked){ e.preventDefault();
+    openActivationSheet("نسخ الفاتورة ومشاركتها وطباعتها تنفتح بعد تفعيل دفترك."); return; } fn(e); };
+  $("#invCopy").onclick=guard(async()=>{
+    try{ await navigator.clipboard.writeText(text); toast("تم نسخ نص الفاتورة"); }
+    catch(e){
+      const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("تم نسخ نص الفاتورة"); }
+      catch(e2){ toast("تعذر النسخ — انسخها يدويًا من الشاشة"); }
+      ta.remove();
+    }
+  });
+  $("#invWa").onclick=guard(()=>{});
+  $("#invPrint").onclick=guard(()=>{
+    const pa=$("#printArea");
+    pa.innerHTML=$("#invTicket").outerHTML;
+    const clear=()=>{ pa.innerHTML=""; window.removeEventListener("afterprint",clear); };
+    window.addEventListener("afterprint",clear);
+    setTimeout(()=>window.print(),60);
+  });
+  $("#invBack").onclick=()=>back();
+}
+function openCustomerInvoice(id){
+  const c=findCustomer(id); if(!c) return;
+  const info=debtInfo(c), b=info.bal;
+  const asc=c.entries.map((e,i)=>({...e,_i:i}))
+    .sort((a,b2)=>a.date.localeCompare(b2.date)||a._i-b2._i);
+  let run=0;
+  const rows=asc.map(e=>{ run+=e.type==="debt"?e.amount:-e.amount;
+    return {e,run}; });
+  const lines=rows.map(({e,run})=>`<div class="inv-row">
+      <span>${e.type==="debt"?"دين":"دفعة"}${e.note?" — "+esc(e.note):""}<small>${fmtDate(e.date)} · الباقي بعدها ${money(Math.max(run,0))} د.ع</small></span>
+      <b class="${e.type==="debt"?"plus":"minus"}">${e.type==="debt"?"+":"−"}${money(e.amount)}</b></div>`).join("");
+  const body=`${invHead("كشف حساب")}
+    <h3 class="inv-title">كشف حساب ${esc(c.name)}</h3>
+    <p class="inv-sub">${c.phone?esc(c.phone)+" · ":""}كل حركات الدين والدفع مرتبة بالتاريخ</p>
+    <div class="inv-rows">
+      ${lines||`<div class="inv-row"><span>لا حركات بعد</span><b>0</b></div>`}
+      <div class="inv-row"><span>أصل الدين</span><b>${money(info.debt)} د.ع</b></div>
+      <div class="inv-row"><span>المسدد</span><b>${money(info.pay)} د.ع</b></div>
+    </div>
+    <div class="inv-total"><span>المتبقي عليه</span>
+      <span class="val">${b>0?money(b)+" د.ع":checkIco(20)+" مسدد"}</span></div>`;
+  const text=[`${state.shopName} — كشف حساب`,
+    `الزبون: ${c.name}`,`التاريخ: ${fmtDate(todayISO())}`,"",
+    ...rows.map(({e,run})=>`${fmtDate(e.date)} — ${e.type==="debt"?"دين":"دفعة"}${e.note?" ("+e.note+")":""}: ${e.type==="debt"?"+":"-"}${money(e.amount)} د.ع · الباقي ${money(Math.max(run,0))} د.ع`),
+    "",`أصل الدين: ${money(info.debt)} د.ع`,`المسدد: ${money(info.pay)} د.ع`,
+    b>0?`المتبقي: ${money(b)} د.ع`:"المتبقي: مسدد بالكامل"].join("\n");
+  openInvoiceSheet({title:"كشف حساب",sub:"ابعثه للزبون إذا سأل عن دينه — كل حركة بمبلغها وتاريخها.",
+    bodyHTML:body,text,phone:c.phone,back:()=>openCustomerDetail(id)});
+}
+function openOrderInvoice(id){
+  const o=state.orders.find(x=>x.id===id); if(!o) return;
+  const cust=findCustomer(o.customerId);
+  const rem=orderRemaining(o);
+  const body=`${invHead("فاتورة طلب")}
+    <h3 class="inv-title">فاتورة ${esc(o.customerName)}</h3>
+    <p class="inv-sub">${o.kind} · ${fmtDate(o.date)} · الحالة: ${esc(o.status)}${o.note?" · "+esc(o.note):""}</p>
+    <div class="inv-rows">
+      ${o.items.map(i=>`<div class="inv-row"><span>${esc(i.name)}<small>${i.qty} × ${money(i.price)} د.ع</small></span>
+        <b>${money(i.qty*i.price)} د.ع</b></div>`).join("")}
+      <div class="inv-row"><span>المجموع</span><b>${money(o.total)} د.ع</b></div>
+      <div class="inv-row"><span>المدفوع</span><b>${money(o.paid)} د.ع</b></div>
+    </div>
+    <div class="inv-total"><span>الباقي</span>
+      <span class="val">${rem>0?money(rem)+" د.ع":checkIco(20)+" مدفوع"}</span></div>`;
+  const text=[`${state.shopName} — فاتورة طلب`,
+    `الزبون: ${o.customerName}`,`التاريخ: ${fmtDate(o.date)} · ${o.kind} · الحالة: ${o.status}`,"",
+    ...o.items.map(i=>`${i.name}: ${i.qty} × ${money(i.price)} = ${money(i.qty*i.price)} د.ع`),
+    "",`المجموع: ${money(o.total)} د.ع`,`المدفوع: ${money(o.paid)} د.ع`,
+    rem>0?`الباقي: ${money(rem)} د.ع`:"الباقي: مدفوع بالكامل"].join("\n");
+  openInvoiceSheet({title:"فاتورة الطلب",sub:"انسخها أو ابعثها واتساب أو اطبعها PDF.",
+    bodyHTML:body,text,phone:cust?.phone||"",back:()=>openOrderDetail(id)});
 }
 /* دفعة ودين بنفس الورقة: يتعلمها الزبون مرة وحدة */
 function openMoneyForm(type,customerId="",orderId=""){
@@ -1935,8 +2143,8 @@ function openMoneyForm(type,customerId="",orderId=""){
       orderId:order?order.id:""});
     if(order){ order.paid=Math.min(order.total,order.paid+amount); syncOrderDebt(order); }
     save(); closeSheet(); if(!isPay) screen="debts"; render();
-    toast(isPay?`انسجلت دفعة ${money(amount)} — المتبقي ${money(Math.max(balance(c),0))} د.ع`
-               :`انسجل دين ${money(amount)} على ${c.name}`, isPay);
+    toast(isPay?`تم تسجيل دفعة ${money(amount)} — المتبقي ${money(Math.max(balance(c),0))} د.ع`
+               :`تم تسجيل دين ${money(amount)} على ${c.name}`, isPay);
   };
 }
 function openPaymentForm(customerId="",orderId=""){ openMoneyForm("payment",customerId,orderId); }
@@ -2028,19 +2236,19 @@ function openProductForm(id=""){
     if(p){ data.qty+=add; Object.assign(p,data); }
     else { if(!guardAdd("products")) return; state.products.push({id:uid(),...data}); }
     save(); closeSheet(); screen="stock"; render();
-    toast(p?(add>0?`انضافت ${add} — صارت الكمية ${p.qty}`:"انحفظ المنتج"):"انضافت المادة للمخزون");
+    toast(p?(add>0?`تمت إضافة ${add} — صارت الكمية ${p.qty}`:"تم حفظ المنتج"):"تمت إضافة المادة إلى المخزون");
   };
   const del=$("#deleteProd");
   if(del) del.onclick=()=>{ snapshot();
     state.products=state.products.filter(x=>x.id!==id);
-    save(); closeSheet(); render(); toast("انحذفت المادة",true); };
+    save(); closeSheet(); render(); toast("تم حذف المادة",true); };
 }
 
 /* ---------- الإعدادات والنسخة الاحتياطية ---------- */
 function clearDemo(){
   snapshot();
   state=sanitize({shopName:"دفتر المحل",demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
-  save(); render(); toast("انمسحت البيانات التجريبية — دفترك جاهز",true);
+  save(); render(); toast("تم مسح البيانات التجريبية — دفترك جاهز",true);
 }
 function openSettings(){
   openSheet(`${sheetHead("الإعدادات","بياناتك على هذا الهاتف، والحساب اختياري لحفظها سحابيًا.")}
@@ -2085,7 +2293,7 @@ function openSettings(){
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
-    save(); render(); toast("انحفظ اسم المحل"); };
+    save(); render(); toast("تم حفظ اسم المحل"); };
   $$("#themeSeg [data-theme-pick]").forEach(b=>b.onclick=()=>{
     state.theme=b.dataset.themePick; applyTheme(); save();
     $$("#themeSeg [data-theme-pick]").forEach(x=>x.classList.toggle("on",x===b));
@@ -2094,16 +2302,16 @@ function openSettings(){
   $("#logoFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) processLogoFile(f); };
   $("#logoDelete").onclick=()=>{ state.logo=""; save(); render();
     const pv=$("#logoPreview"); if(pv) pv.innerHTML=logoHTML();
-    $("#logoDelete").hidden=true; toast("رجعنا لحرف اسم المحل"); };
+    $("#logoDelete").hidden=true; toast("تمت العودة إلى حرف اسم المحل"); };
   $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
   const impBtn=$("#importBtn");
   if(!state.demo && !isActive()) $("#importLbl").innerHTML="استيراد نسخة — بعد التفعيل<small>ينفتح بعد تفعيل دفترك</small>";
   impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
-  $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("انحملت البيانات التجريبية",true); };
+  $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("تم تحميل البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>{ snapshot();
     state=sanitize({shopName:state.shopName,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
-    save(); closeSheet(); screen="home"; render(); toast("انمسحت كل البيانات",true); };
+    save(); closeSheet(); screen="home"; render(); toast("تم مسح كل البيانات",true); };
 }
 function exportBackup(){
   const blob=new Blob([JSON.stringify({app:"daftar-al-mahal",exportedAt:new Date().toISOString(),data:state},null,2)],{type:"application/json"});
@@ -2111,7 +2319,7 @@ function exportBackup(){
   a.href=URL.createObjectURL(blob);
   a.download="daftar-al-mahal-"+todayISO()+".json";
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast("انصدّرت النسخة الاحتياطية");
+  toast("تم تصدير النسخة الاحتياطية");
 }
 $("#importFile").addEventListener("change",async e=>{
   const file=e.target.files[0]; e.target.value="";
@@ -2125,7 +2333,7 @@ $("#importFile").addEventListener("change",async e=>{
     snapshot();
     const th=state.theme; state=sanitize(data); state.demo=false; state.onboarded=true; if(!data.theme) state.theme=th; applyTheme();
     save(); closeSheet(); screen="home"; render();
-    toast("استوردنا نسختك — دفترك رجع كامل",true);
+    toast("تم استيراد نسختك — دفترك رجع كامل",true);
   }catch(err){ toast("هذا الملف مو نسخة صحيحة من دفتر المحل"); }
 });
 
@@ -2138,8 +2346,16 @@ const STARTERS = {
   "غيره":[["منتج أول",10000],["منتج ثاني",15000],["خدمة",20000]]
 };
 const tour = { step:0, done:false, backup:null, sandbox:false, type:"مواد غذائية" };
+function paintThemeFab(){
+  const b=$("#themeFab"); if(!b) return;
+  const dark=state.theme==="dark";
+  b.innerHTML=icon(dark?"sun":"moon",25);
+  b.setAttribute("aria-label",dark?"التبديل إلى المظهر النهاري":"التبديل إلى المظهر الليلي");
+}
+function showThemeFab(on){ const b=$("#themeFab"); if(b){ b.hidden=!on; if(on) paintThemeFab(); } }
 function applyTheme(){
   document.documentElement.dataset.theme = state.theme==="dark" ? "dark" : "light";
+  paintThemeFab();
   const m=document.querySelector('meta[name="theme-color"]');
   if(m) m.content = state.theme==="dark" ? "#101A16" : "#173F35";
 }
@@ -2159,6 +2375,7 @@ const SPOT_STEPS=[
 const spot={active:false, idx:0, historyPushed:false};
 function startSpotlight(){
   spot.active=true; spot.idx=0;
+  showThemeFab(true);
   document.body.style.overflow="hidden";
   const el=$("#spot"); el.hidden=false;
   requestAnimationFrame(()=>el.classList.add("show"));
@@ -2167,24 +2384,39 @@ function startSpotlight(){
   }
   spotGo(0,true);
 }
+let spotSeq=0;
 function spotGo(idx,first=false){
-  spot.idx=idx;
-  const st=SPOT_STEPS[idx];
-  if(screen!==st.screen){ screen=st.screen; render(); }
-  window.scrollTo({top:0});
-  const last=idx===SPOT_STEPS.length-1;
-  $("#spotCard").innerHTML=`
-    <div class="s-step">خطوة ${idx+1} من ${SPOT_STEPS.length}</div>
-    <h3>${st.title}</h3><p>${st.text}</p>
-    <div class="s-row">
-      <span class="dots">${SPOT_STEPS.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</span>
-      <button class="s-skip" id="spotSkip">تخطي</button>
-      <button class="btn btn-primary s-next" id="spotNext">${last?"ابدأ":"التالي"}</button>
-    </div>`;
-  $("#spotSkip").onclick=()=>endSpotlight(false);
-  $("#spotNext").onclick=()=>{ if(last) endSpotlight(false); else spotGo(idx+1); };
-  requestAnimationFrame(()=>spotPlace(first));
-  setTimeout(()=>$("#spotNext")?.focus({preventScroll:true}), reducedMotion()?60:520);
+  const seq=++spotSeq;
+  const card=$("#spotCard");
+  const apply=()=>{
+    if(seq!==spotSeq || !spot.active) return;
+    spot.idx=idx;
+    const st=SPOT_STEPS[idx];
+    if(screen!==st.screen){ screen=st.screen; render(); }
+    window.scrollTo({top:0});
+    const last=idx===SPOT_STEPS.length-1;
+    card.innerHTML=`<div class="s-inner">
+      <div class="s-step">خطوة ${idx+1} من ${SPOT_STEPS.length}</div>
+      <h3>${st.title}</h3><p>${st.text}</p>
+      <div class="s-row">
+        <span class="dots">${SPOT_STEPS.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</span>
+        <button class="s-skip" id="spotSkip">تخطي</button>
+        <button class="btn btn-primary s-next" id="spotNext">${last?"ابدأ":"التالي"}</button>
+      </div></div>`;
+    $("#spotSkip").onclick=()=>endSpotlight(false);
+    $("#spotNext").onclick=()=>{ if(last) endSpotlight(false); else spotGo(idx+1); };
+    card.classList.remove("s-leaving");
+    if(!first && !reducedMotion()){
+      card.classList.remove("s-entering"); void card.offsetWidth; card.classList.add("s-entering");
+    }
+    requestAnimationFrame(()=>spotPlace(first));
+    setTimeout(()=>{ if(seq===spotSeq) $("#spotNext")?.focus({preventScroll:true}); },
+      reducedMotion()?60:560);
+  };
+  if(first || reducedMotion() || !card.innerHTML){ apply(); return; }
+  /* v14: العبارة تتلاشى وتنزلق بهدوء ثم تدخل التالية، والدائرة تنتقل بنفس الإيقاع */
+  card.classList.add("s-leaving");
+  setTimeout(apply,160);
 }
 function spotPlace(instant=false){
   const st=SPOT_STEPS[spot.idx]; if(!st) return;
@@ -2206,7 +2438,8 @@ function spotPlace(instant=false){
 }
 function endSpotlight(fromPop){
   if(!spot.active) return;
-  spot.active=false;
+  spot.active=false; spotSeq++;
+  showThemeFab(false);
   const el=$("#spot");
   el.classList.remove("show");
   setTimeout(()=>{ if(!spot.active) el.hidden=true; }, reducedMotion()?170:320);
@@ -2257,6 +2490,7 @@ function applyStarters(type){
 }
 function welcomeSheet(){
   tour.step=0;
+  showThemeFab(true);
   const name = state.shopName.replace(/\s*\(مثال\)\s*$/,"") || "محل النور";
   tour.type = STARTERS[state.businessType] ? state.businessType : "مواد غذائية";
   openSheet(`
@@ -2286,6 +2520,7 @@ function welcomeSheet(){
 }
 function finishSheet(){
   tour.step=4;
+  showThemeFab(false);
   if(tour.sandbox){
     openSheet(`${sheetHead("صار دفترك جاهز","هذه كانت بيانات مثال — بياناتك الحقيقية ما انلمست.")}
       <button class="btn btn-primary btn-block" id="tourBack" style="min-height:60px">رجوع لبياناتي</button>`);
@@ -2304,12 +2539,13 @@ function finishSheet(){
 }
 function finishTour(choice){
   tour.step=0;
+  showThemeFab(false);
   if(choice==="sandbox" || (choice==="skip" && tour.sandbox)){
     const backup=tour.backup;
     tour.sandbox=false; tourSandbox=false; tour.backup=null;
     if(backup) state=sanitize(JSON.parse(backup));
     state.onboarded=true; applyTheme(); save(); closeSheet(); screen=tour.returnScreen||"home"; render();
-    toast("رجعت بياناتك مثل ما كانت");
+    toast("تمت استعادة بياناتك مثل ما كانت");
     return;
   }
   if(choice==="mine"){
@@ -2354,7 +2590,7 @@ function cloudStatusText(){
   if(!navigator.onLine && cloud.user) return ["بدون إنترنت — سيُحفظ عند عودته","warn"];
   switch(cloud.status){
     case "saving": return ["جارٍ الحفظ سحابيًا…",""];
-    case "saved": return ["محفوظ سحابيًا ✓",""];
+    case "saved": return ["محفوظ سحابيًا","saved"];
     case "waiting": return ["بانتظار اختيارك للنسخة","warn"];
     case "blocked": return ["حساب مختلف عن دفتر هذا الهاتف — بانتظار قرارك","warn"];
     case "demo": return ["مسجل دخولك — سيُحفظ دفترك عندما تبدأ ببياناتك","warn"];
@@ -2379,7 +2615,7 @@ function refreshAcctCard(){
   el.innerHTML=`<div class="acct-card">
     <div class="acct-who"><span class="avatar">${esc(initials(u.displayName||u.email||"ح"))}</span>
       <span><b>${esc(u.displayName||"حسابي")}</b><small>${esc(u.email||"")}</small></span></div>
-    <div class="acct-status ${cls}"><i></i><span>${esc(txt)}</span></div>
+    <div class="acct-status ${cls}">${cls==="saved"?checkIco(16):"<i></i>"}<span>${esc(txt)}</span></div>
     ${cloud.pending?`<button class="btn btn-primary btn-block" id="cloudChoose" style="margin-bottom:10px">اختر النسخة اللي تبقى</button>`:""}
     ${cloud.blocked?`<button class="btn btn-primary btn-block" id="cloudSwitch" style="margin-bottom:10px">مراجعة تبديل الحساب</button>`:""}
     <button class="btn btn-ghost btn-block" id="cloudSignOut">تسجيل الخروج</button>
@@ -2387,7 +2623,7 @@ function refreshAcctCard(){
   </div>`;
   const ch=$("#cloudChoose"); if(ch) ch.onclick=showConflictSheet;
   const sw=$("#cloudSwitch"); if(sw) sw.onclick=showSwitchSheet;
-  $("#cloudSignOut").onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("سجلت خروجك — دفترك باقي على الهاتف"); };
+  $("#cloudSignOut").onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("تم تسجيل خروجك — دفترك باقي على الهاتف"); };
 }
 function setCloudStatus(st){ cloud.status=st; refreshAcctCard(); }
 async function cloudSignIn(){
@@ -2471,7 +2707,7 @@ async function cloudReconcile(user){
       return;
     }
     if(!remote){ setCloudStatus("error"); return; }
-    if(!hasRealData(state)){ applyCloudData(remote.data, remote.savedAt, user.uid); toast("رجع دفترك من حسابك ✓"); return; }
+    if(!hasRealData(state)){ applyCloudData(remote.data, remote.savedAt, user.uid); toast("تمت استعادة دفترك من حسابك"); return; }
     if(coreOf(state)===coreOf(remote.data)){
       cloud.reconciledUid=user.uid;
       setCloudMeta({ uid:user.uid, savedAt:remote.savedAt||Date.now() });
@@ -2494,12 +2730,12 @@ function showConflictSheet(){
     <p class="hint">إذا ما متأكد، صدّر نسخة احتياطية من الإعدادات أولًا ثم ارجع اختر.</p>`);
   $("#pickCloud").onclick=()=>{
     applyCloudData(p.remote.data, p.remote.savedAt, p.uid);
-    closeSheet(); toast("اعتمدنا دفتر السحابة ✓",true);
+    closeSheet(); toast("تم اعتماد دفتر السحابة",true);
   };
   $("#pickLocal").onclick=async()=>{
     cloud.pending=null; cloud.reconciledUid=p.uid;
     closeSheet();
-    if(await cloudUpload()) toast("اعتمدنا دفتر هذا الهاتف وحفظناه سحابيًا ✓");
+    if(await cloudUpload()) toast("تم اعتماد دفتر هذا الهاتف وحفظه سحابيًا");
   };
 }
 function showSwitchSheet(){
@@ -2525,7 +2761,7 @@ function showSwitchSheet(){
       setCloudMeta({ uid:b.uid });
       screen="home"; render();
     }
-    closeSheet(); toast("صار دفتر الحساب الجديد على هذا الهاتف ✓",true);
+    closeSheet(); toast("تم تجهيز دفتر الحساب الجديد على هذا الهاتف",true);
   };
   $("#switchCancel").onclick=()=>{
     cloud.blocked=null; closeSheet();
@@ -2600,9 +2836,9 @@ function refreshLicenseCard(){
     <span class="grow"><b>${title}</b><small>${sub}</small></span>
     <span class="row-chev">${icon("chev")}</span></button>`;
   if(isAdmin()){
-    el.innerHTML=btn("active","حساب المشرف ✓","وصول كامل بدون كود — دوس تشوف تفاصيل التفعيل");
+    el.innerHTML=btn("active","حساب المشرف "+checkIco(17),"وصول كامل بدون كود — دوس تشوف تفاصيل التفعيل");
   }else if(isActive()){
-    el.innerHTML=btn("active","دفتري مفعّل ✓",esc(cloud.user?.email||"كل شيء مفتوح والمزامنة شغالة"));
+    el.innerHTML=btn("active","دفتري مفعّل "+checkIco(17),esc(cloud.user?.email||"كل شيء مفتوح والمزامنة شغالة"));
   }else{
     el.innerHTML=btn("","تفعيل دفتري","عندك مفتاح تفعيل؟ دوس هنا وافتح كل شيء والمزامنة");
   }
@@ -2628,21 +2864,22 @@ function openActivationSheet(reason=""){
   const signed=!!cloud.user;
   const email=esc(cloud.user?.email||"");
   const renderActive=(justNow=false)=>{
-    const confetti=justNow?`<div class="act-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>{
-      const ang=(i/18)*Math.PI*2, dist=86+((i*37)%56);
-      const x=Math.round(Math.cos(ang)*dist), y=Math.round(Math.sin(ang)*dist*.72-26);
-      const cols=["#237A52","#C9A227","#4CC38A","#E3C565"];
-      return `<i style="--x:${x}px;--y:${y}px;--r:${(i*67)%340}deg;--c:${cols[i%4]}"></i>`;}).join("")}</div>`:"";
+    const confetti=justNow?`<div class="act-confetti" aria-hidden="true">${Array.from({length:28},(_,i)=>{
+      const ang=(i/28)*Math.PI*2+((i*29)%17)/60, dist=100+((i*41)%88);
+      const x=Math.round(Math.cos(ang)*dist), y=Math.round(Math.sin(ang)*dist*.74-30);
+      const cols=["#38BDF8","#FB923C","#F472B6","#FACC15","#60A5FA","#22B573"];
+      const dot=i%2===0, sz=dot?9+((i*7)%6):10;
+      return `<i style="--x:${x}px;--y:${y}px;--r:${(i*67)%340}deg;--c:${cols[i%6]};width:${sz}px;height:${dot?sz:sz+6}px;border-radius:${dot?"50%":"2px"}"></i>`;}).join("")}</div>`:"";
     openSheet(`<div id="actSheetMark"></div>
       <div class="act-ticket">${confetti}
         <div class="act-badge success" aria-hidden="true">
           <svg class="act-check" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 6.8"/></svg></div>
-        <h2 class="act-title" id="sheetTitle">${justNow?"صار دفترك مفعّلًا ✓":"دفترك مفعّل ✓"}</h2>
+        <h2 class="act-title" id="sheetTitle">${justNow?"صار دفترك مفعّلًا":"دفترك مفعّل"}</h2>
         <p class="act-sub">كل شيء مفتوح هسه: بدون حدود، والمزامنة والاستيراد وتذكير واتساب شغالة. بالتوفيق بمحلك.</p>
         <div class="act-rows">
           ${actRow("الحساب",email||"—")}
           ${actRow("تاريخ التفعيل",actDateTxt(license.activatedAt))}
-          ${actRow("الحالة","مفعّل ✓","ok")}
+          ${actRow("الحالة",checkIco(15)+" مفعّل","ok")}
           ${actRow("المزامنة","شغالة","ok")}
         </div>
         ${actPerf()}
@@ -2660,7 +2897,8 @@ function openActivationSheet(reason=""){
   const renderBefore=(codeVal="",errMsg="")=>{
     openSheet(`<div id="actSheetMark"></div>
       <div class="act-ticket">
-        <div class="act-badge" aria-hidden="true">${icon("key")}</div>
+        ${errMsg?`<div class="act-badge error" aria-hidden="true"><svg class="act-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></div>`
+          :`<div class="act-badge" aria-hidden="true">${icon("key")}</div>`}
         <h2 class="act-title" id="sheetTitle">فعّل دفترك بالمفتاح</h2>
         <p class="act-sub">${esc(reason||"كود واحد يرتبط بحسابك ويفتح دفترك كاملًا، وبياناتك تبقى مثل ما هي.")}</p>
         ${signed?`
@@ -2706,7 +2944,7 @@ function openActivationSheet(reason=""){
       /* أثناء التفعيل */
       openSheet(`<div id="actSheetMark"></div>
         <div class="act-ticket">
-          <div class="act-badge checking" aria-hidden="true">${icon("key")}</div>
+          <div class="act-badge checking" aria-hidden="true"><svg class="act-load" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></div>
           <h2 class="act-title" id="sheetTitle">دا نتحقق من المفتاح...</h2>
           <p class="act-sub">لحظة وحدة، لا تغلق النافذة.</p>
           <div class="act-rows">
@@ -2778,15 +3016,15 @@ async function refreshAdminCard(){
       $("#adminCodeShow").innerHTML=`<div class="code-show" id="adminNewCode">${code}</div>
         <button class="btn btn-soft btn-block" id="adminCopy" style="margin-bottom:12px">${icon("copy")}نسخ الكود</button>`;
       $("#adminCopy").onclick=async()=>{
-        try{ await navigator.clipboard.writeText(code); toast("انسخ الكود — دزه للزبون"); }
+        try{ await navigator.clipboard.writeText(code); toast("تم نسخ الكود — دزه للزبون"); }
         catch(e){ toast("انسخه يدويًا من الشاشة"); }
       };
-      toast("انخلق كود جديد");
+      toast("تم إنشاء كود جديد");
       paintAdminCodes();
     }catch(e){
       toast(e?.code==="permission-denied"
         ? "القواعد الجديدة بعدها ما منشورة — الصقها وانشرها من Firebase أولًا"
-        : "ما انخلق الكود — تحقق من الإنترنت");
+        : "تعذر إنشاء الكود — تحقق من الإنترنت");
     }finally{ btn.disabled=false; btn.innerHTML=icon("key")+"إنشاء كود تفعيل"; }
   };
   paintAdminCodes();
@@ -2834,6 +3072,16 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 else initCloud();
 
 /* ---------- بدء ---------- */
+$("#themeFab").onclick=()=>{
+  state.theme = state.theme==="dark" ? "light" : "dark";
+  applyTheme();
+  if(tourSandbox && tour.backup){
+    try{ const bk=JSON.parse(tour.backup); bk.theme=state.theme; tour.backup=JSON.stringify(bk); }catch(e){}
+  }
+  save(); render();
+  if(spot.active) requestAnimationFrame(()=>spotPlace(true));
+  paintThemeFab();
+};
 $("#settingsBtn").innerHTML=icon("gear");
 $("#settingsBtn").onclick=openSettings;
 applyTheme();
