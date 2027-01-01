@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع على أي هاتف.">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v18.2-polish">
+<meta name="daftar-version" content="v18.3-order">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -2572,8 +2572,8 @@ function openSettings(){
   </div>
   <div class="sec-head"><h2>الحساب والتفعيل</h2></div>
   <div class="flat-list set-group">
-    <div id="acctCard"></div>
     <div id="licCard"></div>
+    <div id="acctCard"></div>
   </div>
   <div id="adminCard"></div>
   <div class="sec-head"><h2>المظهر</h2></div>
@@ -2589,6 +2589,7 @@ function openSettings(){
   <div class="flat-list set-group danger-group" style="margin-top:24px">
     <button class="set-row" id="loadDemo" type="button"><span class="s-ico">${icon("box")}</span><span class="grow">تحميل مثال للتجربة<small>يستبدل بياناتك الحالية</small></span><span class="row-chev">${icon("chev")}</span></button>
     <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
+    <div id="signOutCard"></div>
   </div>
   ${BRAND_SIGN}`);
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
@@ -2934,6 +2935,7 @@ function cloudStatusText(){
 function refreshAcctCard(){
   updateProfileSub();
   const el=$("#acctCard"); if(!el) return;
+  const so=$("#signOutCard"); if(so) so.innerHTML="";
   if(!cloud.user){
     el.innerHTML=`<button class="set-row" id="cloudSignIn" type="button">
       <span class="s-ico">${icon("cloud")}</span>
@@ -2950,11 +2952,11 @@ function refreshAcctCard(){
       <span class="set-val">${cls==="saved"?checkIco(15):""}${esc({saved:"محفوظ سحابيًا",saving:"جارٍ الحفظ",waiting:"بانتظار قرارك",blocked:"بانتظار قرارك",demo:"بانتظار البدء",trial:"تجريبي",error:"تعذرت المزامنة",offline:"بدون إنترنت"}[cloud.status]||"جارٍ التحقق")}</span></div>
     ${cls!=="saved"?`<div class="set-note ${cls==="err"?"err":""}">${esc(txt)}</div>`:""}
     ${cloud.pending?`<button class="set-row" id="cloudChoose" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">اختر النسخة اللي تبقى</span><span class="row-chev">${icon("chev")}</span></button>`:""}
-    ${cloud.blocked?`<button class="set-row" id="cloudSwitch" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">مراجعة تبديل الحساب</span><span class="row-chev">${icon("chev")}</span></button>`:""}
-    <button class="set-row signout" id="cloudSignOut" type="button"><span class="s-ico">${icon("user")}</span><span class="grow">تسجيل الخروج<small>يبقى دفترك على الهاتف</small></span></button>`;
+    ${cloud.blocked?`<button class="set-row" id="cloudSwitch" type="button"><span class="s-ico">${icon("cloud")}</span><span class="grow">مراجعة تبديل الحساب</span><span class="row-chev">${icon("chev")}</span></button>`:""}`;
+  if(so) so.innerHTML=`<button class="set-row signout" id="cloudSignOut" type="button"><span class="s-ico">${icon("user")}</span><span class="grow">تسجيل الخروج<small>يبقى دفترك على الهاتف</small></span></button>`;
   const ch=$("#cloudChoose"); if(ch) ch.onclick=showConflictSheet;
   const sw=$("#cloudSwitch"); if(sw) sw.onclick=showSwitchSheet;
-  $("#cloudSignOut").onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("تم تسجيل خروجك — دفترك باقي على الهاتف"); };
+  const soBtn=$("#cloudSignOut"); if(soBtn) soBtn.onclick=()=>{ cloud.auth?.signOut().catch(()=>{}); toast("تم تسجيل خروجك — دفترك باقي على الهاتف"); };
 }
 function setCloudStatus(st){ cloud.status=st; refreshAcctCard(); }
 async function cloudSignIn(){
