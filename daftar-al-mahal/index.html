@@ -6,7 +6,7 @@
 <title>دفتر المحل — طلبات وديون ومخزون</title>
 <meta name="description" content="دفتر عربي على هاتف صاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، وبحساب Google اختياري يرجع دفترك على أي هاتف.">
 <meta name="theme-color" content="#0e4f47">
-<meta name="daftar-version" content="v6-ux">
+<meta name="daftar-version" content="v7-activation">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -326,6 +326,18 @@ html[data-theme="dark"] .btn-wa{background:#173a28;color:#5fd39a}
 .choice-card b{display:block;font-size:17px;font-weight:900;margin-bottom:3px}
 .choice-card small{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.6;display:block}
 .choice-card:active{border-color:var(--teal-2)}
+.trial-bar{display:flex;align-items:center;gap:10px;background:var(--amber-bg);border:1px solid #ecd9a8;border-radius:16px;padding:10px 14px;margin-bottom:14px;font-size:14px;font-weight:600;color:var(--amber)}
+.trial-bar span{flex:1}
+.trial-bar button{border:0;background:var(--teal);color:#fff;font-weight:800;border-radius:12px;min-height:48px;padding:0 16px;font-size:14px}
+html[data-theme="dark"] .trial-bar{border-color:#5a4a22}
+.lic-usage{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.lic-usage div{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:9px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.lic-usage b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lic-usage div.full{border-color:#e3b3ab;background:var(--red-bg);color:var(--red)}
+.code-input{direction:ltr;text-align:center;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+.code-show{direction:ltr;text-align:center;font-size:22px;font-weight:900;letter-spacing:2px;background:var(--teal-soft);color:var(--teal);border-radius:15px;padding:14px 10px;margin:0 0 12px;user-select:text;-webkit-user-select:text;word-break:break-all}
+.code-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.code-row code{direction:ltr;font-weight:800;letter-spacing:1px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}
 
 /* ===== v6: قواعد UX أحمد — أولوية، توسيع/طي، ورقة تُسحب وتُغلق، Cairo بهرمية، حركة هادئة ===== */
 body{font-weight:500}
@@ -740,8 +752,10 @@ function orderRow(o){
 /* ---------- الشاشات ---------- */
 function viewHome(){
   const low = lowStock(), open = openOrders();
+  const trialStrip = (!state.demo && !isActive() && hasRealData(state))
+    ? `<div class="trial-bar"><span>نسخة تجريبية محدودة — فعّل دفترك حتى يفتح كل شيء والمزامنة.</span><button id="trialActivate">تفعيل</button></div>` : "";
   const recent = [...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-  return `
+  return `${trialStrip}
   <div class="tiles">
     <button class="tile" data-go="orders" data-chip="مفتوحة">
       <span class="t-label">${icon("orders")} طلبات مفتوحة</span>
@@ -899,6 +913,7 @@ function bindScreen(){
   $$("[data-pay-customer]").forEach(b=>b.onclick=()=>openPaymentForm(b.dataset.payCustomer));
   $$("[data-product]").forEach(b=>b.onclick=()=>openProductForm(b.dataset.product));
   $$("[data-action]").forEach(b=>b.onclick=()=>actions[b.dataset.action]?.());
+  const ta=$("#trialActivate"); if(ta) ta.onclick=()=>openActivationSheet();
   $$("[data-chip-orders]").forEach(b=>b.onclick=()=>{filters.orders=b.dataset.chipOrders;render();});
   $$("[data-chip-debts]").forEach(b=>b.onclick=()=>{filters.debtChip=b.dataset.chipDebts;render();});
   $$("[data-chip-stock]").forEach(b=>b.onclick=()=>{filters.stockChip=b.dataset.chipStock;render();});
@@ -1179,6 +1194,7 @@ function openQuickAdd(){
 /* ---------- الطلبات: لمس بدل كتابة ---------- */
 function openOrderForm(existingId=""){
   const o = existingId ? state.orders.find(x=>x.id===existingId) : null;
+  if(!o && !guardAdd("orders")) return;
   const cart = new Map();
   (o?o.items:[]).forEach(it=>cart.set(it.name,{name:it.name,qty:it.qty,price:it.price}));
   const items = frequentItems();
@@ -1288,6 +1304,9 @@ function openOrderForm(existingId=""){
     e.preventDefault();
     const orderItems=[...cart.values()].filter(i=>i.name&&i.qty>0);
     if(!orderItems.length){ toast("المس صنفًا واحدًا على الأقل"); return; }
+    if(!o && !guardAdd("orders")) return;
+    if(willCreateCustomer(picker,"o") && !guardAdd("customers")) return;
+    if(!o && paidNow()<total() && !guardAdd("entries")) return;
     const cust=resolvePickedCustomer(picker,"o");
     if(!cust){ toast("اختر الزبون أو اكتب اسمه"); return; }
     const t=Math.round(orderItems.reduce((s,i)=>s+i.qty*i.price,0));
@@ -1377,7 +1396,9 @@ function openCustomerDetail(id){
       <small>سدد ${info.pct}٪</small></div>`:""}
     <div class="hint">${info.lastPay?`آخر دفعة ${agoText(daysAgo(info.lastPay))} · ${fmtDate(info.lastPay)}`:"بدون دفعات بعد"}</div>
   </div>`:""}
-  ${b>0?(wa
+  ${b>0?(!state.demo && !isActive()
+    ? `<button class="btn btn-wa btn-block" id="custWaLocked" style="margin-bottom:14px">تذكير واتساب بالمبلغ — بعد التفعيل</button>`
+    : wa
     ? `<a class="btn btn-wa btn-block" id="custWa" href="https://wa.me/${wa}?text=${waMsg}" target="_blank" rel="noopener" style="margin-bottom:14px">تذكير واتساب بالمبلغ</a>`
     : `<button class="btn btn-wa btn-block" id="custWaAdd" style="margin-bottom:14px">تذكير واتساب — أضف رقم الزبون</button>`):""}
   ${entries.length?`<div class="list ledger">${entries.map(e=>`
@@ -1418,6 +1439,7 @@ function openCustomerDetail(id){
   };
   $("#editCust").onclick=()=>editCust(false);
   const waAdd=$("#custWaAdd"); if(waAdd) waAdd.onclick=()=>editCust(true);
+  const waLocked=$("#custWaLocked"); if(waLocked) waLocked.onclick=()=>openActivationSheet("تذكير واتساب بالمبلغ ينفتح بعد تفعيل دفترك.");
   $("#deleteCust").onclick=()=>{
     snapshot();
     state.customers=state.customers.filter(x=>x.id!==id);
@@ -1426,6 +1448,7 @@ function openCustomerDetail(id){
 }
 /* دفعة ودين بنفس الورقة: يتعلمها الزبون مرة وحدة */
 function openMoneyForm(type,customerId="",orderId=""){
+  if(!guardAdd("entries")) return;
   const isPay=type==="payment";
   const order=orderId?state.orders.find(o=>o.id===orderId):null;
   if(isPay && !state.customers.length){ toast("أضف زبون أولًا من إضافة دين"); openDebtForm(); return; }
@@ -1503,6 +1526,8 @@ function openMoneyForm(type,customerId="",orderId=""){
   $("#moneyForm").onsubmit=e=>{
     e.preventDefault();
     if(amount<=0){ toast(isPay?"المس مبلغ الدفعة":"المس مبلغ الدين"); return; }
+    if(!guardAdd("entries")) return;
+    if(!isPay && willCreateCustomer(picker,"m") && !guardAdd("customers")) return;
     const c=isPay?findCustomer(picker.get()):resolvePickedCustomer(picker,"m");
     if(!c){ toast("اختر الزبون أو اكتب اسمه"); return; }
     snapshot();
@@ -1522,6 +1547,7 @@ function openDebtForm(customerId=""){ openMoneyForm("debt",customerId); }
 /* ---------- المخزون ---------- */
 function openProductForm(id=""){
   const p=id?state.products.find(x=>x.id===id):null;
+  if(!p && !guardAdd("products")) return;
   let qty=p?p.qty:10, min=p?p.min:3, add=0;
   openSheet(`${sheetHead(p?"تعديل المنتج":"إضافة منتج / مخزون",
     p?"المس +5 أو +10 إذا وصلتك كمية جديدة.":"الاسم والسعر يكفيان، والباقي جاهز.")}
@@ -1602,7 +1628,7 @@ function openProductForm(id=""){
       min:Math.max(0,Math.round(num($("#prMin").value))),
       price, category:cleanStr($("#prCat").value,40) };
     if(p){ data.qty+=add; Object.assign(p,data); }
-    else state.products.push({id:uid(),...data});
+    else { if(!guardAdd("products")) return; state.products.push({id:uid(),...data}); }
     save(); closeSheet(); screen="stock"; render();
     toast(p?(add>0?`انضافت ${add} — صارت الكمية ${p.qty}`:"انحفظ المنتج"):"انضافت المادة للمخزون");
   };
@@ -1622,6 +1648,8 @@ function openSettings(){
   openSheet(`${sheetHead("الإعدادات","بياناتك على هذا الهاتف، والحساب اختياري لحفظها سحابيًا.")}
   <div class="sec-head" style="margin-top:2px"><h2>حسابي والمزامنة</h2></div>
   <div id="acctCard"></div>
+  <div id="licCard"></div>
+  <div id="adminCard"></div>
   <form id="shopForm">
     <div class="field"><label for="shopName">اسم المحل</label>
       <input id="shopName" value="${esc(state.shopName)}" placeholder="مثال: محل النور"></div>
@@ -1643,7 +1671,7 @@ function openSettings(){
   <button class="btn btn-ghost btn-block" id="loadDemo">تحميل مثال للتجربة</button>
   <p class="hint" style="margin:10px 0 0">تحميل المثال أو الاستيراد يستبدل البيانات الحالية — تقدر تتراجع بعدها مباشرة.</p>
   <button class="btn btn-danger-outline btn-block" id="clearAll" style="margin-top:20px">مسح كل البيانات</button>`);
-  refreshAcctCard();
+  refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#shopForm").onsubmit=e=>{ e.preventDefault();
     state.shopName=cleanStr($("#shopName").value,60)||"دفتر المحل";
     save(); render(); toast("انحفظ اسم المحل"); };
@@ -1653,7 +1681,9 @@ function openSettings(){
   });
   $("#replayTour").onclick=()=>startTour(true);
   $("#exportBtn").onclick=exportBackup;
-  $("#importBtn").onclick=()=>$("#importFile").click();
+  const impBtn=$("#importBtn");
+  if(!state.demo && !isActive()) impBtn.textContent="استيراد نسخة — بعد التفعيل";
+  impBtn.onclick=()=>{ if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك. تصدير نسختك يبقى متاحًا دائمًا."); return; } $("#importFile").click(); };
   $("#loadDemo").onclick=()=>{ snapshot(); const th=state.theme; state=seedDemo(); state.theme=th; state.onboarded=true; save(); closeSheet(); screen="home"; render(); toast("انحملت البيانات التجريبية",true); };
   $("#clearAll").onclick=()=>{ snapshot();
     state=sanitize({shopName:state.shopName,demo:false,theme:state.theme,businessType:state.businessType,customers:[],orders:[],products:[]});
@@ -1670,6 +1700,7 @@ function exportBackup(){
 $("#importFile").addEventListener("change",async e=>{
   const file=e.target.files[0]; e.target.value="";
   if(!file) return;
+  if(!state.demo && !isActive()){ openActivationSheet("استيراد نسخة احتياطية ينفتح بعد تفعيل دفترك."); return; }
   try{
     const parsed=JSON.parse(await file.text());
     const data=parsed?.data ?? parsed;
@@ -1879,6 +1910,7 @@ function cloudStatusText(){
     case "waiting": return ["بانتظار اختيارك للنسخة","warn"];
     case "blocked": return ["حساب مختلف عن دفتر هذا الهاتف — بانتظار قرارك","warn"];
     case "demo": return ["مسجل دخولك — سيُحفظ دفترك عندما تبدأ ببياناتك","warn"];
+    case "trial": return ["نسخة تجريبية — المزامنة السحابية تنفتح بعد التفعيل","warn"];
     case "error": return ["تعذرت المزامنة الآن — دفترك محفوظ على الهاتف وسيُحاول مجددًا","err"];
     default: return ["جارٍ التحقق من دفترك السحابي…",""];
   }
@@ -1926,7 +1958,7 @@ async function cloudSignIn(){
   }
 }
 function cloudSchedule(){
-  if(cloud.applying || tourSandbox) return;
+  if(cloud.applying || tourSandbox || !isActive()) return;
   if(!cloud.user || cloud.reconciledUid!==cloud.user.uid) return;
   if(cloud.pending || cloud.blocked || state.demo) return;
   if(!navigator.onLine){ setCloudStatus("offline"); return; }
@@ -1936,7 +1968,7 @@ function cloudSchedule(){
 }
 async function cloudUpload(){
   const u=cloud.user;
-  if(!u || cloud.reconciledUid!==u.uid || cloud.pending || cloud.blocked || state.demo) return false;
+  if(!u || !isActive() || cloud.reconciledUid!==u.uid || cloud.pending || cloud.blocked || state.demo) return false;
   if(!navigator.onLine){ setCloudStatus("offline"); return false; }
   const savedAt=Date.now();
   const payload=JSON.stringify({data:state,savedAt});
@@ -1970,6 +2002,7 @@ function parseCloudDoc(doc){
   }catch(e){ return null; }
 }
 async function cloudReconcile(user){
+  if(!isActive()){ setCloudStatus("trial"); return; }
   if(cloud.reconciledUid===user.uid || cloud.reconcilingUid===user.uid) return;
   if(cloud.pending?.uid===user.uid || cloud.blocked?.uid===user.uid) return;
   cloud.reconcilingUid=user.uid; setCloudStatus("checking");
@@ -2052,6 +2085,218 @@ function showSwitchSheet(){
     toast("ما تغير شي — دفترك باقي مثل ما هو");
   };
 }
+/* ---------- v7: كود تفعيل لمرة واحدة + نسخة تجريبية محدودة ----------
+   الكود يرتبط بأول حساب Gmail يطالب به وينحرق. قبل التفعيل: حدود على البيانات
+   الحقيقية فقط (المثال مستثنى)، والمزامنة والاستيراد وتذكير واتساب مقفلة.
+   القفل الحقيقي بقواعد Firestore: shops لا تُقرأ ولا تُكتب بدون licenses/{uid}. */
+const ADMIN_EMAIL = "aa0130385@gmail.com";
+const TRIAL_LIMITS = { customers:3, orders:5, products:5, entries:10 };
+const TRIAL_LABELS = { customers:"زبائن", orders:"طلبات", products:"مواد", entries:"حركات دين/دفع" };
+let license = { status:"trial", uid:null }; /* trial | checking | active */
+let actReason = "";
+const isAdmin = (u=cloud.user) => !!u && (u.email||"").toLowerCase()===ADMIN_EMAIL;
+const isActive = () => isAdmin() || license.status==="active";
+const entryCount = () => state.customers.reduce((s,c)=>s+c.entries.length,0);
+const trialCounts = () => ({ customers:state.customers.length, orders:state.orders.length,
+  products:state.products.length, entries:entryCount() });
+function guardAdd(kind){
+  if(state.demo || tourSandbox || isActive()) return true;
+  if(trialCounts()[kind] < TRIAL_LIMITS[kind]) return true;
+  openActivationSheet(`وصلت حد النسخة التجريبية: ${TRIAL_LIMITS[kind]} ${TRIAL_LABELS[kind]}. فعّل دفترك حتى تكمل بدون حدود، وبياناتك تبقى مثل ما هي.`);
+  return false;
+}
+function willCreateCustomer(picker,prefix){
+  const v=picker.get();
+  if(v && v!=="__new") return false;
+  const name=cleanStr($("#"+prefix+"NewName")?.value,60);
+  return !!name && !state.customers.some(c=>c.name===name);
+}
+function cachedLicense(uid){ return !!(cloudMeta().lic||{})[uid]; }
+function cacheLicense(uid,on){
+  const lic={...(cloudMeta().lic||{})};
+  if(on) lic[uid]=true; else delete lic[uid];
+  setCloudMeta({lic});
+}
+async function checkLicense(user){
+  if(isAdmin(user)){ license={status:"active",uid:user.uid}; refreshLicenseCard(); cloudReconcile(user); return; }
+  const cached=cachedLicense(user.uid);
+  license={status:cached?"active":"checking",uid:user.uid};
+  refreshLicenseCard(); refreshAcctCard();
+  try{
+    const doc=await cloud.db.collection("licenses").doc(user.uid).get();
+    if(cloud.user?.uid!==user.uid) return;
+    if(doc.exists){
+      license={status:"active",uid:user.uid}; cacheLicense(user.uid,true);
+      refreshLicenseCard(); cloudReconcile(user);
+    }else{
+      license={status:"trial",uid:user.uid}; cacheLicense(user.uid,false);
+      setCloudStatus("trial"); refreshLicenseCard();
+    }
+  }catch(e){
+    /* قواعد قديمة أو لا إنترنت: نبقى على المحفوظ محليًا ونتعامل بهدوء */
+    if(cloud.user?.uid!==user.uid) return;
+    license={status:cached?"active":"trial",uid:user.uid};
+    if(cached) cloudReconcile(user); else setCloudStatus("trial");
+    refreshLicenseCard();
+  }
+}
+function trialUsageHTML(){
+  const c=trialCounts();
+  return `<div class="lic-usage">${Object.keys(TRIAL_LIMITS).map(k=>
+    `<div class="${c[k]>=TRIAL_LIMITS[k]?"full":""}">${TRIAL_LABELS[k]} <b dir="ltr" style="white-space:nowrap">${c[k]} / ${TRIAL_LIMITS[k]}</b></div>`).join("")}</div>`;
+}
+function refreshLicenseCard(){
+  const el=$("#licCard"); if(!el) return;
+  if(isAdmin()){
+    el.innerHTML=`<div class="acct-card"><h3>حساب المشرف ✓</h3>
+      <p class="acct-sub">وصول كامل بدون كود، وتوليد أكواد التفعيل من القسم اللي تحت.</p></div>`;
+    return;
+  }
+  if(isActive()){
+    el.innerHTML=`<div class="acct-card"><h3>دفترك مفعّل ✓</h3>
+      <p class="acct-sub">كل شيء مفتوح: بدون حدود، والمزامنة السحابية والاستيراد وتذكير واتساب شغالة.</p></div>`;
+    return;
+  }
+  el.innerHTML=`<div class="acct-card"><h3>النسخة التجريبية</h3>
+    <p class="acct-sub">جرّب دفترك بحدود بسيطة على بياناتك الحقيقية. التفعيل يفتح كل شيء والمزامنة، وبياناتك تبقى.</p>
+    ${state.demo?"":trialUsageHTML()}
+    <button class="btn btn-primary btn-block" id="licActivate">تفعيل دفتري بكود</button></div>`;
+  $("#licActivate").onclick=()=>openActivationSheet();
+}
+const waAskHref = () => "https://wa.me/9647847116685?text="+
+  encodeURIComponent("السلام عليكم، أريد تفعيل دفتر المحل. هذا حسابي: "+(cloud.user?.email||""));
+function normalizeCode(v){
+  const raw=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(/^DM[A-Z2-9]{12}$/.test(raw)) return "DM-"+raw.slice(2,6)+"-"+raw.slice(6,10)+"-"+raw.slice(10,14);
+  return String(v||"").trim().toUpperCase().replace(/\s+/g,"");
+}
+function openActivationSheet(reason=""){
+  actReason=reason;
+  if(isActive()){
+    openSheet(`${sheetHead("دفترك مفعّل ✓","كل شيء مفتوح والمزامنة شغالة. بالتوفيق بمحلك.")}
+      <button class="btn btn-primary btn-block" id="actDone">تمام</button>`);
+    $("#actDone").onclick=()=>closeSheet();
+    return;
+  }
+  const signed=!!cloud.user;
+  openSheet(`${sheetHead("تفعيل دفتر المحل",
+      reason||"كود واحد يرتبط بحسابك ويفتح دفترك كاملًا: بدون حدود، مع المزامنة على أي هاتف.")}
+    <div id="actSheetMark"></div>
+    ${state.demo?"":trialUsageHTML()}
+    ${signed?`
+    <form id="actForm" novalidate>
+      <div class="field"><label for="actCode">كود التفعيل</label>
+        <input id="actCode" class="code-input" dir="ltr" autocomplete="off" autocapitalize="characters"
+          spellcheck="false" placeholder="DM-XXXX-XXXX-XXXX"></div>
+      <div class="acct-status err" id="actErr" hidden><i></i><span></span></div>
+      <div class="sticky-confirm">
+        <button class="btn btn-primary btn-block" type="submit" id="actSubmit">تفعيل دفتري</button>
+      </div>
+    </form>
+    <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">اطلب التفعيل واتساب</a>
+    <p class="hint" style="margin-top:10px">الكود يشتغل مرة واحدة ويرتبط بحساب ${esc(cloud.user.email||"")} — إذا بدلت هاتفك سجل بنفس الحساب ويرجع دفترك مفعّلًا.</p>`
+    :`
+    <p class="sub">أول خطوة: سجل بحساب Google حتى يرتبط التفعيل بحسابك ويرجع دفترك على أي هاتف.</p>
+    <button class="btn g-btn btn-block" id="actSignIn">${G_ICON}تسجيل الدخول بـ Google</button>
+    <a class="btn btn-wa btn-block" href="${waAskHref()}" target="_blank" rel="noopener" style="margin-top:12px">اطلب التفعيل واتساب</a>`}`);
+  const si=$("#actSignIn"); if(si) si.onclick=cloudSignIn;
+  const form=$("#actForm");
+  if(form) form.onsubmit=async e=>{
+    e.preventDefault();
+    const code=normalizeCode($("#actCode").value);
+    const errBox=$("#actErr"), errTxt=$("#actErr span");
+    const showErr=m=>{ errTxt.textContent=m; errBox.hidden=false; };
+    errBox.hidden=true;
+    if(!/^DM-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){
+      showErr("الكود ناقص أو مكتوب غلط — تأكد منه مثل ما وصلك."); return;
+    }
+    if(!cloud.ready || !navigator.onLine){ showErr("التفعيل يحتاج إنترنت — تحقق من الاتصال وحاول مجددًا."); return; }
+    const btn=$("#actSubmit"); btn.disabled=true; btn.textContent="جارٍ التفعيل…";
+    try{
+      await claimCode(code);
+      license={status:"active",uid:cloud.user.uid}; cacheLicense(cloud.user.uid,true);
+      cloud.reconciledUid=null;
+      closeSheet(); render(); refreshLicenseCard(); refreshAcctCard();
+      toast("صار دفترك مفعّلًا ✓ كل شيء مفتوح");
+      cloudReconcile(cloud.user);
+    }catch(err){
+      btn.disabled=false; btn.textContent="تفعيل دفتري";
+      const c=err?.code||"";
+      showErr(c==="code-not-found" ? "هذا الكود غير موجود — تأكد من الحروف والأرقام."
+        : c==="code-used" ? "هذا الكود مستعمل قبل ومرتبط بحساب ثاني. إذا اشتريته أنت، راسلنا واتساب."
+        : c==="permission-denied" ? "خدمة التفعيل تُجهَّز حاليًا من جهتنا — جرّب بعد قليل أو راسلنا واتساب."
+        : "ما كمل التفعيل — تحقق من الإنترنت وحاول مجددًا.");
+    }
+  };
+}
+async function claimCode(code){
+  const user=cloud.user;
+  const codeRef=cloud.db.collection("codes").doc(code);
+  const licRef=cloud.db.collection("licenses").doc(user.uid);
+  await cloud.db.runTransaction(async tx=>{
+    const codeDoc=await tx.get(codeRef);
+    if(!codeDoc.exists){ const e=new Error("not found"); e.code="code-not-found"; throw e; }
+    if(codeDoc.data().usedBy){ const e=new Error("used"); e.code="code-used"; throw e; }
+    const licDoc=await tx.get(licRef);
+    if(licDoc.exists) return; /* مفعّل أصلًا — لا نحرق كودًا جديدًا */
+    tx.update(codeRef,{usedBy:user.uid});
+    tx.set(licRef,{code, email:user.email||"",
+      activatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+}
+/* قسم المشرف: توليد أكواد لمرة واحدة — القواعد تقصره على إيميل المشرف */
+function genCode(){
+  const abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const buf=new Uint32Array(12); crypto.getRandomValues(buf);
+  const ch=[...buf].map(n=>abc[n%abc.length]).join("");
+  return "DM-"+ch.slice(0,4)+"-"+ch.slice(4,8)+"-"+ch.slice(8,12);
+}
+async function refreshAdminCard(){
+  const el=$("#adminCard"); if(!el) return;
+  if(!isAdmin()){ el.innerHTML=""; return; }
+  el.innerHTML=`<div class="sec-head"><h2>أكواد التفعيل (المشرف)</h2></div>
+    <div class="acct-card">
+      <p class="acct-sub">كل كود يشتغل مرة واحدة ويرتبط بأول حساب يفعّله. ولّد كودًا بعد ما يصلك الدفع ودزه للزبون.</p>
+      <div id="adminCodeShow"></div>
+      <button class="btn btn-primary btn-block" id="adminGen">إنشاء كود تفعيل</button>
+      <div id="adminCodeList" style="margin-top:8px"><p class="hint">جارٍ تحميل أحدث الأكواد…</p></div>
+    </div>`;
+  $("#adminGen").onclick=async()=>{
+    const btn=$("#adminGen"); btn.disabled=true; btn.textContent="جارٍ الإنشاء…";
+    try{
+      const code=genCode();
+      await cloud.db.collection("codes").doc(code).set({
+        usedBy:null, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+      $("#adminCodeShow").innerHTML=`<div class="code-show" id="adminNewCode">${code}</div>
+        <button class="btn btn-soft btn-block" id="adminCopy" style="margin-bottom:12px">نسخ الكود</button>`;
+      $("#adminCopy").onclick=async()=>{
+        try{ await navigator.clipboard.writeText(code); toast("انسخ الكود — دزه للزبون"); }
+        catch(e){ toast("انسخه يدويًا من الشاشة"); }
+      };
+      toast("انخلق كود جديد");
+      paintAdminCodes();
+    }catch(e){
+      toast(e?.code==="permission-denied"
+        ? "القواعد الجديدة بعدها ما منشورة — الصقها وانشرها من Firebase أولًا"
+        : "ما انخلق الكود — تحقق من الإنترنت");
+    }finally{ btn.disabled=false; btn.textContent="إنشاء كود تفعيل"; }
+  };
+  paintAdminCodes();
+}
+async function paintAdminCodes(){
+  const list=$("#adminCodeList"); if(!list || !cloud.ready) return;
+  try{
+    const snap=await cloud.db.collection("codes").orderBy("createdAt","desc").limit(8).get();
+    if(!snap.docs.length){ list.innerHTML=`<p class="hint">لا أكواد بعد.</p>`; return; }
+    list.innerHTML=snap.docs.map(d=>{
+      const used=!!d.data().usedBy;
+      return `<div class="code-row"><code>${esc(d.id)}</code>
+        <span class="pill ${used?"p-part":"p-paid"}">${used?"مستعمل":"حر"}</span></div>`;
+    }).join("");
+  }catch(e){
+    list.innerHTML=`<p class="hint">تعذر تحميل الأكواد — إذا القواعد الجديدة بعدها ما منشورة، انشرها أولًا.</p>`;
+  }
+}
 function initCloud(){
   try{
     if(!window.firebase?.initializeApp || !firebase.auth || !firebase.firestore) return;
@@ -2060,14 +2305,19 @@ function initCloud(){
     cloud.auth.getRedirectResult().catch(()=>{});
     cloud.auth.onAuthStateChanged(user=>{
       cloud.user=user; cloud.signError="";
-      if(user){ refreshAcctCard(); cloudReconcile(user); }
-      else{ cloud.reconciledUid=null; cloud.pending=null; cloud.blocked=null; cloud.status="idle"; refreshAcctCard(); }
+      if(user){ refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
+        if($("#actSheetMark")) openActivationSheet(actReason);
+        checkLicense(user); }
+      else{ cloud.reconciledUid=null; cloud.pending=null; cloud.blocked=null; cloud.status="idle";
+        license={status:"trial",uid:null};
+        refreshAcctCard(); refreshLicenseCard(); refreshAdminCard(); render(); }
     });
   }catch(e){ cloud.ready=false; }
 }
 window.addEventListener("online",()=>{
   if(!cloud.user) return;
-  if(cloud.reconciledUid===cloud.user.uid && !cloud.pending && !cloud.blocked && hasRealData(state)) cloudSchedule();
+  if(!isActive()) checkLicense(cloud.user);
+  else if(cloud.reconciledUid===cloud.user.uid && !cloud.pending && !cloud.blocked && hasRealData(state)) cloudSchedule();
   else cloudReconcile(cloud.user);
   refreshAcctCard();
 });
