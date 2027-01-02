@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.10-calm">
+<meta name="daftar-version" content="v25.11-by">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1106,7 +1106,7 @@ html[data-theme="dark"] .about-name .an-en{color:#8FC7B2}
 html[data-theme="dark"] .about-share{background:#1E5B4A}
 .about-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .about-ghost{font-size:14.5px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
-.about-by{margin:38px 0 2px;color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px}
+.about-by{margin:76px 0 2px;color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px}
 /* v25.10: صف «عن دفتر المحل» — أخضر فاتح هادئ وخط بحجم باقي فقرات الإعدادات */
 .flat-list.about-group{background:var(--teal-soft);border-color:#D3E2D8;box-shadow:none}
 html[data-theme="dark"] .flat-list.about-group{border-color:#2A4A3C}
@@ -3510,7 +3510,7 @@ function openSettings(){
     <div id="signOutCard"></div>
   </div>
   <div class="flat-list set-group about-group" style="margin-top:24px">
-    <button class="set-row about-row-btn" id="aboutBtn" type="button"><span class="s-ico about-ico" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect x="150" y="104" width="230" height="120" rx="18" fill="#C9A227" transform="rotate(-7 265 164)"/><rect x="92" y="168" width="328" height="238" rx="40" fill="#FAF6EE"/><rect x="338" y="252" width="96" height="70" rx="35" fill="#C9A227"/><circle cx="386" cy="287" r="17" fill="#173F35"/></svg></span><span class="grow">عن دفتر المحل<small>من صنعه، وشلون تشاركه</small></span><span class="row-chev">${icon("chev")}</span></button>
+    <button class="set-row about-row-btn" id="aboutBtn" type="button"><span class="s-ico about-ico" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect x="150" y="104" width="230" height="120" rx="18" fill="#C9A227" transform="rotate(-7 265 164)"/><rect x="92" y="168" width="328" height="238" rx="40" fill="#FAF6EE"/><rect x="338" y="252" width="96" height="70" rx="35" fill="#C9A227"/><circle cx="386" cy="287" r="17" fill="#173F35"/></svg></span><span class="grow">عن دفتر المحل<small>منو صنعه ، وشلون تشاركه</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
   `,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
