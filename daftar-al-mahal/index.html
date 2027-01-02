@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.8-about2">
+<meta name="daftar-version" content="v25.9-aboutrow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1107,6 +1107,16 @@ html[data-theme="dark"] .about-share{background:#1E5B4A}
 .about-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .about-ghost{font-size:15.5px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
 .about-by{margin:38px 0 2px;color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px}
+/* v25.9: صف «عن دفتر المحل» مميز — بطاقة خضراء هادئة ولوغو التطبيق بدل العين، بلا حد ذهبي */
+.flat-list.about-group{background:#173F35;border-color:#173F35;box-shadow:0 10px 24px rgba(23,63,53,.18)}
+html[data-theme="dark"] .flat-list.about-group{background:#1B4A3E;border-color:#1B4A3E}
+.set-row.about-row-btn{color:#fff;min-height:68px;padding:12px 16px}
+.set-row.about-row-btn:active{background:rgba(255,255,255,.07)}
+.set-row.about-row-btn .grow{font-size:17px;font-weight:900;line-height:1.4}
+.set-row.about-row-btn small{color:#E3C878;font-size:13px;font-weight:700;margin-top:1px}
+.set-row.about-row-btn .row-chev{color:#E3C878}
+.set-row.about-row-btn .s-ico.about-ico{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#102E27;color:#fff}
+.set-row.about-row-btn .s-ico.about-ico svg{width:32px;height:32px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -3502,8 +3512,8 @@ function openSettings(){
     <button class="set-row danger" id="clearAll" type="button"><span class="s-ico">${icon("trash")}</span><span class="grow">مسح كل البيانات<small>يمسح كل شيء من الهاتف</small></span></button>
     <div id="signOutCard"></div>
   </div>
-  <div class="flat-list set-group" style="margin-top:24px">
-    <button class="set-row" id="aboutBtn" type="button"><span class="s-ico">${icon("eye")}</span><span class="grow">عن دفتر المحل<small>من صنعه، وشلون تشاركه</small></span><span class="row-chev">${icon("chev")}</span></button>
+  <div class="flat-list set-group about-group" style="margin-top:24px">
+    <button class="set-row about-row-btn" id="aboutBtn" type="button"><span class="s-ico about-ico" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect x="150" y="104" width="230" height="120" rx="18" fill="#C9A227" transform="rotate(-7 265 164)"/><rect x="92" y="168" width="328" height="238" rx="40" fill="#FAF6EE"/><rect x="338" y="252" width="96" height="70" rx="35" fill="#C9A227"/><circle cx="386" cy="287" r="17" fill="#173F35"/></svg></span><span class="grow">عن دفتر المحل<small>من صنعه، وشلون تشاركه</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
   `,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
