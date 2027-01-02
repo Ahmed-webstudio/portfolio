@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.7-about">
+<meta name="daftar-version" content="v25.8-about2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1092,7 +1092,7 @@ body.kb-open #sheetBody:has(#probForm)::after{height:0}
 .crop-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .crop-btns .btn{min-height:56px}
 
-/* v25.7: «عن دفتر المحل» — لوحة الحداد داخل التطبيق */
+/* v25.8: «عن دفتر المحل» — أزرار بلا أيقونات */
 .about-wrap{text-align:center;padding:6px 2px 2px;font-family:"Cairo","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
 .about-logo{width:76px;height:76px;margin:2px auto 14px;border-radius:22px;background:#173F35;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(23,63,53,.20)}
 .about-name{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px;margin:0 0 12px}
@@ -1101,16 +1101,12 @@ body.kb-open #sheetBody:has(#probForm)::after{height:0}
 .about-name .an-en{text-align:right;font-size:19px;font-weight:800;color:var(--teal);line-height:1.4;letter-spacing:.2px}
 html[data-theme="dark"] .about-name .an-en{color:#8FC7B2}
 .about-txt{margin:0 auto 20px;max-width:330px;color:var(--muted);font-size:15.5px;font-weight:600;line-height:1.9}
-.about-btn{position:relative;width:100%;min-height:56px;padding:0 42px;white-space:nowrap;border-radius:16px;font-size:16.5px;font-weight:900;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit}
-.about-btn .ab-ico{position:absolute;left:18px;top:50%;transform:translateY(-50%);display:flex}
-.about-btn .ab-ico svg{width:22px;height:22px}
+.about-btn{box-sizing:border-box;min-width:0;width:100%;min-height:56px;padding:0 18px;white-space:nowrap;border-radius:16px;font-size:16.5px;font-weight:900;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit}
 .about-share{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(23,63,53,.22);border:0}
-.about-share .ab-ico{color:#E3C565}
 html[data-theme="dark"] .about-share{background:#1E5B4A}
-.about-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.about-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .about-ghost{font-size:15.5px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
-.about-ghost .ab-ico{color:var(--green)}
-.about-by{margin:18px 0 2px;color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px}
+.about-by{margin:38px 0 2px;color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -3509,7 +3505,7 @@ function openSettings(){
   <div class="flat-list set-group" style="margin-top:24px">
     <button class="set-row" id="aboutBtn" type="button"><span class="s-ico">${icon("eye")}</span><span class="grow">عن دفتر المحل<small>من صنعه، وشلون تشاركه</small></span><span class="row-chev">${icon("chev")}</span></button>
   </div>
-  ${BRAND_SIGN}`,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
+  `,{view:"settings",restore:returning,back:null,reopen:()=>openSettings()});
   refreshAcctCard(); refreshLicenseCard(); refreshAdminCard();
   $("#profileEdit").onclick=()=>openShopEdit();
   $("#themeRow").onclick=()=>openChoice({
@@ -3553,10 +3549,10 @@ function openAbout(){
     <div class="about-logo" aria-hidden="true"><svg viewBox="0 0 512 512" width="54" height="54" aria-hidden="true"><rect x="150" y="104" width="230" height="120" rx="18" fill="#C9A227" transform="rotate(-7 265 164)"/><rect x="92" y="168" width="328" height="238" rx="40" fill="#FAF6EE"/><rect x="338" y="252" width="96" height="70" rx="35" fill="#C9A227"/><circle cx="386" cy="287" r="17" fill="#173F35"/></svg></div>
     <h2 id="sheetTitle" class="about-name"><span class="an-ar">دفتر المحل</span><span class="an-sep" aria-hidden="true">|</span><span class="an-en" dir="ltr">Daftar Al-Mahal</span></h2>
     <p class="about-txt">دفتر إلكتروني لديونك ومخزونك وطلباتك بجوالك ، تعرف منو عليه دين؟ وشكد ، تتابع بضاعتك وطلباتك بسهولة بدون دفتر ورقي وبدون مايضيع عليك شيء</p>
-    <button class="about-btn about-share" id="aboutShare" type="button"><span class="ab-ico">${icon("share")}</span>شارك التطبيق</button>
+    <button class="about-btn about-share" id="aboutShare" type="button">شارك التطبيق</button>
     <div class="about-row">
-      <a class="about-btn about-ghost" href="https://kaasb.com/profile/Ahmed_salih" target="_blank" rel="noopener"><span class="ab-ico">${icon("store")}</span>حسابي بكاسب</a>
-      <a class="about-btn about-ghost" href="https://wa.me/9647847116685" target="_blank" rel="noopener"><span class="ab-ico">${icon("whatsapp")}</span>واتساب</a>
+      <a class="about-btn about-ghost" href="https://kaasb.com/profile/Ahmed_salih" target="_blank" rel="noopener">حسابي بكاسب</a>
+      <a class="about-btn about-ghost" href="https://wa.me/9647847116685" target="_blank" rel="noopener">واتساب</a>
     </div>
     <p class="about-by" dir="ltr">By: Ahmed Studio</p>
   </div>`,{back:()=>openSettings()});
