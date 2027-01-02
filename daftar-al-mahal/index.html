@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="دفتر عربي لصاحب المحل: طلبات، ديون زبائن، ومخزون. يشتغل بدون إنترنت، ودفترك محفوظ بحسابك.">
 <meta name="twitter:image" content="https://daftar-al-mahal-share-ahmed-a9f4.vercel.app/og-image.png">
 <meta name="theme-color" content="#FAF6EE">
-<meta name="daftar-version" content="v25.9-aboutrow">
+<meta name="daftar-version" content="v25.10-calm">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg?v=17" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
@@ -1101,22 +1101,19 @@ body.kb-open #sheetBody:has(#probForm)::after{height:0}
 .about-name .an-en{text-align:right;font-size:19px;font-weight:800;color:var(--teal);line-height:1.4;letter-spacing:.2px}
 html[data-theme="dark"] .about-name .an-en{color:#8FC7B2}
 .about-txt{margin:0 auto 20px;max-width:330px;color:var(--muted);font-size:15.5px;font-weight:600;line-height:1.9}
-.about-btn{box-sizing:border-box;min-width:0;width:100%;min-height:56px;padding:0 18px;white-space:nowrap;border-radius:16px;font-size:16.5px;font-weight:900;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit}
+.about-btn{box-sizing:border-box;min-width:0;width:100%;min-height:52px;padding:0 18px;white-space:nowrap;border-radius:16px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit}
 .about-share{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(23,63,53,.22);border:0}
 html[data-theme="dark"] .about-share{background:#1E5B4A}
 .about-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.about-ghost{font-size:15.5px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.about-ghost{font-size:14.5px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
 .about-by{margin:38px 0 2px;color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px}
-/* v25.9: صف «عن دفتر المحل» مميز — بطاقة خضراء هادئة ولوغو التطبيق بدل العين، بلا حد ذهبي */
-.flat-list.about-group{background:#173F35;border-color:#173F35;box-shadow:0 10px 24px rgba(23,63,53,.18)}
-html[data-theme="dark"] .flat-list.about-group{background:#1B4A3E;border-color:#1B4A3E}
-.set-row.about-row-btn{color:#fff;min-height:68px;padding:12px 16px}
-.set-row.about-row-btn:active{background:rgba(255,255,255,.07)}
-.set-row.about-row-btn .grow{font-size:17px;font-weight:900;line-height:1.4}
-.set-row.about-row-btn small{color:#E3C878;font-size:13px;font-weight:700;margin-top:1px}
-.set-row.about-row-btn .row-chev{color:#E3C878}
-.set-row.about-row-btn .s-ico.about-ico{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#102E27;color:#fff}
-.set-row.about-row-btn .s-ico.about-ico svg{width:32px;height:32px}
+/* v25.10: صف «عن دفتر المحل» — أخضر فاتح هادئ وخط بحجم باقي فقرات الإعدادات */
+.flat-list.about-group{background:var(--teal-soft);border-color:#D3E2D8;box-shadow:none}
+html[data-theme="dark"] .flat-list.about-group{border-color:#2A4A3C}
+.set-row.about-row-btn:active{background:rgba(23,63,53,.06)}
+html[data-theme="dark"] .set-row.about-row-btn:active{background:rgba(255,255,255,.05)}
+.set-row.about-row-btn .s-ico.about-ico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#173F35;color:#fff}
+.set-row.about-row-btn .s-ico.about-ico svg{width:28px;height:28px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
